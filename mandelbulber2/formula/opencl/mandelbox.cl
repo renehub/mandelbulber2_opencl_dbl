@@ -16,8 +16,15 @@
  * D O    N O T    E D I T    T H I S    F I L E !
  */
 
+#if defined(MANDELBOX_NO_COLOR_FACTORS)
+#define MANDELBOX_ADD_COLOR(value)
+#else
+#define MANDELBOX_ADD_COLOR(value) aux->color += (value)
+#endif
+
 REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
+#if !defined(MANDELBOX_NO_AUX_ROTATIONS)
 	if (fractal->mandelbox.rotationsEnabled)
 	{
 		REAL4 zRot;
@@ -35,7 +42,7 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			{
 				*rotDim = fractal->mandelbox.foldingValue - *rotDim;
 				z = Matrix33MulFloat4(fractal->mandelbox.rotinv[0][dim], zRot);
-				aux->color += *colorFactor;
+				MANDELBOX_ADD_COLOR(*colorFactor);
 			}
 			else
 			{
@@ -44,53 +51,66 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 				{
 					*rotDim = -fractal->mandelbox.foldingValue - *rotDim;
 					z = Matrix33MulFloat4(fractal->mandelbox.rotinv[1][dim], zRot);
-					aux->color += *colorFactor;
+					MANDELBOX_ADD_COLOR(*colorFactor);
 				}
 			}
 		}
 	}
 	else
+#endif
 	{
 		if (fabs(z.x) > fractal->mandelbox.foldingLimit)
 		{
 			z.x = sign(z.x) * fractal->mandelbox.foldingValue - z.x;
-			aux->color += fractal->mandelbox.color.factor.x;
+			MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factor.x);
 		}
 		if (fabs(z.y) > fractal->mandelbox.foldingLimit)
 		{
 			z.y = sign(z.y) * fractal->mandelbox.foldingValue - z.y;
-			aux->color += fractal->mandelbox.color.factor.y;
+			MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factor.y);
 		}
 		if (fabs(z.z) > fractal->mandelbox.foldingLimit)
 		{
 			z.z = sign(z.z) * fractal->mandelbox.foldingValue - z.z;
-			aux->color += fractal->mandelbox.color.factor.z;
+			MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factor.z);
 		}
 	}
 
 	REAL r2 = dot(z, z);
 
+#if !defined(MANDELBOX_NO_OFFSET)
 	z += fractal->mandelbox.offset;
+#endif
 
 	if (r2 < fractal->mandelbox.mR2)
 	{
 		z *= fractal->mandelbox.mboxFactor1;
 		aux->DE *= fractal->mandelbox.mboxFactor1;
-		aux->color += fractal->mandelbox.color.factorSp1;
+		MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factorSp1);
 	}
 	else if (r2 < fractal->mandelbox.fR2)
 	{
 		REAL tglad_factor2 = fractal->mandelbox.fR2 / r2;
 		z *= tglad_factor2;
 		aux->DE *= tglad_factor2;
-		aux->color += fractal->mandelbox.color.factorSp2;
+		MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factorSp2);
 	}
 
+#if !defined(MANDELBOX_NO_OFFSET)
 	z -= fractal->mandelbox.offset;
+#endif
 
+#if defined(MANDELBOX_NO_MAIN_ROTATION)
+	// main rotation is disabled for all Mandelbox instances
+#elif defined(MANDELBOX_MAIN_ROTATION)
+	z = Matrix33MulFloat4(fractal->mandelbox.mainRot, z);
+#else
 	if (fractal->mandelbox.mainRotationEnabled) z = Matrix33MulFloat4(fractal->mandelbox.mainRot, z);
+#endif
 
 	z = z * fractal->mandelbox.scale;
 	aux->DE = aux->DE * fabs(fractal->mandelbox.scale) + 1.0;
 	return z;
 }
+
+#undef MANDELBOX_ADD_COLOR

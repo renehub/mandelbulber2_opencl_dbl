@@ -527,11 +527,44 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool hasBooleanMul = false;
 	bool hasHybridNodes = false;
 
+	// Mandelbox options are constant for the lifetime of the kernel. When every
+	// Mandelbox instance agrees, the corresponding runtime checks can be
+	// compiled out of the formula hot loop.
+	bool anyMandelbox = false;
+	bool allMandelboxNoAuxRotations = true;
+	bool allMandelboxMainRotation = true;
+	bool allMandelboxNoMainRotation = true;
+	bool allMandelboxNoOffset = true;
+	bool allMandelboxNoColorFactors = true;
+
 	for (int s = 0; s < fractals->GetNumberOfSequences(); s++)
 	{
 		const cHybridFractalSequences::sSequence *seq = fractals->GetSequence(s);
 		fractal::enumDEType deType = seq->DEType;
 		fractal::enumDEFunctionType deFunctionType = seq->DEFunctionType;
+
+		for (int f = 0; f < seq->numberOfFractalsInTheSequence; f++)
+		{
+			const sFractal &formulaParams = seq->fractData[f].fractalParameters;
+			if (formulaParams.formula == fractal::mandelbox)
+			{
+				anyMandelbox = true;
+				const sFractalMandelbox &mb = formulaParams.mandelbox;
+
+				if (mb.rotationsEnabled) allMandelboxNoAuxRotations = false;
+				if (mb.mainRotationEnabled) allMandelboxNoMainRotation = false;
+				else allMandelboxMainRotation = false;
+
+				if (mb.offset.x != 0.0 || mb.offset.y != 0.0 || mb.offset.z != 0.0
+						|| mb.offset.w != 0.0)
+					allMandelboxNoOffset = false;
+
+				if (mb.color.factor.x != 0.0 || mb.color.factor.y != 0.0
+						|| mb.color.factor.z != 0.0 || mb.color.factorSp1 != 0.0
+						|| mb.color.factorSp2 != 0.0)
+					allMandelboxNoColorFactors = false;
+			}
+		}
 
 		if (deType == fractal::analyticDEType)
 		{
@@ -602,6 +635,15 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	if (useMaxAxisDEFunction) definesCollector += " -DDELTA_MAXAXIS_DE";
 
 	if (useHybrid) definesCollector += " -DIS_HYBRID";
+
+	if (anyMandelbox)
+	{
+		if (allMandelboxNoAuxRotations) definesCollector += " -DMANDELBOX_NO_AUX_ROTATIONS";
+		if (allMandelboxMainRotation) definesCollector += " -DMANDELBOX_MAIN_ROTATION";
+		else if (allMandelboxNoMainRotation) definesCollector += " -DMANDELBOX_NO_MAIN_ROTATION";
+		if (allMandelboxNoOffset) definesCollector += " -DMANDELBOX_NO_OFFSET";
+		if (allMandelboxNoColorFactors) definesCollector += " -DMANDELBOX_NO_COLOR_FACTORS";
+	}
 }
 
 // create list of used fractal formulas
