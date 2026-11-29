@@ -77,6 +77,13 @@ public:
 		QString extensions;
 		QByteArray hash;
 
+		// NVIDIA compute capability, queried through the NV device attribute
+		// extension. Zero when the device does not expose it. This is used to
+		// give clBuildProgram an explicit -cl-nv-arch target, which is required
+		// when devices with different SM versions are present in one platform.
+		cl_uint nvidiaComputeCapabilityMajor = 0;
+		cl_uint nvidiaComputeCapabilityMinor = 0;
+
 		// FP64 support is advertised through the cl_khr_fp64 (or the legacy
 		// cl_amd_fp64) extension. CL_DEVICE_DOUBLE_FP_CONFIG alone is not a
 		// reliable indicator of whether double kernels can be compiled.

@@ -45,6 +45,16 @@
 
 #ifdef USE_OPENCL
 bool cOpenClHardware::tdrMessageShown = false;
+
+// NVIDIA device-attribute query enums. They are not part of every installed
+// cl_ext.h, but the values are stable and the query simply fails on non-NVIDIA
+// devices.
+#ifndef CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV
+#define CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV 0x4000
+#endif
+#ifndef CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV
+#define CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV 0x4001
+#endif
 #endif
 
 cOpenClHardware::cOpenClHardware(QObject *parent) : QObject(parent)
@@ -340,6 +350,20 @@ void cOpenClHardware::ListOpenClDevices(
 					clDevices[i].getInfo(CL_DEVICE_EXTENSIONS, &extensions);
 					deviceInformation.extensions = QString(extensions.c_str());
 
+					// Query the NVIDIA SM version. Other vendors return an error here,
+					// which leaves the capability at 0 and disables the vendor option.
+					cl_uint nvMajor = 0;
+					cl_uint nvMinor = 0;
+					cl_int nvMajorError = clGetDeviceInfo(clDevices[i](),
+						CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV, sizeof(nvMajor), &nvMajor, nullptr);
+					cl_int nvMinorError = clGetDeviceInfo(clDevices[i](),
+						CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV, sizeof(nvMinor), &nvMinor, nullptr);
+					if (nvMajorError == CL_SUCCESS && nvMinorError == CL_SUCCESS)
+					{
+						deviceInformation.nvidiaComputeCapabilityMajor = nvMajor;
+						deviceInformation.nvidiaComputeCapabilityMinor = nvMinor;
+					}
+
 					WriteLogInt("OpenCL Device # ", i, 2);
 					WriteLogInt("CL_DEVICE_MAX_COMPUTE_UNITS", deviceInformation.deviceAvailable, 2);
 					WriteLogInt("CL_DEVICE_COMPILER_AVAILABLE", deviceInformation.compilerAvailable, 2);
@@ -359,6 +383,10 @@ void cOpenClHardware::ListOpenClDevices(
 					WriteLogString("CL_DEVICE_NAME", deviceInformation.deviceName, 2);
 					WriteLogString("CL_DEVICE_VERSION", deviceInformation.deviceVersion, 2);
 					WriteLogString("CL_DRIVER_VERSION", deviceInformation.driverVersion, 2);
+					WriteLogInt("CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV",
+						deviceInformation.nvidiaComputeCapabilityMajor, 2);
+					WriteLogInt("CL_DEVICE_COMPUTE_CAPABILITY_MINOR_NV",
+						deviceInformation.nvidiaComputeCapabilityMinor, 2);
 					WriteLogString("CL_DEVICE_EXTENSIONS", deviceInformation.extensions, 2);
 
 					// calculate hash code

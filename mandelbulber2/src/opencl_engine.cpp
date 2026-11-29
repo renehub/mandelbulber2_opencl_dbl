@@ -96,6 +96,12 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 {
 	if (hardware->getClDevices().size() > 0 && hardware->getEnabledDevices().size() > 0)
 	{
+		// Enabled devices are a subset of all platform devices, and their order is
+		// not the same as the worker list. Keep the selected-device information in
+		// that same order for both the cache key and the per-device build options.
+		const QList<cOpenClDevice::sDeviceInformation> selectedDevicesInfo =
+			hardware->getSelectedDevicesInformation();
+
 		// Compiler flags affect the generated binary, so they must be part of the
 		// kernel cache key. Changing -cl-fast-relaxed-math or a register cap used
 		// to reuse an incompatible cached binary.
@@ -109,10 +115,9 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 		QCryptographicHash hashCryptProgram(QCryptographicHash::Md4);
 		hashCryptProgram.addData(programString);
 		// recompile also if selected devices changed
-		for (int d = 0; d < hardware->getEnabledDevices().size(); d++)
+		for (int d = 0; d < selectedDevicesInfo.size(); d++)
 		{
-			QByteArray deviceHash = hardware->getClWorkers()[d].getDeviceInformation().hash;
-			hashCryptProgram.addData(deviceHash);
+			hashCryptProgram.addData(selectedDevicesInfo[d].hash);
 		}
 		// Kernel cache must be keyed by precision too. The generated source normally
 		// contains the DOUBLE_PRECISION define, but including an explicit marker in
@@ -182,10 +187,24 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 					std::vector<cl::Device> oneDevice;
 					oneDevice.push_back(*enabledDevices[d]);
 
+					// NVIDIA's OpenCL compiler otherwise assumes the architecture of the
+					// first device in the platform. That breaks mixed-generation systems
+					// (for example RTX 3070 Ti sm_86 plus Tesla V100 sm_70). Give each
+					// build an explicit SM target when the device reports its capability.
+					std::string deviceBuildParams = buildParams;
+					const cOpenClDevice::sDeviceInformation &deviceInfo = selectedDevicesInfo[d];
+					if (deviceInfo.nvidiaComputeCapabilityMajor > 0)
+					{
+						deviceBuildParams += " -cl-nv-arch sm_";
+						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMajor);
+						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
+					}
+
 					QFile CurrentFile(systemDirectories.GetOpenCLCacheFolder() + QDir().separator()
 														+ programBuildCacheHashString + QString("%1").arg(d));
 
 					// try to load program from cache
+					bool loadedFromCache = false;
 					if (CurrentFile.open(QIODevice::ReadOnly))
 					{
 						QByteArray dataFile = CurrentFile.readAll();
@@ -199,11 +218,21 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						if (err == CL_SUCCESS)
 						{
 							err = clPrograms[d]->build(oneDevice);
+							loadedFromCache = (err == CL_SUCCESS);
 						}
 					}
-					else // if not in cache then compile
+
+					// A cached binary can become unusable after a driver update or when
+					// the cache key belongs to another device. Fall back to compiling
+					// the source instead of failing the whole render.
+					if (!loadedFromCache)
 					{
-						err = clPrograms[d]->build(oneDevice, buildParams.c_str());
+						clPrograms[d] = std::shared_ptr<cl::Program>(
+							new cl::Program(*hardware->getContext(d), sources, &err));
+						if (err == CL_SUCCESS)
+						{
+							err = clPrograms[d]->build(oneDevice, deviceBuildParams.c_str());
+						}
 					}
 				}
 
