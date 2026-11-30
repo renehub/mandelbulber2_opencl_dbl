@@ -456,6 +456,14 @@ void mergeChildIntoParentCl(const ObjectTreeStackFrameCl *child, ObjectTreeStack
 	}
 }
 
+// In double mode the distance estimator is large enough that inlining it at
+// every ray-marching, normal, AO, shadow and GI call site bloats the kernel and
+// increases register pressure. Keeping one shared function reduced the sm_70
+// kernel from 1.95 MB to 0.45 MB of PTX and measured ~7% faster. Single
+// precision keeps the original inlined form.
+#ifdef DOUBLE_PRECISION
+__attribute__((noinline))
+#endif
 formulaOut CalculateDistance(__constant sClInConstants *consts, REAL3 point,
 	sClCalcParams *calcParam, sRenderData *renderData)
 {

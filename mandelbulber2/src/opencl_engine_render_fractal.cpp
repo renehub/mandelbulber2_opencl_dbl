@@ -537,6 +537,10 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allMandelboxNoMainRotation = true;
 	bool allMandelboxNoOffset = true;
 	bool allMandelboxNoColorFactors = true;
+	// The copysign() fold shortcut is only equivalent to sign(z)*value for
+	// non-negative fold values. Negative values (and a negative fold limit,
+	// which makes the fold fire at z == 0) keep the original expression.
+	bool allMandelboxFoldingValuePositive = true;
 
 	// Per-iteration escape and constant-addition bookkeeping. These are uniform
 	// for the whole scene, so they can be removed from the hot loop when unused.
@@ -620,6 +624,9 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 						|| mb.color.factor.z != 0.0 || mb.color.factorSp1 != 0.0
 						|| mb.color.factorSp2 != 0.0)
 					allMandelboxNoColorFactors = false;
+
+				if (mb.foldingValue < 0.0 || mb.foldingLimit < 0.0)
+					allMandelboxFoldingValuePositive = false;
 			}
 		}
 
@@ -702,6 +709,8 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 		if (allMandelboxNoColorFactors) definesCollector += " -DMANDELBOX_NO_COLOR_FACTORS";
 		if (allFormulasMandelbox && !anyAdditionalBailout && !useHybrid)
 			definesCollector += " -DMANDELBOX_FAST_RADIUS";
+		if (allMandelboxFoldingValuePositive)
+			definesCollector += " -DMANDELBOX_FOLDING_VALUE_POSITIVE";
 	}
 
 	if (!anyAdditionalBailout) definesCollector += " -DNO_ADDITIONAL_BAILOUT";

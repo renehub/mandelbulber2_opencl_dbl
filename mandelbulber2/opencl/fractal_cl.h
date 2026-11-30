@@ -201,6 +201,10 @@ typedef struct ALIGN_REAL
 
 	// Matrices (as in OpenCL)
 	matrix33 mainRot;
+	// mainRot pre-multiplied by mandelbox.scale. The Mandelbox iteration applies
+	// rotation and scale together; a pre-scaled matrix saves one REAL multiply
+	// per axis per iteration. It is refreshed by RecalculateFractalParams().
+	matrix33 mainRotScaled;
 	matrix33 rot[MANDELBOX_FOLDSCl][3];
 	matrix33 rotinv[MANDELBOX_FOLDSCl][3];
 
@@ -1275,6 +1279,10 @@ typedef struct ALIGN_DOUBLE
 
 	// Matrices (as in OpenCL)
 	matrix33D mainRot;
+	// mainRot pre-multiplied by mandelbox.scale. The Mandelbox iteration applies
+	// rotation and scale together; a pre-scaled matrix saves one cl_double multiply
+	// per axis per iteration. It is refreshed by RecalculateFractalParams().
+	matrix33D mainRotScaled;
 	matrix33D rot[MANDELBOX_FOLDSCl][3];
 	matrix33D rotinv[MANDELBOX_FOLDSCl][3];
 
@@ -1309,6 +1317,7 @@ inline sFractalMandelboxClD clCopySFractalMandelboxClD(const sFractalMandelbox &
 	sFractalMandelboxClD target;
 	target.color = clCopySFoldColorClD(source.color);
 	target.mainRot = toClMatrix33D(source.mainRot);
+	target.mainRotScaled = toClMatrix33D(source.mainRotScaled);
 	for(int i = 0; i < MANDELBOX_FOLDSCl; i++){for(int j = 0; j < 3; j++){target.rot[i][j] = toClMatrix33D(source.rot[i][j]);}}
 	for(int i = 0; i < MANDELBOX_FOLDSCl; i++){for(int j = 0; j < 3; j++){target.rotinv[i][j] = toClMatrix33D(source.rotinv[i][j]);}}
 	target.rotationMain = toClDouble3(source.rotationMain);
@@ -1335,6 +1344,7 @@ inline sFractalMandelboxClD clPromoteSFractalMandelboxClD(const sFractalMandelbo
 	sFractalMandelboxClD target;
 	target.color = clPromoteSFoldColorClD(source.color);
 	target.mainRot = toClMatrix33D(source.mainRot);
+	target.mainRotScaled = toClMatrix33D(source.mainRotScaled);
 	for(int i = 0; i < MANDELBOX_FOLDSCl; i++){for(int j = 0; j < 3; j++){target.rot[i][j] = toClMatrix33D(source.rot[i][j]);}}
 	for(int i = 0; i < MANDELBOX_FOLDSCl; i++){for(int j = 0; j < 3; j++){target.rotinv[i][j] = toClMatrix33D(source.rotinv[i][j]);}}
 	target.rotationMain = toClDouble3(source.rotationMain);
@@ -3260,6 +3270,7 @@ inline sFractalMandelboxCl clCopySFractalMandelboxCl(const sFractalMandelbox &so
 	sFractalMandelboxCl target;
 	target.color = clCopySFoldColorCl(source.color);
 	target.mainRot = toClMatrix33(source.mainRot);
+	target.mainRotScaled = toClMatrix33(source.mainRotScaled);
 	for(int i = 0; i < MANDELBOX_FOLDSCl; i++){for(int j = 0; j < 3; j++){target.rot[i][j] = toClMatrix33(source.rot[i][j]);}}
 	for(int i = 0; i < MANDELBOX_FOLDSCl; i++){for(int j = 0; j < 3; j++){target.rotinv[i][j] = toClMatrix33(source.rotinv[i][j]);}}
 	target.rotationMain = toClFloat3(source.rotationMain);

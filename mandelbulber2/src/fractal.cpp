@@ -662,6 +662,25 @@ void sFractal::RecalculateFractalParams()
 
 	mandelbox.mainRot.SetRotation2(mandelbox.rotationMain * M_PI_180); // Rotation
 
+	// Keep the scaled rotation in sync with mainRot and scale. Scaling the
+	// matrix once is mathematically identical to rotating and then scaling the
+	// vector, but saves the three xyz double multiplies per Mandelbox iteration
+	// (w is still scaled explicitly in the formula for 4D/hybrid correctness).
+	{
+		CMatrix33 scaled = mandelbox.mainRot.GetMatrix();
+		const double s = mandelbox.scale;
+		scaled.m11 *= s;
+		scaled.m12 *= s;
+		scaled.m13 *= s;
+		scaled.m21 *= s;
+		scaled.m22 *= s;
+		scaled.m23 *= s;
+		scaled.m31 *= s;
+		scaled.m32 *= s;
+		scaled.m33 *= s;
+		mandelbox.mainRotScaled = CRotationMatrix(scaled);
+	}
+
 	for (int fold = 0; fold < MANDELBOX_FOLDS; ++fold)
 	{
 		for (int axis = 0; axis < 3; ++axis)

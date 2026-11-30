@@ -200,16 +200,24 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
 					}
 
-					// On compute capability 7.0 (Tesla V100), the full render kernel
-					// otherwise uses 255 registers and only ~8 warps/SM. Capping the
-					// registers raises occupancy enough to outweigh the spills. Apply
-					// this only to the main fractal kernel and only in double mode.
+					// Register caps for the main fractal kernel in double mode. The
+					// 96-cap entry is the historical tuning for the other formulas;
+					// Mandelbox kernels are smaller after the DE/rotation changes and
+					// prefer 128 on sm_70 and 160 on sm_86. All caps are applied only
+					// when the scene enables the V100 register-cap feature.
+					int regCap = 0;
 					if (doublePrecision && GetKernelName() == "fractal3D"
-							&& definesCollector.contains("OPENCL_V100_REGISTER_CAP")
-							&& deviceInfo.nvidiaComputeCapabilityMajor == 7
-							&& deviceInfo.nvidiaComputeCapabilityMinor == 0)
+							&& definesCollector.contains("OPENCL_V100_REGISTER_CAP"))
 					{
-						deviceBuildParams += " -cl-nv-maxrregcount=96";
+						const bool mandelboxFast = definesCollector.contains("MANDELBOX_FAST_RADIUS");
+						const int major = deviceInfo.nvidiaComputeCapabilityMajor;
+						const int minor = deviceInfo.nvidiaComputeCapabilityMinor;
+						if (major == 7 && minor == 0) regCap = mandelboxFast ? 128 : 96;
+						else if (major == 8 && minor == 6 && mandelboxFast) regCap = 160;
+					}
+					if (regCap > 0)
+					{
+						deviceBuildParams += " -cl-nv-maxrregcount=" + std::to_string(regCap);
 					}
 
 					QCryptographicHash deviceCacheHash(QCryptographicHash::Md4);
@@ -403,12 +411,14 @@ bool cOpenClEngine::CreateKernels()
 				WriteLog(QStringLiteral("CL_KERNEL_PRIVATE_MEM_SIZE is not available"), 2);
 			}
 
-			// Prefer 128 work-items per group, fall back to 64 when the device
-			// cannot launch 128 or when the kernel already uses a lot of private
-			// memory (which lowers occupancy in double precision).
-			size_t localWorkSize = 128;
-			if (workGroupSize < 128) localWorkSize = (workGroupSize >= 64) ? 64 : workGroupSize;
-			if (privateMemSize > 4096 && localWorkSize > 64) localWorkSize = 64;
+			// In double mode prefer 64 work-items per group. On both sm_70
+			// (Tesla V100) and sm_86 (RTX 3070 Ti) this measured faster than 128
+			// or 256: it keeps the same register-limited occupancy as 128 but
+			// gives the scheduler twice as many resident blocks. Single precision
+			// keeps the previous 128-work-item default.
+			size_t localWorkSize = doublePrecision ? 64 : 128;
+			if (workGroupSize < localWorkSize)
+				localWorkSize = (workGroupSize >= 64) ? 64 : workGroupSize;
 			if (localWorkSize == 0) localWorkSize = 1;
 
 			if (d == 0)

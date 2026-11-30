@@ -189,6 +189,10 @@ struct sFractalMandelbox
 
 	// Matrices (as in OpenCL)
 	CRotationMatrix mainRot;
+	// mainRot pre-multiplied by mandelbox.scale. The Mandelbox iteration applies
+	// rotation and scale together; the pre-scaled xyz rows save one double
+	// multiply per axis per iteration. Refreshed by RecalculateFractalParams().
+	CRotationMatrix mainRotScaled;
 	CRotationMatrix rot[MANDELBOX_FOLDS][3];
 	CRotationMatrix rotinv[MANDELBOX_FOLDS][3];
 
