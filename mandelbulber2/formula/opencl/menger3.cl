@@ -19,8 +19,23 @@ REAL4 Menger3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *au
 	REAL Scale = fractal->transformCommon.scale3;
 
 	z = fabs(z);
+#if !defined(MENGER3_NO_ROTATION)
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
+#endif
 
+#if defined(MENGER3_NO_COLOR)
+	// Descending sort without color accumulation.
+	REAL temp;
+	temp = max(z.x, z.y);
+	z.y = min(z.x, z.y);
+	z.x = temp;
+	temp = max(z.x, z.z);
+	z.z = min(z.x, z.z);
+	z.x = temp;
+	temp = max(z.y, z.z);
+	z.z = min(z.y, z.z);
+	z.y = temp;
+#else
 	REAL temp;
 	REAL col = 0.0;
 	if (z.x < z.y)
@@ -49,15 +64,20 @@ REAL4 Menger3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *au
 	{
 		aux->color += col;
 	}
+#endif
 
+#if !defined(MENGER3_NO_ROTATION)
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix2, z);
+#endif
 
 	z.z = fabs(z.z - FRAC_1_3_F * Offset.z) + FRAC_1_3_F * Offset.z;
 	z = z * Scale - Offset * (Scale - 1.0);
 	aux->DE = aux->DE * Scale;
 
 	// Analytic DE tweak
+#if !defined(MENGER3_NO_ANALYTIC_DE_TWEAK)
 	if (fractal->analyticDE.enabledFalse)
 		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+#endif
 	return z;
 }

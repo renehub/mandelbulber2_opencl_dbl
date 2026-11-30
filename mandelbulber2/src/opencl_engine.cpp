@@ -140,7 +140,6 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 
 		hashCryptProgram.addData(definesCollector.toLocal8Bit());
 		QByteArray hashBuildCache = hashCryptProgram.result();
-		QString programBuildCacheHashString = hashBuildCache.toHex();
 
 		if (!useBuildCache) DeleteKernelCache();
 
@@ -182,6 +181,7 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 				// compiles and links for multiple devices simultaneously
 
 				QList<cl::Device *> enabledDevices = hardware->getEnabledDevices();
+				QStringList deviceCacheStrings;
 				for (int d = 0; d < hardware->getEnabledDevices().size(); d++)
 				{
 					std::vector<cl::Device> oneDevice;
@@ -200,8 +200,26 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
 					}
 
+					// On compute capability 7.0 (Tesla V100), the full render kernel
+					// otherwise uses 255 registers and only ~8 warps/SM. Capping the
+					// registers raises occupancy enough to outweigh the spills. Apply
+					// this only to the main fractal kernel and only in double mode.
+					if (doublePrecision && GetKernelName() == "fractal3D"
+							&& definesCollector.contains("OPENCL_V100_REGISTER_CAP")
+							&& deviceInfo.nvidiaComputeCapabilityMajor == 7
+							&& deviceInfo.nvidiaComputeCapabilityMinor == 0)
+					{
+						deviceBuildParams += " -cl-nv-maxrregcount=96";
+					}
+
+					QCryptographicHash deviceCacheHash(QCryptographicHash::Md4);
+					deviceCacheHash.addData(hashBuildCache);
+					deviceCacheHash.addData(deviceBuildParams.c_str());
+					const QString deviceCacheString = deviceCacheHash.result().toHex();
+					deviceCacheStrings.append(deviceCacheString);
+
 					QFile CurrentFile(systemDirectories.GetOpenCLCacheFolder() + QDir().separator()
-														+ programBuildCacheHashString + QString("%1").arg(d));
+														+ deviceCacheString + QString("%1").arg(d));
 
 					// try to load program from cache
 					bool loadedFromCache = false;
@@ -217,7 +235,13 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 
 						if (err == CL_SUCCESS)
 						{
-							err = clPrograms[d]->build(oneDevice);
+							// NVIDIA caches PTX rather than final SASS. Build options such as
+							// -cl-nv-maxrregcount are applied by ptxas at load time, so they
+							// must be passed again when the cached PTX is rebuilt.
+							if (deviceInfo.deviceVersion.contains("CUDA", Qt::CaseInsensitive))
+								err = clPrograms[d]->build(oneDevice, deviceBuildParams.c_str());
+							else
+								err = clPrograms[d]->build(oneDevice);
 							loadedFromCache = (err == CL_SUCCESS);
 						}
 					}
@@ -254,7 +278,7 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 							(*prog)(), CL_PROGRAM_BINARIES, sizeof(binariesData), binariesData, nullptr);
 						QByteArray openclBinary(binariesData[0], sizes[0]);
 						QFile newFile(systemDirectories.GetOpenCLCacheFolder() + QDir().separator()
-													+ programBuildCacheHashString + QString("%1").arg(d));
+													+ deviceCacheStrings[d] + QString("%1").arg(d));
 						if (newFile.open(QIODevice::WriteOnly))
 						{
 							newFile.write(openclBinary);

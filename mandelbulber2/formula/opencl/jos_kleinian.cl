@@ -22,6 +22,7 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 	REAL oldDE = aux->DE;
 
 	// sphere inversion slot#1 iter == 0
+#if !defined(JOS_NO_SPHERE_INVERSION)
 	if (fractal->transformCommon.sphereInversionEnabledFalse)
 	{
 		if (aux->i < 1)
@@ -34,6 +35,7 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * fractal->analyticDE.scale1;
 		}
 	}
+#endif // JOS_NO_SPHERE_INVERSION
 
 	REAL4 box_size = fractal->transformCommon.offset111;
 	// kleinian
@@ -42,7 +44,6 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 	{
 		REAL a = fractal->transformCommon.foldingValue;
 		REAL b = fractal->transformCommon.offset;
-		REAL f = sign(b);
 
 		REAL3 box1 = (REAL3){2.0 * box_size.x, a * box_size.y, 2.0 * box_size.z};
 		REAL3 box2 = (REAL3){-box_size.x, -box_size.y + 1.0, -box_size.z};
@@ -51,16 +52,26 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		z = (REAL4){wrapped.x, wrapped.y, wrapped.z, z.w};
 
 		// If above the separation line, rotate by 180deg about (-b/2, a/2)
+#if defined(JOS_OFFSET_ZERO)
+		if (z.y >= a * 0.5)
+#else
+		REAL f = sign(b);
 		if (z.y >= a * (0.5 + 0.2 * native_sin(f * M_PI_F * (z.x + b * 0.5) / box_size.x)))
+#endif
 			z = (REAL4){-b, a, 0., z.w} - z; // z.xy = vec2(-b, a) - z.xy;
 
 		REAL rr = dot(z, z);
 
+#if !defined(JOS_NO_INNER_COLOR)
 		if (fractal->foldColor.auxColorEnabled)
 		{
-			REAL4 colorVector = (REAL4){z.x, z.y, z.z, rr};
-			aux->color = min(aux->color, length(colorVector)); // For coloring
+			// |(x,y,z,rr)|^2 = rr - w^2 + rr^2. Compare squared lengths and
+			// only take the sqrt when a new minimum is found.
+			REAL colorLen2 = rr - z.w * z.w + rr * rr;
+			REAL colorMin2 = aux->color * aux->color;
+			if (colorLen2 < colorMin2) aux->color = sqrt(colorLen2);
 		}
+#endif
 
 		REAL iR = 1.0 / rr;
 		z *= -iR;
@@ -70,6 +81,7 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		aux->DE *= fabs(iR);
 	}
 	// color
+#if !defined(JOS_NO_OUTER_COLOR)
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)
 	{
@@ -108,5 +120,6 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 
 		aux->color += colorAdd;
 	}
+#endif // JOS_NO_OUTER_COLOR
 	return z;
 }

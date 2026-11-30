@@ -531,11 +531,35 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	// Mandelbox instance agrees, the corresponding runtime checks can be
 	// compiled out of the formula hot loop.
 	bool anyMandelbox = false;
+	bool allFormulasMandelbox = true;
 	bool allMandelboxNoAuxRotations = true;
 	bool allMandelboxMainRotation = true;
 	bool allMandelboxNoMainRotation = true;
 	bool allMandelboxNoOffset = true;
 	bool allMandelboxNoColorFactors = true;
+
+	// Per-iteration escape and constant-addition bookkeeping. These are uniform
+	// for the whole scene, so they can be removed from the hot loop when unused.
+	bool anyAdditionalBailout = false;
+	bool anyAddCConstant = false;
+	bool anyNoCheckForBailout = false;
+
+	// The 96-register cap on sm_70 helps formulas whose main cost is the
+	// full-engine kernel occupancy. It was measured as a regression for
+	// DIFSClipCustom and AmazingSurfMod3, so only enable it for the formulas
+	// where it was benchmarked as a win.
+	bool hasFormula = false;
+	bool enableV100RegisterCap = true;
+
+	bool anyMenger3 = false;
+	bool allMenger3NoRotation = true;
+	bool allMenger3NoColor = true;
+	bool allMenger3NoAnalyticDE = true;
+	bool anyJosKleinian = false;
+	bool allJosNoSphereInversion = true;
+	bool allJosNoOuterColor = true;
+	bool allJosNoInnerColor = true;
+	bool allJosOffsetZero = true;
 
 	for (int s = 0; s < fractals->GetNumberOfSequences(); s++)
 	{
@@ -545,7 +569,40 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 
 		for (int f = 0; f < seq->numberOfFractalsInTheSequence; f++)
 		{
+			if (seq->fractData[f].useAdditionalBailoutCond) anyAdditionalBailout = true;
+			if (seq->fractData[f].addCConstant) anyAddCConstant = true;
+			if (!seq->fractData[f].checkForBailout) anyNoCheckForBailout = true;
+
 			const sFractal &formulaParams = seq->fractData[f].fractalParameters;
+			hasFormula = true;
+			const std::string &internalName = seq->fractData[f].fractalFormulaObject
+																					? seq->fractData[f].fractalFormulaObject->getInternalName()
+																					: std::string();
+			if (!(internalName == "mandelbox" || internalName == "coastalbrot"
+						|| internalName == "mandelbulb2" || internalName == "mandelnest"
+						|| internalName == "mandelbulb_kali"))
+				enableV100RegisterCap = false;
+			if (internalName == "menger3")
+			{
+				anyMenger3 = true;
+				const CVector3 &r1 = formulaParams.transformCommon.rotation;
+				const CVector3 &r2 = formulaParams.transformCommon.rotation2;
+				if (r1.x != 0.0 || r1.y != 0.0 || r1.z != 0.0 || r2.x != 0.0 || r2.y != 0.0
+						|| r2.z != 0.0)
+					allMenger3NoRotation = false;
+				if (formulaParams.foldColor.auxColorEnabledFalse) allMenger3NoColor = false;
+				if (formulaParams.analyticDE.enabledFalse) allMenger3NoAnalyticDE = false;
+			}
+			if (internalName == "jos_kleinian")
+			{
+				anyJosKleinian = true;
+				if (formulaParams.transformCommon.sphereInversionEnabledFalse)
+					allJosNoSphereInversion = false;
+				if (formulaParams.foldColor.auxColorEnabledFalse) allJosNoOuterColor = false;
+				if (formulaParams.foldColor.auxColorEnabled) allJosNoInnerColor = false;
+				if (formulaParams.transformCommon.offset != 0.0) allJosOffsetZero = false;
+			}
+			if (formulaParams.formula != fractal::mandelbox) allFormulasMandelbox = false;
 			if (formulaParams.formula == fractal::mandelbox)
 			{
 				anyMandelbox = true;
@@ -643,7 +700,23 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 		else if (allMandelboxNoMainRotation) definesCollector += " -DMANDELBOX_NO_MAIN_ROTATION";
 		if (allMandelboxNoOffset) definesCollector += " -DMANDELBOX_NO_OFFSET";
 		if (allMandelboxNoColorFactors) definesCollector += " -DMANDELBOX_NO_COLOR_FACTORS";
+		if (allFormulasMandelbox && !anyAdditionalBailout && !useHybrid)
+			definesCollector += " -DMANDELBOX_FAST_RADIUS";
 	}
+
+	if (!anyAdditionalBailout) definesCollector += " -DNO_ADDITIONAL_BAILOUT";
+	if (!anyAddCConstant) definesCollector += " -DNO_ADD_C_CONSTANT";
+	if (!anyNoCheckForBailout) definesCollector += " -DBAILOUT_ALWAYS";
+	if (hasFormula && enableV100RegisterCap) definesCollector += " -DOPENCL_V100_REGISTER_CAP";
+
+	if (anyMenger3 && allMenger3NoRotation) definesCollector += " -DMENGER3_NO_ROTATION";
+	if (anyMenger3 && allMenger3NoColor) definesCollector += " -DMENGER3_NO_COLOR";
+	if (anyMenger3 && allMenger3NoAnalyticDE) definesCollector += " -DMENGER3_NO_ANALYTIC_DE_TWEAK";
+	if (anyJosKleinian && allJosNoSphereInversion)
+		definesCollector += " -DJOS_NO_SPHERE_INVERSION";
+	if (anyJosKleinian && allJosNoOuterColor) definesCollector += " -DJOS_NO_OUTER_COLOR";
+	if (anyJosKleinian && allJosNoInnerColor) definesCollector += " -DJOS_NO_INNER_COLOR";
+	if (anyJosKleinian && allJosOffsetZero) definesCollector += " -DJOS_OFFSET_ZERO";
 }
 
 // create list of used fractal formulas
@@ -2587,6 +2660,7 @@ bool cOpenClEngineRenderFractal::RenderMulti(
 		// emit the finall statistics state (the periodic refresh might have been
 		// skipped between processing of the last tile and the end of rendering)
 		renderData->statistics.time = pureRenderingTime.elapsed() / 1000.0;
+		WriteLogDouble("OpenCL pure rendering time [s]", pureRenderingTime.nsecsElapsed() / 1.0e9, 0);
 		emit updateStatistics(renderData->statistics);
 
 		// finall refresh of image

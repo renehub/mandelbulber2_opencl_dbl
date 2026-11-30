@@ -156,6 +156,19 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	REAL4 lastZ = 0.0;
 	REAL4 lastLastZ = 0.0;
 
+#ifdef MANDELBOX_FAST_RADIUS
+	// The normal-mode bailout only needs the squared radius. Keep the square
+	// through the loop and take one sqrt after the orbit has finished.
+	REAL lastR2 = dot(z, z);
+	const REAL bailout = fractDataArray[0].bailout;
+	const REAL bailoutSquared = bailout * bailout;
+	// CalcRadius() uses a float sqrt in double mode. Near the threshold the
+	// squared comparison can differ by a few ULPs, so fall back to the exact
+	// fast-radius test inside this narrow band. Far from it the squared test
+	// is equivalent and avoids one sqrt per iteration.
+	const REAL bailoutBand = bailoutSquared * 1e-5;
+#endif
+
 #ifdef FAKE_LIGHTS
 	// orbit trap lights initialization
 	int fakeLightsMinIter = consts->params.common.fakeLightsMinIter;
@@ -209,8 +222,18 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 
 		aux.i = i;
 
+#if !defined(NO_ADDITIONAL_BAILOUT)
 		lastLastZ = lastZ;
 		lastZ = z;
+#elif defined(USE_FRACTAL_COLORING)
+		// The coloring pass still needs the previous orbit point. Keep the copy
+		// only for that call site; mode is a compile-time constant after inlining.
+		if (mode == calcModeColouring)
+		{
+			lastLastZ = lastZ;
+			lastZ = z;
+		}
+#endif
 
 #ifdef BOX_FOLDING
 		z = BoxFolding(z, &consts->params.common.foldings, &aux);
@@ -250,6 +273,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 			return out;
 		}
 
+#if !defined(NO_ADD_C_CONSTANT)
 		if (fractDataArray[sequence].addCConstant)
 		{
 			switch (fractal->formula)
@@ -291,6 +315,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 				}
 			}
 		}
+#endif // NO_ADD_C_CONSTANT
 
 #ifdef ITERATION_WEIGHT
 		if (seq->isHybrid)
@@ -308,12 +333,32 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 
 		// calculate r
 
+#ifdef MANDELBOX_FAST_RADIUS
+		lastR2 = dot(z, z);
+		// Coloring and the auxiliary DE modes still need the actual radius.
+		if (mode != calcModeNormal) aux.r = CalcRadius(z);
+#else
 		aux.r = CalcRadius(z);
+#endif
 
 		// escape conditions
+#if !defined(BAILOUT_ALWAYS)
 		if (fractDataArray[sequence].checkForBailout)
+#endif
 		{
 			// mode normal or deltaDE center point
+#ifdef MANDELBOX_FAST_RADIUS
+			if (mode == calcModeNormal)
+			{
+				if (lastR2 > bailoutSquared + bailoutBand
+						|| (lastR2 > bailoutSquared - bailoutBand && CalcRadius(z) > bailout))
+				{
+					out.maxiter = false;
+					break;
+				}
+			}
+			else
+#endif
 			if (mode == calcModeNormal || mode == calcModeDeltaDE1)
 			{
 				if (aux.r > fractDataArray[sequence].bailout)
@@ -322,6 +367,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 					break;
 				}
 
+#if !defined(NO_ADDITIONAL_BAILOUT)
 				if (fractDataArray[sequence].useAdditionalBailoutCond)
 				{
 					out.maxiter = false;
@@ -334,6 +380,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 					if (dot(z - lastZ, z - lastZ) < maxDeltaSquared) break;
 					if (dot(z - lastLastZ, z - lastLastZ) < maxDeltaSquared) break;
 				}
+#endif // NO_ADDITIONAL_BAILOUT
 			}
 			else if (mode == calcModeDeltaDE2)
 			{
@@ -466,6 +513,10 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	}
 
 	// calculate estimated distance
+
+#ifdef MANDELBOX_FAST_RADIUS
+	if (mode == calcModeNormal) aux.r = CalcRadius(z);
+#endif
 
 	if (mode == calcModeNormal)
 	{
