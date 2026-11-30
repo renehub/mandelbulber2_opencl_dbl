@@ -2858,7 +2858,8 @@ bool cOpenClEngineRenderFractal::AssignParametersToKernelAdditional(
 		// still changing between animation frames. std::rand() made the seed
 		// depend on unrelated earlier rand() calls (e.g. kernel compilation),
 		// which is why repeated renders and precision modes did not match.
-		const int initRandomSeed = constantInBuffer->params.frameNo;
+		const int initRandomSeed =
+			constantInBuffer->params.frameNo + GetRandomSeedOffset() * 7919;
 		err = clKernels.at(deviceIndex)->setArg(argIterator++, initRandomSeed); // random seed
 		if (!checkErr(err, "kernel->setArg(4, initRandomSeed)"))
 		{

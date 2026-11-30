@@ -38,6 +38,7 @@
 #include <memory>
 #include <utility>
 
+#include <QAtomicInt>
 #include <QElapsedTimer>
 #include <QMutex>
 
@@ -92,6 +93,10 @@ public:
 	bool CreateCommandQueue();
 	void SetUseBuildCache(bool useCache) { useBuildCache = useCache; }
 	void SetUseFastRelaxedMath(bool usefastMath) { useFastRelaxedMath = usefastMath; }
+	// Monte Carlo rendering launches the same kernel once per sample. The
+	// kernel seed must change between launches, otherwise every sample repeats
+	// the same random sequence. Workers store the current sample index here.
+	void SetRandomSeedOffset(int offset) { randomSeedOffset.storeRelease(offset); }
 	void SetDoublePrecision(bool doublePrecisionEnabled)
 	{
 		doublePrecision = doublePrecisionEnabled;
@@ -109,6 +114,7 @@ public:
 protected:
 	virtual QString GetKernelName() = 0;
 	static bool checkErr(cl_int err, QString functionName);
+	int GetRandomSeedOffset() const { return randomSeedOffset.loadAcquire(); }
 	bool Build(const QByteArray &programString, QString *errorText, bool quiet);
 	bool CreateKernels();
 	void InitOptimalJob(std::shared_ptr<const cParameterContainer> params);
@@ -157,6 +163,7 @@ private:
 	bool useBuildCache;
 	bool useFastRelaxedMath;
 	bool doublePrecision;
+	QAtomicInt randomSeedOffset{0};
 	QByteArray lastProgramHash;
 	QByteArray lastBuildParametersHash;
 

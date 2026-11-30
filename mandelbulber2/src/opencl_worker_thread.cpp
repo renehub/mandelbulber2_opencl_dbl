@@ -124,6 +124,9 @@ void cOpenClWorkerThread::ProcessRenderingLoop()
 			if (!scheduler->IsTileEnabled(tile)) continue;
 
 			// refresh parameters (needed to update random seed)
+			// Monte Carlo launches the kernel once per sample; vary the seed so
+			// each sample is independent. Non-MC renders keep the original seed.
+			engine->SetRandomSeedOffset(maxMonteCarloSamples > 1 ? monteCarloLoop : 0);
 			engine->AssignParametersToKernel(deviceIndex);
 
 			// TODO calculation of aa depth and index
