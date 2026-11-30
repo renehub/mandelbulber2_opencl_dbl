@@ -145,6 +145,13 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	aux.colorHybrid = 0.0;
 	aux.temp1000 = 1000.0;
 
+#ifdef MANDELBOX_PRECOMPUTE_ADD_C
+	// The default add-c term is loop-invariant for a single Mandelbox formula.
+	const REAL4 addCValue = aux.const_c
+			* (REAL4){seq->constantMultiplier.x, seq->constantMultiplier.y,
+				seq->constantMultiplier.z, 1.0};
+#endif
+
 	int sequence = 0;
 	int globalSequence = 0;
 	__global sFractalCl *fractal;
@@ -245,12 +252,12 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 		aux.r = CalcRadius(z);
 #endif
 
+#ifdef ITERATION_WEIGHT
 		// temporary vector for weight function
 		REAL4 tempZ = z;
 		REAL tempAuxDE = aux.DE;
 		REAL tempAuxColor = aux.color;
 
-#ifdef ITERATION_WEIGHT
 		if (fractDataArray[sequence].formulaWeight > 0)
 		{
 #endif
@@ -261,6 +268,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 		}
 #endif
 
+#if !defined(MANDELBOX_SINGLE_FORMULA)
 		if (aux.r < 0.0) // if was run DummyIteration
 		{
 			REAL high = fractDataArray[sequence].bailout * 10.0;
@@ -272,8 +280,13 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 			out.colorIndex = 0.0;
 			return out;
 		}
+#endif
 
 #if !defined(NO_ADD_C_CONSTANT)
+#ifdef MANDELBOX_PRECOMPUTE_ADD_C
+		// Single Mandelbox formula: the add-c term is known and precomputed.
+		z += addCValue;
+#else
 		if (fractDataArray[sequence].addCConstant)
 		{
 			switch (fractal->formula)
@@ -315,6 +328,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 				}
 			}
 		}
+#endif
 #endif // NO_ADD_C_CONSTANT
 
 #ifdef ITERATION_WEIGHT

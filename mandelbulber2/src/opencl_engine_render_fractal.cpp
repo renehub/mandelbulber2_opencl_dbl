@@ -540,6 +540,8 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	// non-negative fold values. Negative values (and a negative fold limit,
 	// which makes the fold fire at z == 0) keep the original expression.
 	bool allMandelboxFoldingValuePositive = true;
+	bool allMandelboxPrecomputeAddC = true;
+	bool allMandelboxSingleFormula = true;
 
 	// Per-iteration escape and constant-addition bookkeeping. These are uniform
 	// for the whole scene, so they can be removed from the hot loop when unused.
@@ -658,6 +660,12 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 
 				if (mb.foldingValue < 0.0 || mb.foldingLimit < 0.0)
 					allMandelboxFoldingValuePositive = false;
+
+				if (seq->fractData.size() != 1 || seq->juliaEnabled
+						|| !seq->fractData[0].addCConstant)
+					allMandelboxPrecomputeAddC = false;
+				if (seq->fractData.size() != 1 || seq->isHybrid)
+					allMandelboxSingleFormula = false;
 			}
 		}
 
@@ -742,6 +750,10 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 			definesCollector += " -DMANDELBOX_FAST_RADIUS";
 		if (allMandelboxFoldingValuePositive)
 			definesCollector += " -DMANDELBOX_FOLDING_VALUE_POSITIVE";
+		if (allMandelboxPrecomputeAddC && allFormulasMandelbox && anyAddCConstant && !useHybrid)
+			definesCollector += " -DMANDELBOX_PRECOMPUTE_ADD_C";
+		if (allFormulasMandelbox && allMandelboxSingleFormula && !useHybrid)
+			definesCollector += " -DMANDELBOX_SINGLE_FORMULA";
 	}
 
 	if (!anyAdditionalBailout) definesCollector += " -DNO_ADDITIONAL_BAILOUT";
