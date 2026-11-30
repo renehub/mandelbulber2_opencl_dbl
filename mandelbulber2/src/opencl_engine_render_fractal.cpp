@@ -509,9 +509,8 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	cHybridFractalSequences *fractals, sParamRender *paramRender,
 	std::shared_ptr<sRenderData> renderData)
 {
-	// DE parameters are taken directly from renderData/fractals; paramRender is kept
-	// in the signature for symmetry with other SetParameters* methods
-	Q_UNUSED(paramRender);
+	// DE parameters are taken directly from renderData/fractals; paramRender is
+	// also used below for the volumetric parity switch.
 	// define distance estimation method using cHybridFractalSequences
 
 	bool useAnalyticDEType = false;
@@ -943,6 +942,13 @@ void cOpenClEngineRenderFractal::SetParametersForShaders(
 	}
 
 	if (paramRender->glowEnabled) definesCollector += " -DGLOW";
+
+	// Opt-in CPU-parity mode for the volumetric shader. The GPU has no
+	// per-step buffer, so by default it re-marches with MAX_RAYMARCHING steps.
+	// For scenes where that over-accumulates glow/fog, this option makes the
+	// shader start at the pre-hit point and use the main-march step count.
+	if (paramRender->openclVolumetricStepClamp)
+		definesCollector += " -DVOLUMETRIC_STEP_CLAMP";
 
 	if (paramRender->fogEnabled)
 	{

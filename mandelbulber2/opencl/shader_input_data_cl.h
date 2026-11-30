@@ -52,6 +52,7 @@ typedef struct
 	REAL lastDist;
 	REAL delta; // initial step distance for shaders based on distance form camera
 	REAL depth;
+	REAL lastStep; // last main-march step: start of the pre-hit point
 #ifdef USE_PERLIN_NOISE
 	REAL perlinNoise;
 #endif

@@ -281,6 +281,7 @@ struct sParamRender
 	bool postChromaticAberrationEnabled;
 	bool postChromaticAberrationReverse;
 	bool raytracedReflections;
+	bool openclVolumetricStepClamp;
 	bool slowShading; // enable fake gradient calculation for shading
 	bool SSAO_random_mode;
 	bool stereoSwapEyes;

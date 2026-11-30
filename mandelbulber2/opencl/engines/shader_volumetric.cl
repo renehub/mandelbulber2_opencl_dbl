@@ -95,12 +95,30 @@ REAL4 VolumetricShader(__constant sClInConstants *consts, sRenderData *renderDat
 
 #else // not SIMPLE_GLOW
 	REAL totalStep = 0.0;
+	// The CPU volumetric shader reuses the main-march step buffer. The OpenCL
+	// path has no buffer, so for the normal case it starts from the pre-hit
+	// point (lastStep behind the surface) and walks back with the same step
+	// count. This reproduces the stored CPU steps much more closely than
+	// starting at the hit point. Recalc/cloud modes keep the old full march.
+#ifdef VOLUMETRIC_STEP_CLAMP
+	// Scenes without raytraced reflections can match the CPU's deterministic
+	// main-march step buffer more closely: start at the pre-hit point and use
+	// the same step count. The full recalc path is kept for clouds/custom
+	// volumetric DE factors.
+	const bool recalcStepsMode = fabs(consts->params.volumetricLightDEFactor - 1.0) > 1e-12
+		|| consts->params.cloudsEnable;
+	const int numberOfSteps = recalcStepsMode ? MAX_RAYMARCHING : max(0, input->stepCount - 1);
+	REAL scan = recalcStepsMode ? CalcDistThresh(input->point, consts) : input->lastStep;
+#else
+	const bool recalcStepsMode = true;
+	const int numberOfSteps = MAX_RAYMARCHING;
 	REAL scan = CalcDistThresh(input->point, consts);
+#endif
 	REAL lastCloudDistance = consts->params.cloudsPeriod;
 
 	sShaderInputDataCl input2 = *input;
 
-	for (int i = 0; i < MAX_RAYMARCHING; i++)
+	for (int i = 0; i < numberOfSteps; i++)
 	{
 		REAL3 point = input->point - input->viewVector * scan;
 
@@ -128,7 +146,8 @@ REAL4 VolumetricShader(__constant sClInConstants *consts, sRenderData *renderDat
 #ifdef MONTE_CARLO
 		step *= (1.0 - Random(1000, &input->randomSeed) / 4000.0);
 #else
-		step *= (1.0 - Random(1000, &input->randomSeed) / 10000.0);
+		if (recalcStepsMode)
+			step *= (1.0 - Random(1000, &input->randomSeed) / 10000.0);
 #endif
 
 #ifdef ADVANCED_QUALITY

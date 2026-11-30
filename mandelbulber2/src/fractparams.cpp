@@ -212,6 +212,7 @@ sParamRender::sParamRender(const std::shared_ptr<cParameterContainer> container,
 	rayleighScatteringBlue = container->Get<float>("rayleigh_scattering_blue");
 	rayleighScatteringRed = container->Get<float>("rayleigh_scattering_red");
 	raytracedReflections = container->Get<bool>("raytraced_reflections");
+	openclVolumetricStepClamp = container->Get<bool>("opencl_volumetric_step_clamp");
 	reflectionsMax = container->Get<int>("reflections_max");
 	relMaxMarchingStep = container->Get<double>("rel_max_marching_step");
 	relMinMarchingStep = container->Get<double>("rel_min_marching_step");

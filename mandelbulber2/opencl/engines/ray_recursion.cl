@@ -49,6 +49,7 @@ typedef struct
 	REAL3 transformedPoint;
 	REAL lastDist;
 	REAL depth;
+	REAL lastStep; // distance from the last outside point to the final hit
 	int objectId;
 	int sequenceIndex;
 	int count;
@@ -188,6 +189,7 @@ void RayMarching(sRayMarchingIn in, sRayMarchingOut *out, __constant sClInConsta
 	bool statMissedDE = false;
 
 	// Safe defaults for a missed ray; only a hit needs the object fields.
+	out->lastStep = 0.0;
 	out->objectId = 0;
 	out->sequenceIndex = 0;
 	out->transformedPoint = (REAL3){0.0, 0.0, 0.0};
@@ -443,6 +445,7 @@ void RayMarching(sRayMarchingIn in, sRayMarchingOut *out, __constant sClInConsta
 	out->found = found;
 	out->lastDist = distance;
 	out->depth = scan;
+	out->lastStep = (found && havePrevious) ? scan - previousScan : 0.0;
 	out->point = point;
 	out->count = count;
 
@@ -532,6 +535,7 @@ sRayRecursionOut RayRecursion(sRayRecursionIn in, sRenderData *renderData,
 			calcParam.iterThreshMode = consts->params.iterThreshMode;
 
 			sShaderInputDataCl shaderInputData;
+			shaderInputData.lastStep = 0.0;
 			shaderInputData.distThresh = distThresh;
 			shaderInputData.delta = CalcDeltaFromCameraDistance(cameraDistance, consts);
 			shaderInputData.point = point;
@@ -1374,6 +1378,7 @@ sRayRecursionOut RayRecursion(sRayRecursionIn in, sRenderData *renderData,
 			else
 #endif
 			{
+				shaderInputData.lastStep = rayMarchingOut.lastStep;
 				resultShader = VolumetricShader(consts, renderData, &shaderInputData, &calcParam,
 					image2dBackground, resultShader, &opacityOut);
 			}
