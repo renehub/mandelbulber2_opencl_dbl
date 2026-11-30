@@ -31,16 +31,29 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	}
 	REAL4 z2 = z * z; // squares
 	// sum of squares
+#ifdef MSLTOE_SCALE0_ZERO
+	REAL v3 = z2.x + z2.y + z2.z;
+#else
 	REAL v3 = (z2.x + z2.y + z2.z)
 						+ fractal->transformCommon.scale0 * fractal->transformCommon.scale0 * z2.y * z2.z;
+#endif
 	// if (v3 < 1e-21 && v3 > -1e-21) v3 = (v3 > 0) ? 1e-21 : -1e-21;
 	REAL zr = 1.0 - z2.z / v3;
 	temp.x = (z2.x - z2.y) * zr;
+#ifdef MSLTOE_SCALE_ONE
+	temp.y = 2.0 * z.x * z.y * zr;
+#else
 	temp.y = 2.0 * z.x * z.y * zr * fractal->transformCommon.scale; // scaling temp.y
+#endif
 	temp.z = 2.0 * z.z * native_sqrt(z2.x + z2.y);
 
+#ifdef MSLTOE_ADDITION_ZERO
+	z = temp;
+#else
 	z = temp + fractal->transformCommon.additionConstant000;
+#endif
 
+#ifndef MSLTOE_NO_ADD_CPIXEL
 	if (fractal->transformCommon.addCpixelEnabledFalse)
 	{
 		REAL4 tempFAB = c;
@@ -53,27 +66,42 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		z.y += sign(z.y) * tempFAB.y;
 		z.z += sign(z.z) * tempFAB.z;
 	}
-	REAL lengthTempZ = -length(z);
+#endif
+
+#ifdef MSLTOE_OFFSET_ZERO
+	// offset == 0: the length/divide/scale chain below is the identity.
+#else
+	REAL lengthTempZ = -CalcRadius(z);
 	// if (lengthTempZ > -1e-21) lengthTempZ = -1e-21;   //  z is neg.)
 	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
+#endif
+#ifdef MSLTOE_SCALE1_ONE
+	aux->DE = aux->DE + 1.0;
+#else
 	z *= fractal->transformCommon.scale1;
 	aux->DE = aux->DE * fabs(fractal->transformCommon.scale1) + 1.0;
+#endif
 
+#ifndef MSLTOE_NO_QUAT_FOLD
+#ifdef MSLTOE_QUAT_ALWAYS
+	{
+#else
 	if (fractal->transformCommon.functionEnabledFalse // quaternion fold
 			&& aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
-		aux->r = length(z);
+#endif
+		aux->r = CalcRadius(z);
 		aux->DE = aux->DE * 2.0 * aux->r;
 		z = (REAL4){z.x * z.x - z.y * z.y - z.z * z.z, z.x * z.y, z.x * z.z, z.w};
 
 		if (fractal->analyticDE.enabledFalse)
 		{
 			REAL4 temp2 = z;
-			REAL tempL = length(temp2);
+			REAL tempL = CalcRadius(temp2);
 			z *= (REAL4){1.0, 2.0, 2.0, 1.0};
 			// if (tempL < 1e-21) tempL = 1e-21;
-			REAL avgScale = length(z) / tempL;
+			REAL avgScale = CalcRadius(z) / tempL;
 			// aux->DE *= avgScale * fractal->transformCommon.scaleA1;
 			REAL tempAux = aux->DE * avgScale;
 			aux->DE = aux->DE + (tempAux - aux->DE) * fractal->analyticDE.scale1;
@@ -83,5 +111,6 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			z *= (REAL4){1.0, 2.0, 2.0, 1.0};
 		}
 	}
+#endif // MSLTOE_NO_QUAT_FOLD
 	return z;
 }

@@ -564,6 +564,20 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allJosNoInnerColor = true;
 	bool allJosOffsetZero = true;
 
+	// Msltoe Sym3 Mod has several runtime identities that are uniform for the
+	// scene. Compiling them out removes a length/divide/scale chain from the
+	// iteration hot loop.
+	bool anyMsltoeSym3Mod = false;
+	bool allMsltoeScale0Zero = true;
+	bool allMsltoeOffsetZero = true;
+	bool allMsltoeScale1One = true;
+	bool allMsltoeAdditionZero = true;
+	bool allMsltoeNoAddCpixel = true;
+	bool allMsltoeScaleOne = true;
+	bool allMsltoeNoQuatFold = true;
+	bool allMsltoeQuatEnabled = true;
+	bool allMsltoeQuatAlways = true;
+
 	for (int s = 0; s < fractals->GetNumberOfSequences(); s++)
 	{
 		const cHybridFractalSequences::sSequence *seq = fractals->GetSequence(s);
@@ -605,6 +619,24 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 				if (formulaParams.foldColor.auxColorEnabled) allJosNoInnerColor = false;
 				if (formulaParams.transformCommon.offset != 0.0) allJosOffsetZero = false;
 			}
+			if (formulaParams.formula == fractal::msltoeSym3Mod)
+			{
+				anyMsltoeSym3Mod = true;
+				const sFractalTransformCommon &tc = formulaParams.transformCommon;
+				if (tc.scale0 != 0.0) allMsltoeScale0Zero = false;
+				if (tc.offset != 0.0) allMsltoeOffsetZero = false;
+				if (tc.scale1 != 1.0) allMsltoeScale1One = false;
+				if (tc.scale != 1.0) allMsltoeScaleOne = false;
+				if (tc.additionConstant000.x != 0.0 || tc.additionConstant000.y != 0.0
+						|| tc.additionConstant000.z != 0.0 || tc.additionConstant000.w != 0.0)
+					allMsltoeAdditionZero = false;
+				if (tc.addCpixelEnabledFalse) allMsltoeNoAddCpixel = false;
+				if (tc.functionEnabledFalse) allMsltoeNoQuatFold = false;
+				else allMsltoeQuatEnabled = false;
+				if (tc.startIterationsA != 0 || tc.stopIterationsA < seq->formulaMaxiter)
+					allMsltoeQuatAlways = false;
+			}
+
 			if (formulaParams.formula != fractal::mandelbox) allFormulasMandelbox = false;
 			if (formulaParams.formula == fractal::mandelbox)
 			{
@@ -725,6 +757,18 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	if (anyJosKleinian && allJosNoOuterColor) definesCollector += " -DJOS_NO_OUTER_COLOR";
 	if (anyJosKleinian && allJosNoInnerColor) definesCollector += " -DJOS_NO_INNER_COLOR";
 	if (anyJosKleinian && allJosOffsetZero) definesCollector += " -DJOS_OFFSET_ZERO";
+	if (anyMsltoeSym3Mod)
+	{
+		if (allMsltoeScale0Zero) definesCollector += " -DMSLTOE_SCALE0_ZERO";
+		if (allMsltoeOffsetZero) definesCollector += " -DMSLTOE_OFFSET_ZERO";
+		if (allMsltoeScale1One) definesCollector += " -DMSLTOE_SCALE1_ONE";
+		if (allMsltoeScaleOne) definesCollector += " -DMSLTOE_SCALE_ONE";
+		if (allMsltoeAdditionZero) definesCollector += " -DMSLTOE_ADDITION_ZERO";
+		if (allMsltoeNoAddCpixel) definesCollector += " -DMSLTOE_NO_ADD_CPIXEL";
+		if (allMsltoeNoQuatFold) definesCollector += " -DMSLTOE_NO_QUAT_FOLD";
+		else if (allMsltoeQuatEnabled && allMsltoeQuatAlways)
+			definesCollector += " -DMSLTOE_QUAT_ALWAYS";
+	}
 }
 
 // create list of used fractal formulas
