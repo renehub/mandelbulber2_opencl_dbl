@@ -34,8 +34,23 @@
 	sign(zcomponent) * fractal->mandelbox.foldingValue - (zcomponent)
 #endif
 
+#ifdef MANDELBOX_W_ZERO
+#define MANDELBOX_R2(z) ((z).x * (z).x + (z).y * (z).y + (z).z * (z).z)
+#ifdef DOUBLE_FAST_RADIUS
+#define MANDELBOX_RADIUS(z) (convert_double(sqrt(convert_float(MANDELBOX_R2(z)))))
+#else
+#define MANDELBOX_RADIUS(z) sqrt(MANDELBOX_R2(z))
+#endif
+#else
+#define MANDELBOX_R2(z) dot((z), (z))
+#define MANDELBOX_RADIUS(z) CalcRadius(z)
+#endif
+
 REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
+#ifdef MANDELBOX_W_ZERO
+	z.w = 0.0;
+#endif
 #if !defined(MANDELBOX_NO_AUX_ROTATIONS)
 	if (fractal->mandelbox.rotationsEnabled)
 	{
@@ -88,7 +103,7 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 		}
 	}
 
-	REAL r2 = dot(z, z);
+	REAL r2 = MANDELBOX_R2(z);
 
 #if !defined(MANDELBOX_NO_OFFSET)
 	z += fractal->mandelbox.offset;
@@ -96,14 +111,26 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 
 	if (r2 < fractal->mandelbox.mR2)
 	{
+#ifdef MANDELBOX_W_ZERO
+		z.x *= fractal->mandelbox.mboxFactor1;
+		z.y *= fractal->mandelbox.mboxFactor1;
+		z.z *= fractal->mandelbox.mboxFactor1;
+#else
 		z *= fractal->mandelbox.mboxFactor1;
+#endif
 		aux->DE *= fractal->mandelbox.mboxFactor1;
 		MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factorSp1);
 	}
 	else if (r2 < fractal->mandelbox.fR2)
 	{
 		REAL tglad_factor2 = fractal->mandelbox.fR2 / r2;
+#ifdef MANDELBOX_W_ZERO
+		z.x *= tglad_factor2;
+		z.y *= tglad_factor2;
+		z.z *= tglad_factor2;
+#else
 		z *= tglad_factor2;
+#endif
 		aux->DE *= tglad_factor2;
 		MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factorSp2);
 	}
@@ -119,12 +146,16 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	// mainRotScaled already contains the scale factor, so this replaces both
 	// the rotation and the following z *= scale (two fewer double multiplies).
 	z = Matrix33MulFloat4(fractal->mandelbox.mainRotScaled, z);
+#ifndef MANDELBOX_W_ZERO
 	z.w *= fractal->mandelbox.scale; // Matrix33MulFloat4 leaves w untouched
+#endif
 #else
 	if (fractal->mandelbox.mainRotationEnabled)
 	{
 		z = Matrix33MulFloat4(fractal->mandelbox.mainRotScaled, z);
+#ifndef MANDELBOX_W_ZERO
 		z.w *= fractal->mandelbox.scale;
+#endif
 	}
 	else
 	{

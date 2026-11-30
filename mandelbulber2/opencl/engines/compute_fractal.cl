@@ -285,7 +285,13 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #if !defined(NO_ADD_C_CONSTANT)
 #ifdef MANDELBOX_PRECOMPUTE_ADD_C
 		// Single Mandelbox formula: the add-c term is known and precomputed.
+#ifdef MANDELBOX_W_ZERO
+		z.x += addCValue.x;
+		z.y += addCValue.y;
+		z.z += addCValue.z;
+#else
 		z += addCValue;
+#endif
 #else
 		if (fractDataArray[sequence].addCConstant)
 		{
@@ -348,9 +354,17 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 		// calculate r
 
 #ifdef MANDELBOX_FAST_RADIUS
+#ifdef MANDELBOX_W_ZERO
+		lastR2 = MANDELBOX_R2(z);
+#else
 		lastR2 = dot(z, z);
+#endif
 		// Coloring and the auxiliary DE modes still need the actual radius.
+#ifdef MANDELBOX_W_ZERO
+		if (mode != calcModeNormal) aux.r = MANDELBOX_RADIUS(z);
+#else
 		if (mode != calcModeNormal) aux.r = CalcRadius(z);
+#endif
 #else
 		aux.r = CalcRadius(z);
 #endif
@@ -529,7 +543,11 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	// calculate estimated distance
 
 #ifdef MANDELBOX_FAST_RADIUS
+#ifdef MANDELBOX_W_ZERO
+	if (mode == calcModeNormal) aux.r = MANDELBOX_RADIUS(z);
+#else
 	if (mode == calcModeNormal) aux.r = CalcRadius(z);
+#endif
 #endif
 
 	if (mode == calcModeNormal)

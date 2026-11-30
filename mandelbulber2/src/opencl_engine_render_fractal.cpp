@@ -542,6 +542,7 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allMandelboxFoldingValuePositive = true;
 	bool allMandelboxPrecomputeAddC = true;
 	bool allMandelboxSingleFormula = true;
+	bool allMandelboxWZero = true;
 
 	// Per-iteration escape and constant-addition bookkeeping. These are uniform
 	// for the whole scene, so they can be removed from the hot loop when unused.
@@ -583,6 +584,7 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	for (int s = 0; s < fractals->GetNumberOfSequences(); s++)
 	{
 		const cHybridFractalSequences::sSequence *seq = fractals->GetSequence(s);
+		if (seq->initialWAxis != 0.0) allMandelboxWZero = false;
 		fractal::enumDEType deType = seq->DEType;
 		fractal::enumDEFunctionType deFunctionType = seq->DEFunctionType;
 
@@ -754,6 +756,8 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 			definesCollector += " -DMANDELBOX_PRECOMPUTE_ADD_C";
 		if (allFormulasMandelbox && allMandelboxSingleFormula && !useHybrid)
 			definesCollector += " -DMANDELBOX_SINGLE_FORMULA";
+		if (allFormulasMandelbox && allMandelboxSingleFormula && allMandelboxWZero && !useHybrid)
+			definesCollector += " -DMANDELBOX_W_ZERO";
 	}
 
 	if (!anyAdditionalBailout) definesCollector += " -DNO_ADDITIONAL_BAILOUT";
