@@ -1,5 +1,5 @@
-This fork adds opencl double precision to mandelbulberv2 (https://github.com/buddhi1980/mandelbulber2) at the cost of a lot of features.
+This fork adds opencl double precision to mandelbulberv2 (v2.34) (https://github.com/buddhi1980/mandelbulber2) and probably some new bugs.
 Appimage can be found here: https://www.rele.be/var/Mandelbulber_v2-x86_64_dbl.AppImage
-(sha256sum: 7a794f993953f4f72523d256911a7b333d9c0fa8c534e25b9552597d88c13fcd)
+(sha256sum:ef589983e41574c022100b22733c05ac6d4c1a82dc52aae2c65f363e413d4b99)
 This is a proof of concept. No warranty.
 Thanks and credits to contributers of mandelbulberv2.
