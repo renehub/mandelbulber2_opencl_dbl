@@ -472,6 +472,7 @@ bool cOpenClEngineRenderFractal::LoadSourcesAndCompile(
 	// iteration itself is unchanged. Users who need the last 1e-7 of radius
 	// accuracy can disable fast relaxed math.
 	if (GetDoublePrecision() && params->Get<bool>("opencl_use_fast_relaxed_math")
+			&& definesCollector.contains("FAST_RADIUS_FORMULA_SAFE")
 			&& !definesCollector.contains("DOUBLE_FAST_RADIUS"))
 	{
 		definesCollector += " -DDOUBLE_FAST_RADIUS";
@@ -598,6 +599,7 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allMsltoeScaleOne = true;
 	bool allMsltoeNoQuatFold = true;
 	bool allMsltoeQuatEnabled = true;
+	bool allFormulasMsltoeSym3Mod = true;
 	bool allMsltoeQuatAlways = true;
 
 	for (int s = 0; s < fractals->GetNumberOfSequences(); s++)
@@ -642,6 +644,9 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 				if (formulaParams.foldColor.auxColorEnabled) allJosNoInnerColor = false;
 				if (formulaParams.transformCommon.offset != 0.0) allJosOffsetZero = false;
 			}
+			if (formulaParams.formula != fractal::msltoeSym3Mod)
+				allFormulasMsltoeSym3Mod = false;
+
 			if (formulaParams.formula == fractal::msltoeSym3Mod)
 			{
 				anyMsltoeSym3Mod = true;
@@ -851,6 +856,14 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 		else if (allMsltoeQuatEnabled && allMsltoeQuatAlways)
 			definesCollector += " -DMSLTOE_QUAT_ALWAYS";
 	}
+
+	// The float-sqrt radius shortcut is only safe for formulas where the radius
+	// does not feed back into the iteration geometry. Mandelbox and the Msltoe
+	// Sym3 Mod path have been validated; other formulas keep exact double sqrt.
+	if (hasFormula
+			&& ((allFormulasMandelbox && anyMandelbox)
+					|| (allFormulasMsltoeSym3Mod && anyMsltoeSym3Mod)))
+		definesCollector += " -DFAST_RADIUS_FORMULA_SAFE";
 }
 
 // create list of used fractal formulas
