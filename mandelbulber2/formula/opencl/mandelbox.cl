@@ -16,6 +16,28 @@
  * D O    N O T    E D I T    T H I S    F I L E !
  */
 
+#ifndef MANDELBOX_FOLD_LIMIT
+#define MANDELBOX_FOLD_LIMIT fractal->mandelbox.foldingLimit
+#endif
+#ifndef MANDELBOX_FOLD_VALUE_CONST
+#define MANDELBOX_FOLD_VALUE_CONST fractal->mandelbox.foldingValue
+#endif
+#ifndef MANDELBOX_MR2
+#define MANDELBOX_MR2 fractal->mandelbox.mR2
+#endif
+#ifndef MANDELBOX_FR2
+#define MANDELBOX_FR2 fractal->mandelbox.fR2
+#endif
+#ifndef MANDELBOX_FACTOR1
+#define MANDELBOX_FACTOR1 fractal->mandelbox.mboxFactor1
+#endif
+#ifndef MANDELBOX_SCALE
+#define MANDELBOX_SCALE fractal->mandelbox.scale
+#endif
+#ifndef MANDELBOX_ABS_SCALE
+#define MANDELBOX_ABS_SCALE fabs(MANDELBOX_SCALE)
+#endif
+
 #if defined(MANDELBOX_NO_COLOR_FACTORS)
 #define MANDELBOX_ADD_COLOR(value)
 #else
@@ -28,10 +50,10 @@
 // while OpenCL's sign() turns into a compare/select sequence in the hot loop.
 #if defined(MANDELBOX_FOLDING_VALUE_POSITIVE)
 #define MANDELBOX_FOLD_VALUE(zcomponent) \
-	copysign(fractal->mandelbox.foldingValue, zcomponent) - (zcomponent)
+	copysign(MANDELBOX_FOLD_VALUE_CONST, zcomponent) - (zcomponent)
 #else
 #define MANDELBOX_FOLD_VALUE(zcomponent) \
-	sign(zcomponent) * fractal->mandelbox.foldingValue - (zcomponent)
+	sign(zcomponent) * MANDELBOX_FOLD_VALUE_CONST - (zcomponent)
 #endif
 
 #ifdef MANDELBOX_W_ZERO
@@ -65,18 +87,18 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			__global REAL *colorFactor = (dim == 0) ? &colP[0] : ((dim == 1) ? &colP[1] : &colP[2]);
 
 			zRot = Matrix33MulFloat4(fractal->mandelbox.rot[0][dim], z);
-			if (*rotDim > fractal->mandelbox.foldingLimit)
+			if (*rotDim > MANDELBOX_FOLD_LIMIT)
 			{
-				*rotDim = fractal->mandelbox.foldingValue - *rotDim;
+				*rotDim = MANDELBOX_FOLD_VALUE_CONST - *rotDim;
 				z = Matrix33MulFloat4(fractal->mandelbox.rotinv[0][dim], zRot);
 				MANDELBOX_ADD_COLOR(*colorFactor);
 			}
 			else
 			{
 				zRot = Matrix33MulFloat4(fractal->mandelbox.rot[1][dim], z);
-				if (*rotDim < -fractal->mandelbox.foldingLimit)
+				if (*rotDim < -MANDELBOX_FOLD_LIMIT)
 				{
-					*rotDim = -fractal->mandelbox.foldingValue - *rotDim;
+					*rotDim = -MANDELBOX_FOLD_VALUE_CONST - *rotDim;
 					z = Matrix33MulFloat4(fractal->mandelbox.rotinv[1][dim], zRot);
 					MANDELBOX_ADD_COLOR(*colorFactor);
 				}
@@ -86,17 +108,17 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	else
 #endif
 	{
-		if (fabs(z.x) > fractal->mandelbox.foldingLimit)
+		if (fabs(z.x) > MANDELBOX_FOLD_LIMIT)
 		{
 			z.x = MANDELBOX_FOLD_VALUE(z.x);
 			MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factor.x);
 		}
-		if (fabs(z.y) > fractal->mandelbox.foldingLimit)
+		if (fabs(z.y) > MANDELBOX_FOLD_LIMIT)
 		{
 			z.y = MANDELBOX_FOLD_VALUE(z.y);
 			MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factor.y);
 		}
-		if (fabs(z.z) > fractal->mandelbox.foldingLimit)
+		if (fabs(z.z) > MANDELBOX_FOLD_LIMIT)
 		{
 			z.z = MANDELBOX_FOLD_VALUE(z.z);
 			MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factor.z);
@@ -109,21 +131,21 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	z += fractal->mandelbox.offset;
 #endif
 
-	if (r2 < fractal->mandelbox.mR2)
+	if (r2 < MANDELBOX_MR2)
 	{
 #ifdef MANDELBOX_W_ZERO
-		z.x *= fractal->mandelbox.mboxFactor1;
-		z.y *= fractal->mandelbox.mboxFactor1;
-		z.z *= fractal->mandelbox.mboxFactor1;
+		z.x *= MANDELBOX_FACTOR1;
+		z.y *= MANDELBOX_FACTOR1;
+		z.z *= MANDELBOX_FACTOR1;
 #else
-		z *= fractal->mandelbox.mboxFactor1;
+		z *= MANDELBOX_FACTOR1;
 #endif
-		aux->DE *= fractal->mandelbox.mboxFactor1;
+		aux->DE *= MANDELBOX_FACTOR1;
 		MANDELBOX_ADD_COLOR(fractal->mandelbox.color.factorSp1);
 	}
-	else if (r2 < fractal->mandelbox.fR2)
+	else if (r2 < MANDELBOX_FR2)
 	{
-		REAL tglad_factor2 = fractal->mandelbox.fR2 / r2;
+		REAL tglad_factor2 = MANDELBOX_FR2 / r2;
 #ifdef MANDELBOX_W_ZERO
 		z.x *= tglad_factor2;
 		z.y *= tglad_factor2;
@@ -141,29 +163,29 @@ REAL4 MandelboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 
 #if defined(MANDELBOX_NO_MAIN_ROTATION)
 	// main rotation is disabled for all Mandelbox instances
-	z = z * fractal->mandelbox.scale;
+	z = z * MANDELBOX_SCALE;
 #elif defined(MANDELBOX_MAIN_ROTATION)
 	// mainRotScaled already contains the scale factor, so this replaces both
 	// the rotation and the following z *= scale (two fewer double multiplies).
 	z = Matrix33MulFloat4(fractal->mandelbox.mainRotScaled, z);
 #ifndef MANDELBOX_W_ZERO
-	z.w *= fractal->mandelbox.scale; // Matrix33MulFloat4 leaves w untouched
+	z.w *= MANDELBOX_SCALE; // Matrix33MulFloat4 leaves w untouched
 #endif
 #else
 	if (fractal->mandelbox.mainRotationEnabled)
 	{
 		z = Matrix33MulFloat4(fractal->mandelbox.mainRotScaled, z);
 #ifndef MANDELBOX_W_ZERO
-		z.w *= fractal->mandelbox.scale;
+		z.w *= MANDELBOX_SCALE;
 #endif
 	}
 	else
 	{
-		z = z * fractal->mandelbox.scale;
+		z = z * MANDELBOX_SCALE;
 	}
 #endif
 
-	aux->DE = aux->DE * fabs(fractal->mandelbox.scale) + 1.0;
+	aux->DE = aux->DE * MANDELBOX_ABS_SCALE + 1.0;
 	return z;
 }
 

@@ -138,6 +138,7 @@ protected:
 	bool kernelCreated;
 
 	QString definesCollector;
+	QString deviceSpecificDefines;
 
 public:
 	QString settingsFile;

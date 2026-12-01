@@ -509,6 +509,8 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	cHybridFractalSequences *fractals, sParamRender *paramRender,
 	std::shared_ptr<sRenderData> renderData)
 {
+	deviceSpecificDefines.clear();
+
 	// DE parameters are taken directly from renderData/fractals; paramRender is
 	// also used below for the volumetric parity switch.
 	// define distance estimation method using cHybridFractalSequences
@@ -543,6 +545,23 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allMandelboxPrecomputeAddC = true;
 	bool allMandelboxSingleFormula = true;
 	bool allMandelboxWZero = true;
+
+	// Hot Mandelbox scalars. When every Mandelbox instance shares the same
+	// value, emit it as a compile-time constant so the kernel does not reload
+	// it for every orbit iteration.
+	bool haveMandelboxScalars = false;
+	bool allMandelboxFoldingLimitSame = true;
+	bool allMandelboxFoldingValueSame = true;
+	bool allMandelboxMR2Same = true;
+	bool allMandelboxFR2Same = true;
+	bool allMandelboxFactor1Same = true;
+	bool allMandelboxScaleSame = true;
+	double sharedMandelboxFoldingLimit = 0.0;
+	double sharedMandelboxFoldingValue = 0.0;
+	double sharedMandelboxMR2 = 0.0;
+	double sharedMandelboxFR2 = 0.0;
+	double sharedMandelboxFactor1 = 0.0;
+	double sharedMandelboxScale = 0.0;
 
 	// Per-iteration escape and constant-addition bookkeeping. These are uniform
 	// for the whole scene, so they can be removed from the hot loop when unused.
@@ -646,6 +665,29 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 			{
 				anyMandelbox = true;
 				const sFractalMandelbox &mb = formulaParams.mandelbox;
+
+				if (!haveMandelboxScalars)
+				{
+					sharedMandelboxFoldingLimit = mb.foldingLimit;
+					sharedMandelboxFoldingValue = mb.foldingValue;
+					sharedMandelboxMR2 = mb.mR2;
+					sharedMandelboxFR2 = mb.fR2;
+					sharedMandelboxFactor1 = mb.mboxFactor1;
+					sharedMandelboxScale = mb.scale;
+					haveMandelboxScalars = true;
+				}
+				else
+				{
+					if (mb.foldingLimit != sharedMandelboxFoldingLimit)
+						allMandelboxFoldingLimitSame = false;
+					if (mb.foldingValue != sharedMandelboxFoldingValue)
+						allMandelboxFoldingValueSame = false;
+					if (mb.mR2 != sharedMandelboxMR2) allMandelboxMR2Same = false;
+					if (mb.fR2 != sharedMandelboxFR2) allMandelboxFR2Same = false;
+					if (mb.mboxFactor1 != sharedMandelboxFactor1)
+						allMandelboxFactor1Same = false;
+					if (mb.scale != sharedMandelboxScale) allMandelboxScaleSame = false;
+				}
 
 				if (mb.rotationsEnabled) allMandelboxNoAuxRotations = false;
 				if (mb.mainRotationEnabled) allMandelboxNoMainRotation = false;
@@ -758,6 +800,30 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 			definesCollector += " -DMANDELBOX_SINGLE_FORMULA";
 		if (allFormulasMandelbox && allMandelboxSingleFormula && allMandelboxWZero && !useHybrid)
 			definesCollector += " -DMANDELBOX_W_ZERO";
+
+		auto mandelboxConstant = [](double value) {
+			return QString("(%1)").arg(QString::number(value, 'g', 17));
+		};
+		if (allMandelboxFoldingLimitSame)
+			deviceSpecificDefines += " -DMANDELBOX_FOLD_LIMIT="
+											 + mandelboxConstant(sharedMandelboxFoldingLimit);
+		if (allMandelboxFoldingValueSame)
+			deviceSpecificDefines += " -DMANDELBOX_FOLD_VALUE_CONST="
+											 + mandelboxConstant(sharedMandelboxFoldingValue);
+		if (allMandelboxMR2Same)
+			deviceSpecificDefines += " -DMANDELBOX_MR2=" + mandelboxConstant(sharedMandelboxMR2);
+		if (allMandelboxFR2Same)
+			deviceSpecificDefines += " -DMANDELBOX_FR2=" + mandelboxConstant(sharedMandelboxFR2);
+		if (allMandelboxFactor1Same)
+			deviceSpecificDefines += " -DMANDELBOX_FACTOR1="
+											 + mandelboxConstant(sharedMandelboxFactor1);
+		if (allMandelboxScaleSame)
+		{
+			const double absScale =
+				sharedMandelboxScale < 0.0 ? -sharedMandelboxScale : sharedMandelboxScale;
+			deviceSpecificDefines += " -DMANDELBOX_SCALE=" + mandelboxConstant(sharedMandelboxScale);
+			deviceSpecificDefines += " -DMANDELBOX_ABS_SCALE=" + mandelboxConstant(absScale);
+		}
 	}
 
 	if (!anyAdditionalBailout) definesCollector += " -DNO_ADDITIONAL_BAILOUT";

@@ -199,6 +199,15 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMajor);
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
 					}
+					// Exact Mandelbox constants help the V100 (sm_70) but slightly
+					// regress the 3070 Ti; apply them only to the V100.
+					if (deviceInfo.nvidiaComputeCapabilityMajor == 7
+							&& deviceInfo.nvidiaComputeCapabilityMinor == 0
+							&& !deviceSpecificDefines.isEmpty())
+					{
+						deviceBuildParams += " ";
+						deviceBuildParams += deviceSpecificDefines.toUtf8().constData();
+					}
 
 					// Register caps for the main fractal kernel in double mode. The
 					// 96-cap entry is the historical tuning for the other formulas;
