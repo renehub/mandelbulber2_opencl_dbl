@@ -492,6 +492,45 @@ formulaOut CalculateDistance(__constant sClInConstants *consts, REAL3 point,
 	}
 #endif
 
+#if defined(SINGLE_FRACTAL_NODE) && !defined(APPLY_DISPLACEMENT)
+	// The host guarantees exactly one enabled fractal node at the origin with
+	// identity transform, unit scale, zero repeat and unit detail multiplier.
+	// The object-tree loop would only do that transform, push one leaf, merge
+	// it back and copy the same fields, so the single-leaf case can be resolved
+	// directly. This is the common scene shape for the Mandelbox benchmarks.
+	__global sNodeDataForRenderingCl *node = &renderData->nodesData[0];
+	formulaOut nodeOut = CalculateDistanceSimple(consts, point, calcParam, renderData,
+		node->hybridSequenceIndex, node->internalObjectId);
+
+	nodeOut.objectId = node->internalObjectId;
+	nodeOut.sequenceIndex = node->hybridSequenceIndex;
+	if (nodeOut.objectId < 0) nodeOut.objectId = 0;
+	nodeOut.detailLevelMultiplier = 1.0;
+	if (nodeOut.objectId >= 0 && nodeOut.objectId < renderData->numberOfObjects)
+	{
+		nodeOut.detailLevelMultiplier =
+			renderData->objectsData[nodeOut.objectId].detailLevelMultiplier;
+	}
+	nodeOut.transformedPoint = point;
+	nodeOut.hasTransformedPoint = true;
+	// Match what the tree path returns for a single leaf: the generic tree
+	// initializes these fields and only copies distance/iters/object data.
+	nodeOut.maxiter = false;
+	nodeOut.z = (REAL4)(0.0);
+	nodeOut.colorIndex = 0.0;
+	nodeOut.orbitTrapR = 0.0;
+
+#ifdef LIMITS_ENABLED
+	// The early box test above only handles points completely outside the
+	// limit box. The tree path also clamps the returned distance to the box.
+	if (limitBoxDist < calcParam->detailSize)
+	{
+		nodeOut.distance = max(nodeOut.distance, limitBoxDist);
+	}
+#endif
+	return nodeOut;
+#endif
+
 // Tree-based distance calculation
 // MAX_TREE_LEVELS: size of the object tree traversal stack. The host sets it
 // dynamically per scene via -D (cOpenClEngineRenderFractal::SetParameters,

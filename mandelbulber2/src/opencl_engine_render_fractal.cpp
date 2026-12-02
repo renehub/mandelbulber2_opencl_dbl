@@ -788,6 +788,35 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 		}
 	}
 
+	// A single fractal node at the origin does not need the object-tree
+	// traversal in CalculateDistance. The kernel-side fast path is only valid
+	// when the node has no transform, repeat, scale, detail multiplier or
+	// smooth combine, and the scene has no displacement (checked in the .cl)
+	// or view-distance clamp.
+	bool singleFractalNode = false;
+	if (renderEngineMode == clRenderEngineTypeFull && !meshExportMode && !distanceMode
+			&& renderData && renderData->nodesDataForRendering.size() == 1
+			&& !hasBooleanNodes && !useHybrid && useAnalyticDEType && !useDeltaDEType
+			&& paramRender->viewDistanceMin <= 1e-12)
+	{
+		const cObjectsTree::sNodeDataForRendering &node = renderData->nodesDataForRendering.front();
+		const CMatrix44 &m = node.worldToLocalMatrix;
+		const auto isIdentityMatrix = [](const CMatrix44 &mat) {
+			return mat.m11 == 1.0 && mat.m12 == 0.0 && mat.m13 == 0.0 && mat.m14 == 0.0
+						 && mat.m21 == 0.0 && mat.m22 == 1.0 && mat.m23 == 0.0 && mat.m24 == 0.0
+						 && mat.m31 == 0.0 && mat.m32 == 0.0 && mat.m33 == 1.0 && mat.m34 == 0.0
+						 && mat.m41 == 0.0 && mat.m42 == 0.0 && mat.m43 == 0.0 && mat.m44 == 1.0;
+		};
+		if (node.type == enumNodeType::fractal && node.enabled && node.level == 0
+				&& node.absScale == 1.0 && node.detailLevelMultiplier == 1.0
+				&& node.repeat.x == 0.0 && node.repeat.y == 0.0 && node.repeat.z == 0.0
+				&& !node.smoothDECombineEnable && isIdentityMatrix(m))
+		{
+			singleFractalNode = true;
+		}
+	}
+	if (singleFractalNode) definesCollector += " -DSINGLE_FRACTAL_NODE";
+
 	if (hasBooleanNodes) definesCollector += " -DBOOLEAN_OPERATORS";
 	if (hasHybridNodes) definesCollector += " -DHYBRID_NODES";
 
