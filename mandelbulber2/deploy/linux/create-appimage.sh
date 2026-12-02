@@ -162,6 +162,48 @@ clean_appdir() {
 	rm -rf "$APPDIR"
 }
 
+# The source tree can contain convenience symlinks in deploy/share (language,
+# opencl, formula). qmake's install target copies the whole share directory
+# and also installs into those same subdirectories, which makes qinstall abort
+# with "Could not create link" / "File exists". Move the symlinks aside while
+# the install target runs, then restore them; the install targets create the
+# real directories in the AppDir from the project sources.
+SHARE_SOURCE_DIR="$PROJECT_ROOT/deploy/share/mandelbulber2"
+MOVED_SHARE_LINKS=""
+
+move_share_symlinks() {
+	[ -d "$SHARE_SOURCE_DIR" ] || return 0
+	for name in language opencl formula; do
+		link="$SHARE_SOURCE_DIR/$name"
+		backup="$SHARE_SOURCE_DIR/$name.appimage-build-link"
+		if [ -L "$link" ]; then
+			if [ -e "$backup" ]; then
+				die "stale AppImage link backup exists: $backup"
+			fi
+			mv "$link" "$backup" || die "cannot move share symlink '$link'"
+			MOVED_SHARE_LINKS="$MOVED_SHARE_LINKS $name"
+		elif [ -e "$backup" ]; then
+			# Recover from an interrupted previous run.
+			mv "$backup" "$link" || die "cannot restore share symlink '$link'"
+		fi
+	done
+}
+
+restore_share_symlinks() {
+	[ -n "$MOVED_SHARE_LINKS" ] || return 0
+	for name in $MOVED_SHARE_LINKS; do
+		link="$SHARE_SOURCE_DIR/$name"
+		backup="$SHARE_SOURCE_DIR/$name.appimage-build-link"
+		if [ -e "$backup" ]; then
+			rm -rf "$link"
+			mv "$backup" "$link"
+		fi
+	done
+	MOVED_SHARE_LINKS=""
+}
+
+trap restore_share_symlinks EXIT INT TERM
+
 # --------------------------------------------------------------------------
 # Tools
 # --------------------------------------------------------------------------
@@ -183,7 +225,12 @@ command -v mksquashfs >/dev/null 2>&1 || die "mksquashfs was not found"
 # --------------------------------------------------------------------------
 clean_appdir
 info "Installing application into AppDir: $APPDIR"
-make -C "$BUILD_DIR" -j"$JOBS" INSTALL_ROOT="$APPDIR" install || die "make install failed"
+move_share_symlinks
+# Install serially: several qmake install targets create the same AppDir
+# subdirectories, and parallel installation can race on those mkdir calls.
+make -C "$BUILD_DIR" INSTALL_ROOT="$APPDIR" install || die "make install failed"
+restore_share_symlinks
+trap - EXIT INT TERM
 
 BINARY="$APPDIR/usr/bin/mandelbulber2"
 [ -x "$BINARY" ] || die "application binary is missing from the AppDir"
