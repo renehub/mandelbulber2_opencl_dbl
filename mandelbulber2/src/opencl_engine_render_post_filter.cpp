@@ -187,8 +187,9 @@ void cOpenClEngineRenderPostFilter::RegisterInputOutputBuffers(
 }
 
 bool cOpenClEngineRenderPostFilter::AssignParametersToKernelAdditional(
-	uint argIterator, int deviceIndex)
+	uint argIterator, int deviceIndex, int randomSeedOffset)
 {
+	Q_UNUSED(randomSeedOffset);
 	int err = CL_SUCCESS;
 
 	switch (effectType)

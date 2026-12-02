@@ -38,7 +38,6 @@
 #include <memory>
 #include <utility>
 
-#include <QAtomicInt>
 #include <QElapsedTimer>
 #include <QMutex>
 
@@ -93,28 +92,28 @@ public:
 	bool CreateCommandQueue();
 	void SetUseBuildCache(bool useCache) { useBuildCache = useCache; }
 	void SetUseFastRelaxedMath(bool usefastMath) { useFastRelaxedMath = usefastMath; }
-	// Monte Carlo rendering launches the same kernel once per sample. The
-	// kernel seed must change between launches, otherwise every sample repeats
-	// the same random sequence. Workers store the current sample index here.
-	void SetRandomSeedOffset(int offset) { randomSeedOffset.storeRelease(offset); }
 	void SetDoublePrecision(bool doublePrecisionEnabled)
 	{
 		doublePrecision = doublePrecisionEnabled;
 	}
 	bool GetDoublePrecision() const { return doublePrecision; }
 	void ReleaseMemory();
-	bool AssignParametersToKernel(int deviceIndex);
-	virtual bool AssignParametersToKernelAdditional(uint argIterator, int deviceIndex)
+	// randomSeedOffset is passed through the call instead of being stored on the
+	// engine: all worker threads share one engine instance, so shared per-launch
+	// state would race between devices rendering different Monte Carlo samples.
+	bool AssignParametersToKernel(int deviceIndex, int randomSeedOffset = 0);
+	virtual bool AssignParametersToKernelAdditional(
+		uint argIterator, int deviceIndex, int randomSeedOffset)
 	{
 		Q_UNUSED(argIterator);
 		Q_UNUSED(deviceIndex);
+		Q_UNUSED(randomSeedOffset);
 		return true;
 	}
 
 protected:
 	virtual QString GetKernelName() = 0;
 	static bool checkErr(cl_int err, QString functionName);
-	int GetRandomSeedOffset() const { return randomSeedOffset.loadAcquire(); }
 	bool Build(const QByteArray &programString, QString *errorText, bool quiet);
 	bool CreateKernels();
 	void InitOptimalJob(std::shared_ptr<const cParameterContainer> params);
@@ -164,7 +163,6 @@ private:
 	bool useBuildCache;
 	bool useFastRelaxedMath;
 	bool doublePrecision;
-	QAtomicInt randomSeedOffset{0};
 	QByteArray lastProgramHash;
 	QByteArray lastBuildParametersHash;
 

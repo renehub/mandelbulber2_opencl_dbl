@@ -157,8 +157,10 @@ void cOpenClEngineRenderSSAO::RegisterInputOutputBuffers(
 	outputBuffers[0] << sClInputOutputBuffer(sizeof(cl_float), numberOfPixels, "output buffer");
 }
 
-bool cOpenClEngineRenderSSAO::AssignParametersToKernelAdditional(uint argIterator, int deviceIndex)
+bool cOpenClEngineRenderSSAO::AssignParametersToKernelAdditional(
+	uint argIterator, int deviceIndex, int randomSeedOffset)
 {
+	Q_UNUSED(randomSeedOffset);
 	int err = clKernels.at(deviceIndex)->setArg(argIterator++, paramsSSAO); // pixel offset
 	if (!checkErr(err, "kernel->setArg(" + QString::number(argIterator) + ", paramsSSAO)"))
 	{

@@ -602,6 +602,24 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allFormulasMsltoeSym3Mod = true;
 	bool allMsltoeQuatAlways = true;
 
+	// Fractal() extends formulaMaxiter for some modes: threshold mode uses 5x
+	// for the normal/de calculation path and the colouring pass uses 4x. The
+	// Msltoe quaternion fold can only be compiled out when its stop iteration
+	// covers the longest loop that this scene can actually run.
+	int maxIterationMultiplier = 1;
+	if (paramRender->common.iterThreshMode) maxIterationMultiplier = 5;
+	if (renderData)
+	{
+		for (const auto &material : renderData->materials)
+		{
+			if (material.useColorsFromPalette)
+			{
+				maxIterationMultiplier = qMax(maxIterationMultiplier, 4);
+				break;
+			}
+		}
+	}
+
 	for (int s = 0; s < fractals->GetNumberOfSequences(); s++)
 	{
 		const cHybridFractalSequences::sSequence *seq = fractals->GetSequence(s);
@@ -661,7 +679,11 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 				if (tc.addCpixelEnabledFalse) allMsltoeNoAddCpixel = false;
 				if (tc.functionEnabledFalse) allMsltoeNoQuatFold = false;
 				else allMsltoeQuatEnabled = false;
-				if (tc.startIterationsA != 0 || tc.stopIterationsA < seq->formulaMaxiter)
+				// Fractal() extends the iteration loop beyond formulaMaxiter for
+				// threshold mode and for the colouring pass, so the fold can only
+				// be compiled out when it covers the longest loop used here.
+				if (tc.startIterationsA != 0
+						|| tc.stopIterationsA < seq->formulaMaxiter * maxIterationMultiplier)
 					allMsltoeQuatAlways = false;
 			}
 
@@ -860,9 +882,12 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	// The float-sqrt radius shortcut is only safe for formulas where the radius
 	// does not feed back into the iteration geometry. Mandelbox and the Msltoe
 	// Sym3 Mod path have been validated; other formulas keep exact double sqrt.
-	if (hasFormula
+	// Spherical folding also uses aux.r as a geometric scale, and Msltoe Sym3
+	// Mod uses the radius in its offset transform, so those cases must keep the
+	// exact radius as well.
+	if (hasFormula && !paramRender->common.foldings.sphericalEnable
 			&& ((allFormulasMandelbox && anyMandelbox)
-					|| (allFormulasMsltoeSym3Mod && anyMsltoeSym3Mod)))
+					|| (allFormulasMsltoeSym3Mod && anyMsltoeSym3Mod && allMsltoeOffsetZero)))
 		definesCollector += " -DFAST_RADIUS_FORMULA_SAFE";
 }
 
@@ -2906,7 +2931,7 @@ QString cOpenClEngineRenderFractal::toCamelCase(const QString &s)
 
 // assign additional kernel parameters specific for fractal rendering
 bool cOpenClEngineRenderFractal::AssignParametersToKernelAdditional(
-	uint argIterator, int deviceIndex)
+	uint argIterator, int deviceIndex, int randomSeedOffset)
 {
 	WriteLog(QString("Assigning kernel parameters"), 3);
 
@@ -2997,8 +3022,11 @@ bool cOpenClEngineRenderFractal::AssignParametersToKernelAdditional(
 		// still changing between animation frames. std::rand() made the seed
 		// depend on unrelated earlier rand() calls (e.g. kernel compilation),
 		// which is why repeated renders and precision modes did not match.
+		// The worker also passes the Monte Carlo sample index, giving each sample
+		// an independent sequence. It is a call argument because the engine is
+		// shared by all device worker threads.
 		const int initRandomSeed =
-			constantInBuffer->params.frameNo + GetRandomSeedOffset() * 7919;
+			constantInBuffer->params.frameNo + randomSeedOffset * 7919;
 		err = clKernels.at(deviceIndex)->setArg(argIterator++, initRandomSeed); // random seed
 		if (!checkErr(err, "kernel->setArg(4, initRandomSeed)"))
 		{

@@ -148,7 +148,8 @@ public:
 	void RegisterInputOutputBuffers(std::shared_ptr<const cParameterContainer> params) override;
 	bool PreAllocateBuffers(std::shared_ptr<const cParameterContainer> params) override;
 	bool PrepareBufferForBackground(sRenderData *renderData);
-	bool AssignParametersToKernelAdditional(uint argIterator, int deviceIndex) override;
+	bool AssignParametersToKernelAdditional(
+		uint argIterator, int deviceIndex, int randomSeedOffset) override;
 	bool WriteBuffersToQueue();
 	bool ProcessQueue(quint64 jobX, quint64 jobY, quint64 pixelsLeftX, quint64 pixelsLeftY);
 	bool ReadBuffersFromQueue();

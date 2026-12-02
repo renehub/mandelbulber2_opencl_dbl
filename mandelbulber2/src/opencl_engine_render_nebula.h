@@ -50,7 +50,8 @@ public:
 	void RegisterInputOutputBuffers(std::shared_ptr<const cParameterContainer> params) override;
 	bool PreAllocateBuffers(std::shared_ptr<const cParameterContainer> params) override;
 	bool WriteBuffersToQueue();
-	bool AssignParametersToKernelAdditional(uint argIterator, int deviceIndex) override;
+	bool AssignParametersToKernelAdditional(
+		uint argIterator, int deviceIndex, int randomSeedOffset) override;
 	bool ProcessQueue(qint64 offset);
 	bool Render(std::shared_ptr<cImage> image, bool *stopRequest);
 	void ReleaseMemory();

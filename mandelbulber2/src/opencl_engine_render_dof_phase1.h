@@ -62,7 +62,8 @@ public:
 	bool LoadSourcesAndCompile(std::shared_ptr<const cParameterContainer> params,
 		QString *compilerErrorOutput = nullptr) override;
 	void RegisterInputOutputBuffers(std::shared_ptr<const cParameterContainer> params) override;
-	bool AssignParametersToKernelAdditional(uint argIterator, int deviceIndex) override;
+	bool AssignParametersToKernelAdditional(
+		uint argIterator, int deviceIndex, int randomSeedOffset) override;
 	bool ProcessQueue(size_t jobX, size_t jobY, size_t pixelsLeftX, size_t pixelsLeftY);
 	bool Render(std::shared_ptr<cImage> image, bool *stopRequest);
 	size_t CalcNeededMemory() override;

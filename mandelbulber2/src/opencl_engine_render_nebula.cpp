@@ -401,8 +401,9 @@ bool cOpenClEngineRenderNebula::WriteBuffersToQueue()
 }
 
 bool cOpenClEngineRenderNebula::AssignParametersToKernelAdditional(
-	uint argIterator, int deviceIndex)
+	uint argIterator, int deviceIndex, int randomSeedOffset)
 {
+	Q_UNUSED(randomSeedOffset);
 	int err =
 		clKernels.at(deviceIndex)
 			->setArg(argIterator++,

@@ -130,6 +130,12 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 		// calculating hash code of build parameters
 		QCryptographicHash hashCryptBuildParams(QCryptographicHash::Md4);
 		hashCryptBuildParams.addData(definesCollector.toLocal8Bit());
+		// Some build options (currently the exact Mandelbox constants for sm_70) are
+		// generated per device and are not part of definesCollector. They change the
+		// compiled code, so they must participate in the "recompile needed" decision;
+		// otherwise a changed Mandelbox constant would silently keep the previous
+		// kernel. They are already part of the per-device cache key below.
+		hashCryptBuildParams.addData(deviceSpecificDefines.toLocal8Bit());
 		hashCryptBuildParams.addData(buildFlags.c_str());
 		// Kernel cache must be keyed by precision: the generated source and the
 		// host-side constant/dynamic layouts both depend on it.
@@ -182,6 +188,7 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 
 				QList<cl::Device *> enabledDevices = hardware->getEnabledDevices();
 				QStringList deviceCacheStrings;
+				bool anyDeviceFailed = false;
 				for (int d = 0; d < hardware->getEnabledDevices().size(); d++)
 				{
 					std::vector<cl::Device> oneDevice;
@@ -275,9 +282,14 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 							err = clPrograms[d]->build(oneDevice, deviceBuildParams.c_str());
 						}
 					}
+
+					// Keep the per-device result. A failure on one device must not be
+					// hidden by a successful build of a later device; otherwise the
+					// binary save below would query a program that has no binary.
+					if (err != CL_SUCCESS) anyDeviceFailed = true;
 				}
 
-				if (checkErr(err, "program->build()"))
+				if (!anyDeviceFailed && checkErr(err, "program->build()"))
 				{
 					WriteLog("OpenCl kernel program successfully compiled", 2);
 
@@ -285,6 +297,13 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 					{
 						std::vector<size_t> sizes;
 						err = clPrograms[d]->getInfo(CL_PROGRAM_BINARY_SIZES, &sizes);
+						if (err != CL_SUCCESS || sizes.empty())
+						{
+							// A program without a device binary cannot be cached. Keep
+							// rendering (the kernel is usable) and retry next time.
+							WriteLog("OpenCL program binary is not available for this device", 0);
+							continue;
+						}
 						WriteLogInt("Program size", int(sizes[0]), 2);
 
 						// save program to disk cache
@@ -808,7 +827,7 @@ bool cOpenClEngine::ReadBuffersFromQueue(int deviceIndex)
 	return true;
 }
 
-bool cOpenClEngine::AssignParametersToKernel(int deviceIndex)
+bool cOpenClEngine::AssignParametersToKernel(int deviceIndex, int randomSeedOffset)
 {
 	uint argIterator = 0;
 	if (deviceIndex < inputBuffers.size())
@@ -852,7 +871,7 @@ bool cOpenClEngine::AssignParametersToKernel(int deviceIndex)
 			}
 		}
 	}
-	return AssignParametersToKernelAdditional(argIterator, deviceIndex);
+	return AssignParametersToKernelAdditional(argIterator, deviceIndex, randomSeedOffset);
 }
 
 void cOpenClEngine::AddInclude(QByteArray &program, const QString &filePath)
