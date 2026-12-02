@@ -646,7 +646,11 @@ void InitParams(std::shared_ptr<cParameterContainer> par)
 	par->addParam("opencl_memory_limit", 512, 1, 100000, morphNone, paramApp);
 	par->addParam("opencl_disable_build_cache", false, morphNone, paramApp);
 	par->addParam("opencl_use_fast_relaxed_math", true, morphNone, paramApp);
-	par->addParam("opencl_job_size_multiplier", 2, morphNone, paramApp);
+	// Larger default tiles avoid the per-tile setup/launch overhead that
+	// dominated short 1280x1280 double renders. The previous default (2)
+	// produced hundreds of small tiles; 24 is about twice as fast on the V100
+	// and also faster on the RTX 3070 Ti while producing bit-identical images.
+	par->addParam("opencl_job_size_multiplier", 24, morphNone, paramApp);
 	par->addParam("opencl_reserved_gpu_time", 0.0, morphNone, paramApp);
 	par->addParam("thumbnails_with_opencl", false, morphNone, paramApp);
 	par->addParam("clang_format_path", QString("clang-format"), morphNone, paramApp);

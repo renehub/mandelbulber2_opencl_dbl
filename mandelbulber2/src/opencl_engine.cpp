@@ -382,7 +382,18 @@ bool cOpenClEngine::CreateKernel4Program(std::shared_ptr<const cParameterContain
 {
 	if (programsLoaded)
 	{
-		optimalJob.jobSizeMultiplier = quint64(params->Get<int>("opencl_job_size_multiplier"));
+		quint64 jobSizeMultiplier = quint64(params->Get<int>("opencl_job_size_multiplier"));
+		// Large tiles are fastest on a single GPU, but with multiple GPUs the
+		// tile count must stay high enough to keep every device busy. Scale the
+		// configured multiplier by the number of enabled devices (the default
+		// 24 becomes 6 with two GPUs).
+		const int deviceCount = hardware->getEnabledDevices().size();
+		if (deviceCount > 1)
+		{
+			jobSizeMultiplier =
+				qMax(quint64(2), jobSizeMultiplier / quint64(2 * deviceCount));
+		}
+		optimalJob.jobSizeMultiplier = jobSizeMultiplier;
 
 		if (CreateKernels())
 		{
