@@ -51,7 +51,9 @@ void cHybridFractalSequences::CreateSequences(std::shared_ptr<const cParameterCo
 			hybridNodeId = node.id;
 		}
 
-		if (node.type == enumNodeType::fractal && hybridNodeEntered)
+		// Disabled fractal children are structural slots, not formulas in the
+		// rendered sequence. Including them changes the hybrid orbit.
+		if (node.type == enumNodeType::fractal && hybridNodeEntered && node.enabled)
 		{
 			formulaIndices.push_back(node.userObjectId);
 		}
@@ -328,104 +330,185 @@ cHybridFractalSequences::sSequence cHybridFractalSequences::CreateSequence(sSequ
 	seq.tableLength = qMax(1, seq.formulaMaxiter) * 5;
 	seq.seqence.assign(seq.tableLength, 0);
 
-	// generating the sequence
-	bool sequenceEnded = false;
-	bool anyMatched = false;
-	int lastMatchedFractalNo = 0;
-	int tailNo = -1;
-	const int formulasNum = static_cast<int>(seq.fractData.size());
-	// old cNineFractals used 9 formula slots and the unused ones contained the 'none'
-	// formula; after all real formulas left their iteration ranges, the wrapping search
-	// kept landing on the following slots one by one (running real formulas out of their
-	// range) until it hit a 'none' slot, which terminated the orbit. With the compact
-	// formula list this is reproduced by cycling slots lastMatched+1 ... end-of-list and
-	// marking the rest of the table with -1 (processed as the old 'none' fallback).
-	// With 9 or more real formulas there were no 'none' slots in the old code, so the
-	// search just keeps cycling the compact list forever (no termination marker).
-	const bool hasNoneSlots = formulasNum < 9;
-
-	for (int i = 0; i < seq.tableLength; i++)
+	// Legacy hybrid scenes (up to 9 formula slots) were sequenced with a fixed
+	// nine-slot table: disabled/unused slots were 'none', and after all real
+	// formulas left their iteration ranges the search kept the current slot
+	// until it advanced through the remaining slots. Reproduce that table when
+	// the enabled formula object IDs still fit the legacy 1..9 slots. The
+	// compact sequence below is used for newer object-tree scenes with more
+	// slots or non-legacy IDs.
+	bool legacySequenceBuilt = false;
+	if (isHybrid && formulaIndices.size() <= 9)
 	{
-		counter++;
-
-		int searchRepeatCount = 0;
-		// skipping 'none' formulas and formulas out of iteration range
-		// NOTE: objectId and the formula bounds must be re-evaluated after each increment of
-		// fractalNoInSeqnece, so they are read directly from the indexed containers here rather
-		// than captured into pre-loop variables that would remain frozen on the original formula.
-		while ((fractalsMap[formulaIndices[fractalNoInSeqnece]].formula == fractal::none
-						 || ((i < seq.fractData[fractalNoInSeqnece].formulaStartIteration
-									 || i > seq.fractData[fractalNoInSeqnece].formulaStopIteration
-
-									 )
-								 && isHybrid))
-					 && searchRepeatCount < static_cast<int>(seq.fractData.size()))
+		int slotToFormula[9];
+		for (int &slot : slotToFormula) slot = -1;
+		bool legacyIds = true;
+		for (size_t f = 0; f < formulaIndices.size(); f++)
 		{
-			fractalNoInSeqnece++;
-
-			// wrapping fractal number in sequence: the legacy repeat_from wrap-around slot is
-			// no longer supported here, old files get equivalent per-formula iteration ranges
-			// assigned during migration (see MigrateRepeatFromToIterationRanges in settings.cpp)
-			if (fractalNoInSeqnece >= static_cast<int>(seq.fractData.size())) fractalNoInSeqnece = 0;
-			searchRepeatCount++;
-		}
-
-		// all formulas are 'none' or out of range for this iteration: emulate the old
-		// 9-slot search wrap (see hasNoneSlots comment) and remember the first such
-		// index as the end of the valid sequence (nebula iteration limit)
-		if (searchRepeatCount >= formulasNum)
-		{
-			if (!sequenceEnded)
+			const int objectId = formulaIndices[f];
+			if (objectId < 1 || objectId > 9 || slotToFormula[objectId - 1] >= 0)
 			{
-				sequenceEnded = true;
-				seq.length = i;
+				legacyIds = false;
+				break;
 			}
-			if (hasNoneSlots)
+			slotToFormula[objectId - 1] = int(f);
+		}
+		if (legacyIds)
+		{
+			int counts[9], starts[9], stops[9];
+			for (int slot = 0; slot < 9; slot++)
 			{
-				if (tailNo < 0) tailNo = anyMatched ? lastMatchedFractalNo + 1 : fractalNoInSeqnece;
-				if (tailNo < formulasNum)
+				if (slotToFormula[slot] >= 0)
 				{
-					seq.seqence[i] = tailNo;
-					if (counter >= seq.fractData[tailNo].formulaIterations)
+					const sFractalData &data = seq.fractData[slotToFormula[slot]];
+					counts[slot] = data.formulaIterations;
+					starts[slot] = data.formulaStartIteration;
+					stops[slot] = data.formulaStopIteration;
+				}
+				else
+				{
+					counts[slot] = 1;
+					starts[slot] = 0;
+					stops[slot] = 250;
+				}
+			}
+
+			const int repeatFrom = qBound(1, generalPar->Get<int>("repeat_from"), 9) - 1;
+			int slot = 0;
+			int counter = 0;
+			seq.length = seq.tableLength;
+			bool sequenceEnded = false;
+			for (int i = 0; i < seq.tableLength; i++)
+			{
+				counter++;
+				int repeatCount = 0;
+				while ((slotToFormula[slot] < 0 || i < starts[slot] || i > stops[slot])
+							 && repeatCount < 9)
+				{
+					slot++;
+					if (slot >= 9) slot = repeatFrom;
+					repeatCount++;
+				}
+
+				seq.seqence[i] = slotToFormula[slot];
+				if (seq.seqence[i] < 0 && !sequenceEnded)
+				{
+					sequenceEnded = true;
+					seq.length = i;
+				}
+
+				if (counter >= counts[slot])
+				{
+					counter = 0;
+					slot++;
+					if (slot >= 9) slot = repeatFrom;
+				}
+			}
+			legacySequenceBuilt = true;
+		}
+	}
+
+	if (!legacySequenceBuilt)
+	{
+		// generating the sequence
+		bool sequenceEnded = false;
+		bool anyMatched = false;
+		int lastMatchedFractalNo = 0;
+		int tailNo = -1;
+		const int formulasNum = static_cast<int>(seq.fractData.size());
+		// old cNineFractals used 9 formula slots and the unused ones contained the 'none'
+		// formula; after all real formulas left their iteration ranges, the wrapping search
+		// kept landing on the following slots one by one (running real formulas out of their
+		// range) until it hit a 'none' slot, which terminated the orbit. With the compact
+		// formula list this is reproduced by cycling slots lastMatched+1 ... end-of-list and
+		// marking the rest of the table with -1 (processed as the old 'none' fallback).
+		// With 9 or more real formulas there were no 'none' slots in the old code, so the
+		// search just keeps cycling the compact list forever (no termination marker).
+		const bool hasNoneSlots = formulasNum < 9;
+
+		for (int i = 0; i < seq.tableLength; i++)
+		{
+			counter++;
+
+			int searchRepeatCount = 0;
+			// skipping 'none' formulas and formulas out of iteration range
+			// NOTE: objectId and the formula bounds must be re-evaluated after each increment of
+			// fractalNoInSeqnece, so they are read directly from the indexed containers here rather
+			// than captured into pre-loop variables that would remain frozen on the original formula.
+			while ((fractalsMap[formulaIndices[fractalNoInSeqnece]].formula == fractal::none
+							 || ((i < seq.fractData[fractalNoInSeqnece].formulaStartIteration
+										 || i > seq.fractData[fractalNoInSeqnece].formulaStopIteration
+
+										 )
+									 && isHybrid))
+						 && searchRepeatCount < static_cast<int>(seq.fractData.size()))
+			{
+				fractalNoInSeqnece++;
+
+				// wrapping fractal number in sequence: the legacy repeat_from wrap-around slot is
+				// no longer supported here, old files get equivalent per-formula iteration ranges
+				// assigned during migration (see MigrateRepeatFromToIterationRanges in settings.cpp)
+				if (fractalNoInSeqnece >= static_cast<int>(seq.fractData.size())) fractalNoInSeqnece = 0;
+				searchRepeatCount++;
+			}
+
+			// all formulas are 'none' or out of range for this iteration: emulate the old
+			// 9-slot search wrap (see hasNoneSlots comment) and remember the first such
+			// index as the end of the valid sequence (nebula iteration limit)
+			if (searchRepeatCount >= formulasNum)
+			{
+				if (!sequenceEnded)
+				{
+					sequenceEnded = true;
+					seq.length = i;
+				}
+				if (hasNoneSlots)
+				{
+					if (tailNo < 0) tailNo = anyMatched ? lastMatchedFractalNo + 1 : fractalNoInSeqnece;
+					if (tailNo < formulasNum)
 					{
-						counter = 0;
-						tailNo++;
+						seq.seqence[i] = tailNo;
+						if (counter >= seq.fractData[tailNo].formulaIterations)
+						{
+							counter = 0;
+							tailNo++;
+						}
+					}
+					else
+					{
+						// the old search landed on an empty ('none') slot
+						seq.seqence[i] = -1;
 					}
 				}
 				else
 				{
-					// the old search landed on an empty ('none') slot
-					seq.seqence[i] = -1;
+					// no 'none' slots existed in the old code: keep cycling real formulas
+					seq.seqence[i] = fractalNoInSeqnece;
+					if (counter >= seq.fractData[fractalNoInSeqnece].formulaIterations)
+					{
+						counter = 0;
+						fractalNoInSeqnece++;
+						if (fractalNoInSeqnece >= formulasNum) fractalNoInSeqnece = 0;
+					}
 				}
+				continue;
 			}
-			else
+
+			tailNo = -1;
+
+			const sFractalData &seqData = seq.fractData[fractalNoInSeqnece];
+
+			seq.seqence[i] = fractalNoInSeqnece;
+			lastMatchedFractalNo = fractalNoInSeqnece;
+			anyMatched = true;
+
+			// advancing to next fractal in sequence if needed
+			if (counter >= seqData.formulaIterations)
 			{
-				// no 'none' slots existed in the old code: keep cycling real formulas
-				seq.seqence[i] = fractalNoInSeqnece;
-				if (counter >= seq.fractData[fractalNoInSeqnece].formulaIterations)
-				{
-					counter = 0;
-					fractalNoInSeqnece++;
-					if (fractalNoInSeqnece >= formulasNum) fractalNoInSeqnece = 0;
-				}
+				counter = 0;
+				fractalNoInSeqnece++;
+				if (fractalNoInSeqnece >= static_cast<int>(seq.fractData.size())) fractalNoInSeqnece = 0;
 			}
-			continue;
-		}
-
-		tailNo = -1;
-
-		const sFractalData &seqData = seq.fractData[fractalNoInSeqnece];
-
-		seq.seqence[i] = fractalNoInSeqnece;
-		lastMatchedFractalNo = fractalNoInSeqnece;
-		anyMatched = true;
-
-		// advancing to next fractal in sequence if needed
-		if (counter >= seqData.formulaIterations)
-		{
-			counter = 0;
-			fractalNoInSeqnece++;
-			if (fractalNoInSeqnece >= static_cast<int>(seq.fractData.size())) fractalNoInSeqnece = 0;
 		}
 	}
 
