@@ -793,6 +793,13 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	// when the node has no transform, repeat, scale, detail multiplier or
 	// smooth combine, and the scene has no displacement (checked in the .cl)
 	// or view-distance clamp.
+	const auto isIdentityMatrix = [](const CMatrix44 &mat) {
+		return mat.m11 == 1.0 && mat.m12 == 0.0 && mat.m13 == 0.0 && mat.m14 == 0.0
+					 && mat.m21 == 0.0 && mat.m22 == 1.0 && mat.m23 == 0.0 && mat.m24 == 0.0
+					 && mat.m31 == 0.0 && mat.m32 == 0.0 && mat.m33 == 1.0 && mat.m34 == 0.0
+					 && mat.m41 == 0.0 && mat.m42 == 0.0 && mat.m43 == 0.0 && mat.m44 == 1.0;
+	};
+
 	bool singleFractalNode = false;
 	if (renderEngineMode == clRenderEngineTypeFull && !meshExportMode && !distanceMode
 			&& renderData && renderData->nodesDataForRendering.size() == 1
@@ -800,22 +807,55 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 			&& paramRender->viewDistanceMin <= 1e-12)
 	{
 		const cObjectsTree::sNodeDataForRendering &node = renderData->nodesDataForRendering.front();
-		const CMatrix44 &m = node.worldToLocalMatrix;
-		const auto isIdentityMatrix = [](const CMatrix44 &mat) {
-			return mat.m11 == 1.0 && mat.m12 == 0.0 && mat.m13 == 0.0 && mat.m14 == 0.0
-						 && mat.m21 == 0.0 && mat.m22 == 1.0 && mat.m23 == 0.0 && mat.m24 == 0.0
-						 && mat.m31 == 0.0 && mat.m32 == 0.0 && mat.m33 == 1.0 && mat.m34 == 0.0
-						 && mat.m41 == 0.0 && mat.m42 == 0.0 && mat.m43 == 0.0 && mat.m44 == 1.0;
-		};
 		if (node.type == enumNodeType::fractal && node.enabled && node.level == 0
 				&& node.absScale == 1.0 && node.detailLevelMultiplier == 1.0
 				&& node.repeat.x == 0.0 && node.repeat.y == 0.0 && node.repeat.z == 0.0
-				&& !node.smoothDECombineEnable && isIdentityMatrix(m))
+				&& !node.smoothDECombineEnable && isIdentityMatrix(node.worldToLocalMatrix))
 		{
 			singleFractalNode = true;
 		}
 	}
+
+	// A migrated hybrid sequence is stored as a root hybrid node followed by one
+	// fractal leaf per formula. The tree loop evaluates the root hybrid, then
+	// skips its leaves after doing their transforms and stack bookkeeping. For
+	// a plain hybrid root (no booleans, no independent nodes) the same distance
+	// can be evaluated directly, which removes that per-DE overhead.
+	bool singleHybridNode = false;
+	if (renderEngineMode == clRenderEngineTypeFull && !meshExportMode && !distanceMode
+			&& renderData && renderData->nodesDataForRendering.size() >= 2
+			&& !hasBooleanNodes && useAnalyticDEType && !useDeltaDEType
+			&& paramRender->viewDistanceMin <= 1e-12)
+	{
+		const auto &nodes = renderData->nodesDataForRendering;
+		const cObjectsTree::sNodeDataForRendering &root = nodes.front();
+		if (root.type == enumNodeType::hybrid && root.enabled && root.level == 0
+				&& root.absScale == 1.0 && root.detailLevelMultiplier == 1.0
+				&& root.repeat.x == 0.0 && root.repeat.y == 0.0 && root.repeat.z == 0.0
+				&& !root.smoothDECombineEnable && isIdentityMatrix(root.worldToLocalMatrix))
+		{
+			const auto *sequence =
+				renderData->hybridFractalSequences.GetSequence(root.hybridSequenceIndex);
+			const int expectedLeaves = sequence ? sequence->numberOfFractalsInTheSequence : 0;
+			int enabledLeaves = 0;
+			bool onlyFractalLeaves = true;
+			for (size_t i = 1; i < nodes.size(); ++i)
+			{
+				const cObjectsTree::sNodeDataForRendering &node = nodes[i];
+				if (!node.enabled) continue;
+				if (node.type == enumNodeType::fractal && node.level > 0)
+					enabledLeaves++;
+				else
+					onlyFractalLeaves = false;
+			}
+			if (onlyFractalLeaves && expectedLeaves > 0 && enabledLeaves == expectedLeaves)
+			{
+				singleHybridNode = true;
+			}
+		}
+	}
 	if (singleFractalNode) definesCollector += " -DSINGLE_FRACTAL_NODE";
+	if (singleHybridNode) definesCollector += " -DSINGLE_HYBRID_NODE";
 
 	if (hasBooleanNodes) definesCollector += " -DBOOLEAN_OPERATORS";
 	if (hasHybridNodes) definesCollector += " -DHYBRID_NODES";

@@ -531,6 +531,50 @@ formulaOut CalculateDistance(__constant sClInConstants *consts, REAL3 point,
 	return nodeOut;
 #endif
 
+#if defined(SINGLE_HYBRID_NODE) && !defined(APPLY_DISPLACEMENT)
+	// Fast path: a root hybrid node evaluates the whole sequence;
+	// its component fractal leaves are skipped by the tree loop. Evaluate the
+	// root directly and avoid the stack, transforms and skipped leaves.
+	if (renderData->numberOfNodes > 0)
+	{
+		__global sNodeDataForRenderingCl *root = &renderData->nodesData[0];
+		if (root->enabled && root->type == nodeTypeHybrid && root->absScale == 1.0
+				&& root->detailLevelMultiplier == 1.0 && root->repeat.x == 0.0
+				&& root->repeat.y == 0.0 && root->repeat.z == 0.0)
+		{
+			formulaOut nodeOut = CalculateDistanceSimple(consts, point, calcParam, renderData,
+				root->hybridSequenceIndex, root->internalObjectId);
+			nodeOut.distance *= root->absScale;
+			nodeOut.objectId = root->internalObjectId;
+			nodeOut.sequenceIndex = root->hybridSequenceIndex;
+			if (nodeOut.objectId < 0) nodeOut.objectId = 0;
+			nodeOut.detailLevelMultiplier = 1.0;
+			if (nodeOut.objectId < renderData->numberOfObjects)
+				nodeOut.detailLevelMultiplier =
+					renderData->objectsData[nodeOut.objectId].detailLevelMultiplier;
+			nodeOut.transformedPoint = point;
+			nodeOut.hasTransformedPoint = true;
+			nodeOut.maxiter = false;
+			nodeOut.z = (REAL4)(0.0);
+			nodeOut.colorIndex = 0.0;
+			nodeOut.orbitTrapR = 0.0;
+#ifdef LIMITS_ENABLED
+			if (limitBoxDist < calcParam->detailSize)
+				nodeOut.distance = max(nodeOut.distance, limitBoxDist);
+#endif
+			const REAL distFromCamera = length(point - consts->params.camera);
+			const REAL distanceLimitMin = consts->params.viewDistanceMin - distFromCamera;
+			nodeOut.distance = max(nodeOut.distance, distanceLimitMin);
+			if (distanceLimitMin > calcParam->detailSize)
+			{
+				nodeOut.maxiter = false;
+				nodeOut.iters = 0;
+			}
+			return nodeOut;
+		}
+	}
+#endif
+
 // Tree-based distance calculation
 // MAX_TREE_LEVELS: size of the object tree traversal stack. The host sets it
 // dynamically per scene via -D (cOpenClEngineRenderFractal::SetParameters,
