@@ -6,3 +6,5 @@ Appimage can be found here: https://www.rele.be/var/Mandelbulber_v2-x86_64_dbl.A
 
 This is a proof of concept. No warranty.
 Thanks and credits to contributers of mandelbulberv2.
+
+For a quick comparison of render times for the Graeme McLaren  collection see https://rele.be/var/neworg.cpu.html
