@@ -28,7 +28,7 @@ REAL4 BoxFoldBulbV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	REAL4 zCol = z;
 	z *= fractal->transformCommon.scaleA1;
 	aux->DE *= fabs(fractal->transformCommon.scaleA1);
-	aux->r = length(z);
+	aux->r = CalcRadius(z);
 	// if (aux->r < 1e-21) aux->r = 1e-21;
 	REAL th0 = asin(z.z / aux->r) + fractal->bulb.betaAngleOffset;
 	REAL ph0 = atan2(z.y, z.x) + fractal->bulb.alphaAngleOffset;
