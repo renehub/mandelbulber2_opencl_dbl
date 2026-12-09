@@ -2,7 +2,7 @@ This fork adds opencl double precision to mandelbulberv2 (https://github.com/bud
 As a bonus many fractals render faster.
 
 Appimage can be found here: https://www.rele.be/var/Mandelbulber_v2-x86_64_dbl.AppImage
-(sha256sum:2343a81c367b4d9e9efabec2341d56ed8ec6785b79a2a4cec15b0ca386e903fb)
+(sha256sum:52126679db0e1d49ae66f9aa0542ae4a8062d583beae1e9d3eb74e95f462fc3d)
 
 This is a proof of concept. No warranty.
 Many thanks and all credits to contributers of mandelbulberv2.
@@ -119,5 +119,6 @@ For OpenCL fp32 on the RTX 3070 Ti, the new path records **84.2 s render / 265.8
 **Notes:** Render is the image pass; total/wall is the full job. OpenCL wall time includes kernel compilation, setup, post-processing and buffer teardown. Win % = 1 − (new time ÷ baseline time); positive means faster, negative means slower. Speedup = baseline time ÷ new time; below 1.00× is slower. One run per scene per build; sums are rounded from the 0.1 s log timers. fp64 = double precision; fp32 = single precision.
 
 The POC's GPU ray-marcher roughly halves render time; its CPU path is uniformly faster. Full GPU jobs still pay a multi-second OpenCL setup cost that the CPU path does not. 
-
+#
+<img width="720" height="480" alt="image" src="https://github.com/user-attachments/assets/0d88dd53-c99e-4ded-9b74-c819738701fc" />
 
