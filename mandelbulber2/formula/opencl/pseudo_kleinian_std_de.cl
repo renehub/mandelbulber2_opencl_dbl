@@ -68,10 +68,10 @@ REAL4 PseudoKleinianStdDEIteration(REAL4 z, __global sFractalCl *fractal, sExten
 			z.x * SQRT_1_3_F + z.z * SQRT_2_3_F, z.w};
 
 		REAL4 tempZ = z;
-		REAL tempL = length(tempZ);
+		REAL tempL = CalcRadius(tempZ);
 		z = fabs(z) * fractal->transformCommon.scale3D222;
 		// if (tempL < 1e-21) tempL = 1e-21;
-		REAL avgScale = length(z) / tempL;
+		REAL avgScale = CalcRadius(z) / tempL;
 		aux->DE = aux->DE * avgScale + 1.0;
 
 		tempXZ = (z.y + z.x) * SQRT_1_2_F;
@@ -90,10 +90,10 @@ REAL4 PseudoKleinianStdDEIteration(REAL4 z, __global sFractalCl *fractal, sExten
 			z.x * SQRT_1_3_F + z.z * SQRT_2_3_F, z.w};
 
 		REAL4 temp = z;
-		REAL tempL = length(temp);
+		REAL tempL = CalcRadius(temp);
 		z = fabs(z) * fractal->transformCommon.scale3D333;
 		// if (tempL < 1e-21) tempL = 1e-21;
-		REAL avgScale = length(z) / tempL;
+		REAL avgScale = CalcRadius(z) / tempL;
 		aux->DE = aux->DE * avgScale + 1.0;
 
 		z = (fabs(z + fractal->transformCommon.additionConstant111)

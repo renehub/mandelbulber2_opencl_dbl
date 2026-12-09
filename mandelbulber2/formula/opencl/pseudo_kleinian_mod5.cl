@@ -176,7 +176,7 @@ REAL4 PseudoKleinianMod5Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	// the flag pair guarantees assignment on every path; initializer silences the
 	// conservative GCC analysis (-O3)
 	REAL len = 0.0;
-	if (!fractal->transformCommon.functionEnabledSwFalse) len = length(z);
+	if (!fractal->transformCommon.functionEnabledSwFalse) len = CalcRadius(z);
 
 	if (fractal->transformCommon.functionEnabledCFalse
 			&& aux->i >= fractal->transformCommon.startIterationsC
@@ -187,7 +187,7 @@ REAL4 PseudoKleinianMod5Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		aux->DE *= k;
 	}
 
-	if (fractal->transformCommon.functionEnabledSwFalse) len = length(z);
+	if (fractal->transformCommon.functionEnabledSwFalse) len = CalcRadius(z);
 
 	aux->DE *= 1.0 + fractal->analyticDE.tweak005;
 
