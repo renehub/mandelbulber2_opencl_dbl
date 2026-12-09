@@ -104,10 +104,10 @@ REAL4 BoxFoldBulbPow2V3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		z = (REAL4){(tempXZ - z.y) * SQRT_1_2_F, (tempXZ + z.y) * SQRT_1_2_F,
 			z.x * SQRT_1_3_F + z.z * SQRT_2_3_F, z.w};
 		REAL4 temp = z;
-		REAL tempL = length(temp);
+		REAL tempL = CalcRadius(temp);
 		z = fabs(z) * fractal->transformCommon.scale3D333;
 		// if (tempL < 1e-21) tempL = 1e-21;
-		REAL avgScale = length(z) / tempL;
+		REAL avgScale = CalcRadius(z) / tempL;
 		aux->DE = aux->DE * avgScale;
 		z = (fabs(z + fractal->transformCommon.additionConstantA111)
 				 - fabs(z - fractal->transformCommon.additionConstantA111) - z);
@@ -185,7 +185,7 @@ REAL4 BoxFoldBulbPow2V3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	if (aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
-		aux->r = length(z);
+		aux->r = CalcRadius(z);
 
 		if (fractal->analyticDE.enabledFalse)
 		{
