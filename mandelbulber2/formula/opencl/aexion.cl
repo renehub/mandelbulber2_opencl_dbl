@@ -42,7 +42,7 @@ REAL4 AexionIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 	if (fractal->analyticDE.enabled)
 	{
 		REAL de1 = 1.1 * aux->r;
-		de1 = de1 + (length(z) / aux->r - de1) * fractal->analyticDE.scale1;
+		de1 = de1 + (CalcRadius(z) / aux->r - de1) * fractal->analyticDE.scale1;
 		aux->DE = de1 * 2.0 * aux->DE + fractal->analyticDE.offset1;
 	}
 	return z;
