@@ -62,10 +62,10 @@ REAL4 BenesiPwr2MandelbulbIteration(REAL4 z, __global sFractalCl *fractal, sExte
 		z = (REAL4){(tempXZ - z.y) * SQRT_1_2_F, (tempXZ + z.y) * SQRT_1_2_F,
 			z.x * SQRT_1_3_F + z.z * SQRT_2_3_F, z.w};
 
-		REAL tempL = length(z);
+		REAL tempL = CalcRadius(z);
 		z = fabs(z) * fractal->transformCommon.scale3D222;
 		// if (tempL < 1e-21) tempL = 1e-21;
-		REAL avgScale = length(z) / tempL;
+		REAL avgScale = CalcRadius(z) / tempL;
 		aux->DE = aux->DE * avgScale + 1.0;
 
 		if (fractal->transformCommon.rotationEnabled)
@@ -86,15 +86,27 @@ REAL4 BenesiPwr2MandelbulbIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	{ // Benesi original pwr2
 		REAL4 zz = z * z;
 		REAL rrYZ = zz.y + zz.z;
-		REAL lenYZ = native_sqrt(rrYZ);
 		REAL temp = zz.x + rrYZ;
 		aux->r = native_sqrt(temp); // aux->r needed when alternating pwr2s
 		aux->DE = aux->DE * 2.0 * aux->r;
 		REAL4 newZ = z;
 		temp = zz.x - rrYZ;
 		newZ.x = -sign(c.x) * temp;
-		if (z.x < lenYZ) newZ.x = temp;
+#ifdef DOUBLE_PRECISION
+		// lenYZ == sqrt(zz.y + zz.z) is only needed for the comparison,
+		// which is equivalent to the squared test. rsqrt avoids a slow
+		// f64 sqrt/divide pair in the iteration.
+		const bool cond = (z.x < 0.0) || (zz.x < rrYZ);
+#else
+		REAL lenYZ = native_sqrt(rrYZ);
+		const bool cond = z.x < lenYZ;
+#endif
+		if (cond) newZ.x = temp;
+#ifdef DOUBLE_PRECISION
+		rrYZ = -2.0 * fabs(z.x) * native_rsqrt(rrYZ);
+#else
 		rrYZ = -1.0 / lenYZ * 2.0 * fabs(z.x);
+#endif
 		newZ.y = rrYZ * (zz.y - zz.z);
 		newZ.z = rrYZ * 2.0 * z.y * z.z;
 		z = newZ + (c * fractal->transformCommon.constantMultiplierA100);
