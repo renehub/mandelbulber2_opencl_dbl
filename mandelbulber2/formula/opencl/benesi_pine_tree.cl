@@ -28,7 +28,11 @@ REAL4 BenesiPineTreeIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 
 	if (t > 0.0)
 	{
+#ifdef DOUBLE_PRECISION
+		temp.x = 2.0 * temp.x * native_rsqrt(t);
+#else
 		temp.x = 2.0 * temp.x / native_sqrt(t);
+#endif
 		z.z = temp.x * (z.y - z.z);
 		z.y = 2.0 * temp.x * temp.y * temp.z;
 	}
