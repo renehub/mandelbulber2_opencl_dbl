@@ -66,7 +66,7 @@ REAL4 AboxDonut4dV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 
 		if (fractal->transformCommon.functionEnabledEFalse)
 		{
-			t = length(z);
+			t = CalcRadius(z);
 			ct.w = (ct.w + (t - ct.w) * fractal->transformCommon.scaleE1);
 		}
 
