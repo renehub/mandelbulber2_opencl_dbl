@@ -55,7 +55,7 @@ REAL4 MsltoeSym2ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		z.z += sign(z.z) * tempFAB.z;
 	}
 
-	REAL lengthTempZ = -length(z);
+	REAL lengthTempZ = -CalcRadius(z);
 	// if (lengthTempZ > -1e-21)
 	//	lengthTempZ = -1e-21;   //  z is neg.)
 	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;

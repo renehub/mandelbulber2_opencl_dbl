@@ -50,7 +50,7 @@ REAL4 MsltoeSym4ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	if (z.x * z.y < 0.0) z.y = -z.y;
 
 	z *= fractal->transformCommon.scale3D111;
-	aux->DE *= length(z) / aux->r;
+	aux->DE *= CalcRadius(z) / aux->r;
 
 	REAL4 temp = z;
 	temp.x = z.x * z.x - z.y * z.y - z.z * z.z;
@@ -64,7 +64,7 @@ REAL4 MsltoeSym4ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 	}
 
-	REAL lengthTempZ = -length(z);
+	REAL lengthTempZ = -CalcRadius(z);
 	// if (lengthTempZ > -1e-21)
 	//	lengthTempZ = -1e-21;   //  z is neg.)
 	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;

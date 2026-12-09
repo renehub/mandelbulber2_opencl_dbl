@@ -91,7 +91,7 @@ REAL4 MsltoeSym4Mod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		z.y += sign(z.y) * tempFAB.y;
 		z.z += sign(z.z) * tempFAB.z;
 	}
-	REAL lengthTempZ = -length(z);
+	REAL lengthTempZ = -CalcRadius(z);
 	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
 	z *= fractal->transformCommon.scale1;
 	aux->DE *= fabs(fractal->transformCommon.scale1);
@@ -101,7 +101,7 @@ REAL4 MsltoeSym4Mod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 
 	if (fractal->transformCommon.functionEnabledOFalse)
 	{
-		aux->DE0 = length(z);
+		aux->DE0 = CalcRadius(z);
 		if (aux->DE0 > 1.0)
 			aux->DE0 = 0.5 * log(aux->DE0) * aux->DE0 / aux->DE;
 		else

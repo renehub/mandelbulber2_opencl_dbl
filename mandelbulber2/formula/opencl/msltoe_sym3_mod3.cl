@@ -60,7 +60,7 @@ REAL4 MsltoeSym3Mod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		z.y += sign(z.y) * tempFAB.y;
 		z.z += sign(z.z) * tempFAB.z;
 	}
-	REAL lengthTempZ = -length(z); // spherical offset
+	REAL lengthTempZ = -CalcRadius(z); // spherical offset
 	// if (lengthTempZ > -1e-21)
 	//	lengthTempZ = -1e-21;   //  z is neg.)
 	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
@@ -71,17 +71,17 @@ REAL4 MsltoeSym3Mod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			&& aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
-		aux->r = length(z);
+		aux->r = CalcRadius(z);
 		aux->DE = aux->DE * 2.0 * aux->r;
 		z = (REAL4){z.x * z.x - z.y * z.y - z.z * z.z, z.x * z.y, z.x * z.z, z.w};
 		if (fractal->analyticDE.enabledFalse)
 		{
 			REAL4 temp = z;
-			REAL tempL = length(temp);
+			REAL tempL = CalcRadius(temp);
 			z *= (REAL4){1.0, 2.0, 2.0, 1.0};
 			// if (tempL < 1e-21)
 			//	tempL = 1e-21;
-			REAL avgScale = length(z) / tempL;
+			REAL avgScale = CalcRadius(z) / tempL;
 			aux->DE *= avgScale;
 		}
 		else
