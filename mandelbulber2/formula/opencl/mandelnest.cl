@@ -37,7 +37,7 @@ REAL4 MandelnestIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 
 	if (!fractal->transformCommon.functionEnabledAFalse)
 	{
-		rN = 1.0 / length(z);
+		rN = 1.0 / CalcRadius(z);
 		z *= rN;
 		aux->DE *= rN;
 	}
@@ -48,7 +48,7 @@ REAL4 MandelnestIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 			&& aux->i < fractal->transformCommon.stopIterationsS)
 		z += fractal->transformCommon.offsetF000;
 
-	r = length(z);
+	r = CalcRadius(z);
 
 	aux->DE = aux->DE * Power * r + 1.0;
 	if (fractal->analyticDE.enabledFalse)

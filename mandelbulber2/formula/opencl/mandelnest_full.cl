@@ -21,7 +21,7 @@ REAL4 MandelnestFullIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	aux->DE = PowR(aux->r, Power - 1.0) * aux->DE * Power + 1.0;
 	// Dual +
 	REAL4 zp = z;
-	REAL M0 = length(zp);
+	REAL M0 = CalcRadius(zp);
 	zp.x = asin(zp.x / M0); // dual+
 	zp.y = asin(zp.y / M0);
 	zp.z = asin(zp.z / M0);
@@ -31,7 +31,7 @@ REAL4 MandelnestFullIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	zp.x = native_sin(zp.x);
 	zp.y = native_sin(zp.y);
 	zp.z = native_sin(zp.z);
-	REAL M1 = length(zp);
+	REAL M1 = CalcRadius(zp);
 	zp = zp * M0 / M1;
 	zp += fractal->transformCommon.offsetA000;
 
@@ -40,7 +40,7 @@ REAL4 MandelnestFullIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 
 	// Dual -
 	REAL4 zm = z;
-	M0 = length(zm);
+	M0 = CalcRadius(zm);
 	zm.x = -asin(zm.x / M0); // dual-
 	zm.y = -asin(zm.y / M0);
 	zm.z = -asin(zm.z / M0);
@@ -50,15 +50,15 @@ REAL4 MandelnestFullIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	zm.x = native_sin(zm.x);
 	zm.y = native_sin(zm.y);
 	zm.z = native_sin(zm.z);
-	M1 = length(zm);
+	M1 = CalcRadius(zm);
 	zm = zm * M0 / M1;
 	zm += fractal->transformCommon.offsetA000;
 	if (!fractal->transformCommon.functionEnabledAFalse)
 		zm += aux->const_c * fractal->transformCommon.constantMultiplierA111;
 
 	// Dual+ OR dual-
-	M0 = length(zp);
-	M1 = length(zm);
+	M0 = CalcRadius(zp);
+	M1 = CalcRadius(zm);
 	if (M0 < M1)
 	{
 		z = zp;
