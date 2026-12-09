@@ -125,7 +125,7 @@ REAL4 AmazingIfsIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 
 	if (fractal->transformCommon.functionEnabledGFalse)
 	{
-		aux->DE0 = length(z) / aux->DE;
+		aux->DE0 = CalcRadius(z) / aux->DE;
 		if (!fractal->analyticDE.enabledFalse && aux->i >= fractal->transformCommon.startIterationsC
 				&& aux->i < fractal->transformCommon.stopIterationsC)
 			aux->DE0 = min(aux->dist, aux->DE0);
