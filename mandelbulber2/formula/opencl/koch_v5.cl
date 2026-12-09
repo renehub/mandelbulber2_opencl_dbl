@@ -181,7 +181,7 @@ REAL4 KochV5Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 
 	// aux->dist
 	REAL colDist = aux->dist;
-	REAL d = length(z);
+	REAL d = CalcRadius(z);
 	if (fractal->transformCommon.functionEnabled)
 	{
 		REAL4 c = aux->const_c;
@@ -258,7 +258,7 @@ REAL4 KochV5Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 				if (!fractal->transformCommon.functionEnabledIFalse)
 					e = clamp(native_sqrt(c.x * c.x + c.y * c.y) - e, 0.0, 100.0); // circle
 				else
-					e = clamp(length(c) - e, 0.0, 100.0); // sphere
+					e = clamp(CalcRadius(c) - e, 0.0, 100.0); // sphere
 			}
 			d = max(d, e);
 		}
