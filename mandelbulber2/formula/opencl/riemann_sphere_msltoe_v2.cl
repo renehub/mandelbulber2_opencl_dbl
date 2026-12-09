@@ -59,7 +59,7 @@ REAL4 RiemannSphereMsltoeV2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 	if (fractal->analyticDE.enabled)
 	{
-		aux->DE *= 8.0 * fractal->transformCommon.scale08 * length(z) / r;
+		aux->DE *= 8.0 * fractal->transformCommon.scale08 * CalcRadius(z) / r;
 		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
 	}
 	return z;
