@@ -31,10 +31,10 @@ REAL4 BenesiT1PineTreeIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			z = (REAL4){(tempXZ - z.y) * SQRT_1_2_F, (tempXZ + z.y) * SQRT_1_2_F,
 				z.x * SQRT_1_3_F + z.z * SQRT_2_3_F, z.w};
 
-			REAL tempL = length(z);
+			REAL tempL = CalcRadius(z);
 			z = fabs(z) * fractal->transformCommon.scale3D222;
 			// if (tempL < 1e-21) tempL = 1e-21;
-			REAL avgScale = length(z) / tempL;
+			REAL avgScale = CalcRadius(z) / tempL;
 			aux->DE = aux->DE * avgScale + 1.0;
 
 			if (fractal->transformCommon.rotationEnabled)
@@ -60,7 +60,14 @@ REAL4 BenesiT1PineTreeIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 		REAL t = 1.0;
 		REAL temp = zz.y + zz.z;
-		if (temp > 0.0) t = 2.0 * z.x / native_sqrt(temp);
+		if (temp > 0.0)
+		{
+#ifdef DOUBLE_PRECISION
+			t = 2.0 * z.x * native_rsqrt(temp);
+#else
+			t = 2.0 * z.x / native_sqrt(temp);
+#endif
+		}
 		temp = z.z;
 		z.x = (zz.x - zz.y - zz.z);
 		z.y = (2.0 * t * z.y * temp);
