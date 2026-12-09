@@ -47,7 +47,12 @@ REAL4 AmazingSurfIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		aux->color += fractal->mandelbox.color.factorSp2;
 	}*/
 	// use aux->actualScale
+#ifdef DOUBLE_PRECISION
+	REAL invDividend = native_rsqrt(dividend);
+	REAL m = aux->actualScale * invDividend * invDividend;
+#else
 	REAL m = aux->actualScale / dividend;
+#endif
 
 	z *= (m - 1.0) * fractal->transformCommon.scale1 + 1.0;
 	// z *= m * fractal->transformCommon.scale1 + 1.0 * (1.0 - fractal->transformCommon.scale1);
