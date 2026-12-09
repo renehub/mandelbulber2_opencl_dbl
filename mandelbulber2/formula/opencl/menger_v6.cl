@@ -89,7 +89,7 @@ REAL4 MengerV6Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 			n = (REAL4){t * fractal->transformCommon.sinB, fractal->transformCommon.sinA,
 				t * fractal->transformCommon.cosB, 0.0};
 
-			t = length(n);
+			t = CalcRadius(n);
 			if (t == 0.0) t = 1e-21;
 			n /= t;
 			t = dot(z, n) * 2.0;
@@ -100,7 +100,7 @@ REAL4 MengerV6Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 			n = (REAL4){t * fractal->transformCommon.sinC,
 				native_sin(-fractal->transformCommon.angle45 * M_PI_180_F),
 				t * fractal->transformCommon.cosC, 0.0};
-			t = length(n);
+			t = CalcRadius(n);
 			if (t == 0.0) t = 1e-21;
 			n /= t;
 			t = dot(z, n) * 2.0;
@@ -156,7 +156,7 @@ REAL4 MengerV6Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 		edgeDist.x = max(edgeDist.x, 0.0);
 		edgeDist.y = max(edgeDist.y, 0.0);
 		edgeDist.z = max(edgeDist.z, 0.0);
-		t = length(edgeDist); // + min(max(edgeDist.x, max(edgeDist.y, edgeDist.z)));
+		t = CalcRadius(edgeDist); // + min(max(edgeDist.x, max(edgeDist.y, edgeDist.z)));
 
 		t /= aux->DE;
 

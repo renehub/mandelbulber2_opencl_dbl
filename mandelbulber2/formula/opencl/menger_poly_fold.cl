@@ -109,7 +109,7 @@ REAL4 MengerPolyFoldIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
 		else
 		{
-			REAL avgScale = length(z) / length(oldZ);
+			REAL avgScale = CalcRadius(z) / CalcRadius(oldZ);
 			aux->DE = aux->DE * avgScale * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
 		}
 	}

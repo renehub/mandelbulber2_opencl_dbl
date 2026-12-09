@@ -140,7 +140,7 @@ REAL4 MengerV5Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 	{
 		REAL4 q = fabs(z);
 		aux->DE0 = max(max(q.x, q.y), q.z);
-		t = length(z);
+		t = CalcRadius(z);
 		aux->DE0 = t + (aux->DE0 - t) * fractal->transformCommon.scaleG1;
 
 		aux->dist = min(aux->dist, (aux->DE0 - fractal->transformCommon.offset0) / aux->DE);
