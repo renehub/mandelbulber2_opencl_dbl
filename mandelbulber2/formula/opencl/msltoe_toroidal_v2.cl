@@ -21,7 +21,7 @@ REAL4 MsltoeToroidalV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			&& aux->i < fractal->transformCommon.stopIterationsD1) // pre-scale
 	{
 		z *= fractal->transformCommon.scale3D111;
-		aux->DE *= length(z) / aux->r;
+		aux->DE *= CalcRadius(z) / aux->r;
 	}
 
 	// Toroidal bulb
@@ -81,10 +81,10 @@ REAL4 MsltoeToroidalV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	if (fractal->transformCommon.functionEnabledAxFalse) // spherical offset
 	{
-		// REAL lengthTempZ = -length(z);
+		// REAL lengthTempZ = -CalcRadius(z);
 		//  if (lengthTempZ > -1e-21) lengthTempZ = -1e-21;   //  z is neg.)
-		z *= 1.0 - fractal->transformCommon.offset / length(z);
-		// aux->DE = aux->DE * fabs(1.0 + fractal->transformCommon.offset / -length(z));
+		z *= 1.0 - fractal->transformCommon.offset / CalcRadius(z);
+		// aux->DE = aux->DE * fabs(1.0 + fractal->transformCommon.offset / -CalcRadius(z));
 		z *= fractal->transformCommon.scale;
 		aux->DE = aux->DE * fabs(fractal->transformCommon.scale);
 	}
@@ -92,7 +92,7 @@ REAL4 MsltoeToroidalV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	if (fractal->transformCommon.functionEnabledOFalse)
 	{
-		aux->DE0 = length(z);
+		aux->DE0 = CalcRadius(z);
 		if (aux->DE0 > 1.0)
 			aux->DE0 = 0.5 * log(aux->DE0) * aux->DE0 / aux->DE;
 		else
