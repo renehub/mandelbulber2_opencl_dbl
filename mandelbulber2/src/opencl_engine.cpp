@@ -199,12 +199,15 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 					// (for example RTX 3070 Ti sm_86 plus Tesla V100 sm_70). Give each
 					// build an explicit SM target when the device reports its capability.
 					std::string deviceBuildParams = buildParams;
+					std::string deviceBuildParamsNoArch = deviceBuildParams;
+					bool addedNvArch = false;
 					const cOpenClDevice::sDeviceInformation &deviceInfo = selectedDevicesInfo[d];
 					if (deviceInfo.nvidiaComputeCapabilityMajor > 0)
 					{
 						deviceBuildParams += " -cl-nv-arch sm_";
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMajor);
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
+						addedNvArch = true;
 					}
 					// Exact Mandelbox constants help the V100 (sm_70) but slightly
 					// regress the 3070 Ti; apply them only to the V100.
@@ -280,6 +283,20 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						if (err == CL_SUCCESS)
 						{
 							err = clPrograms[d]->build(oneDevice, deviceBuildParams.c_str());
+						}
+
+						// Some NVIDIA drivers reject the explicit SM target (for example
+						// when the reported capability is not accepted by that compiler).
+						// Retry without the vendor flag rather than failing the render.
+						if (err != CL_SUCCESS && addedNvArch)
+						{
+							WriteLog("OpenCL: build with -cl-nv-arch failed, retrying without it", 1);
+							clPrograms[d] = std::shared_ptr<cl::Program>(
+								new cl::Program(*hardware->getContext(d), sources, &err));
+							if (err == CL_SUCCESS)
+							{
+								err = clPrograms[d]->build(oneDevice, deviceBuildParamsNoArch.c_str());
+							}
 						}
 					}
 
