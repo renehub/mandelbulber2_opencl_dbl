@@ -29,7 +29,7 @@ REAL4 MandelbulbPupukuIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 		if (fractal->transformCommon.functionEnabledTFalse)
 		{
-			aux->r = length(z);
+			aux->r = CalcRadius(z);
 		}
 	}
 
@@ -105,7 +105,7 @@ REAL4 MandelbulbPupukuIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	if (fractal->transformCommon.functionEnabledCFalse)
 	{
-		aux->DE0 = length(z);
+		aux->DE0 = CalcRadius(z);
 
 		if (aux->DE0 > 1.0)
 		{
