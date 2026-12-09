@@ -84,7 +84,7 @@ REAL4 BoxFoldBulbPow2V2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	if (aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
-		aux->r = length(z);
+		aux->r = CalcRadius(z);
 		aux->DE = aux->r * aux->DE * 16.0 * fractal->analyticDE.scale1
 								* native_sqrt(fractal->foldingIntPow.zFactor * fractal->foldingIntPow.zFactor + 2.0
 															+ fractal->analyticDE.offset2)
