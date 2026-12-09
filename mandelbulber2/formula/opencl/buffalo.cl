@@ -25,10 +25,28 @@ REAL4 BuffaloIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *au
 	REAL x2 = z.x * z.x;
 	REAL y2 = z.y * z.y;
 	REAL z2 = z.z * z.z;
-	REAL temp = 1.0 - z2 / (x2 + y2);
+	REAL r2xy = x2 + y2;
+	REAL temp;
+	REAL sqrtR;
+#ifdef DOUBLE_PRECISION
+	if (r2xy > 0.0)
+	{
+		REAL invR = native_rsqrt(r2xy);
+		temp = 1.0 - z2 * invR * invR;
+		sqrtR = r2xy * invR;
+	}
+	else
+	{
+		temp = 1.0 - z2 / r2xy;
+		sqrtR = 0.0;
+	}
+#else
+	temp = 1.0 - z2 / r2xy;
+	sqrtR = native_sqrt(r2xy);
+#endif
 	REAL newx = (x2 - y2) * temp;
 	REAL newy = 2.0 * z.x * z.y * temp;
-	REAL newz = (fractal->buffalo.posz ? 2.0 : -2.0) * z.z * native_sqrt(x2 + y2);
+	REAL newz = (fractal->buffalo.posz ? 2.0 : -2.0) * z.z * sqrtR;
 
 	z.x = fractal->buffalo.absx ? fabs(newx) : newx;
 	z.y = fractal->buffalo.absy ? fabs(newy) : newy;
