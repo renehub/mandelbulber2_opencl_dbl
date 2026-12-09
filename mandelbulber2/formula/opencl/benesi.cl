@@ -26,6 +26,18 @@ REAL4 BenesiIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 	else
 		mul = 0.1;
 
+#ifdef DOUBLE_PRECISION
+	// tp == sqrt(zz.y + zz.z) is only needed for the comparison, which is
+	// equivalent to the squared test below. The rsqrt form avoids a slow
+	// f64 sqrt/divide pair in the iteration.
+	const bool cond = (mul < 0.0) || (z.x < 0.0) || (zz.x < r1);
+
+	if (cond)
+		t.x = zz.x - r1 + fractal->transformCommon.offset000.x;
+	else
+		t.x = -zz.x + r1 - fractal->transformCommon.offset000.x;
+	r1 = -2.0 * fabs(z.x) * native_rsqrt(r1);
+#else
 	REAL tp = native_sqrt(r1);
 
 	if (mul < 0.0 || z.x < tp)
@@ -33,6 +45,7 @@ REAL4 BenesiIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 	else
 		t.x = -zz.x + r1 - fractal->transformCommon.offset000.x;
 	r1 = -1.0 / tp * 2.0 * fabs(z.x);
+#endif
 	t.y = r1 * (zz.y - zz.z) + fractal->transformCommon.offset000.y;
 	t.z = r1 * 2.0 * z.y * z.z + fractal->transformCommon.offset000.z;
 	z = t;
