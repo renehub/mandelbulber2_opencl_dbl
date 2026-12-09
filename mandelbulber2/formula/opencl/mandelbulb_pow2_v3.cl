@@ -42,7 +42,7 @@ REAL4 MandelbulbPow2V3Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	z *= fractal->transformCommon.scaleA1;
 	aux->DE *= fabs(fractal->transformCommon.scaleA1);
 
-	aux->DE = aux->DE * 2.0 * length(z) + 1.0;
+	aux->DE = aux->DE * 2.0 * CalcRadius(z) + 1.0;
 	REAL rr = z.x * z.x + z.y * z.y;
 	REAL theta = atan2(z.z, native_sqrt(rr));
 	rr += z.z * z.z;
