@@ -90,10 +90,10 @@ REAL4 BoxFoldQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		z = (REAL4){(tempXZ - z.y) * SQRT_1_2_F, (tempXZ + z.y) * SQRT_1_2_F,
 			z.x * SQRT_1_3_F + z.z * SQRT_2_3_F, z.w};
 		REAL4 temp = z;
-		REAL tempL = length(temp);
+		REAL tempL = CalcRadius(temp);
 		z = fabs(z) * fractal->transformCommon.scale3D333;
 		// if (tempL < 1e-21) tempL = 1e-21;
-		REAL avgScale = length(z) / tempL;
+		REAL avgScale = CalcRadius(z) / tempL;
 		aux->DE = aux->DE * avgScale;
 		z = (fabs(z + fractal->transformCommon.additionConstantA111)
 				 - fabs(z - fractal->transformCommon.additionConstantA111) - z);
@@ -165,7 +165,7 @@ REAL4 BoxFoldQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 	if (aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
-		aux->r = length(z);
+		aux->r = CalcRadius(z);
 		aux->DE = aux->DE * 2.0 * aux->r;
 
 		if (fractal->analyticDE.enabledFalse)
@@ -174,11 +174,11 @@ REAL4 BoxFoldQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		}
 		z = (REAL4){z.x * z.x - z.y * z.y - z.z * z.z, z.x * z.y, z.x * z.z, z.w};
 
-		REAL tempL = length(z);
+		REAL tempL = CalcRadius(z);
 		z *= fractal->transformCommon.constantMultiplier122;
 		// if (tempL < 1e-21) tempL = 1e-21;
 		REAL4 tempAvgScale = (REAL4){z.x, z.y / 2.0, z.z / 2.0, z.w};
-		REAL avgScale = length(tempAvgScale) / tempL;
+		REAL avgScale = CalcRadius(tempAvgScale) / tempL;
 		REAL tempAux = aux->DE * avgScale;
 		aux->DE = aux->DE + (tempAux - aux->DE) * fractal->transformCommon.scaleA1;
 
