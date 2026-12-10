@@ -9,7 +9,7 @@ Many thanks and all credits to contributers of mandelbulberv2.
 #
 How does it perform? I took 27 scenes from the Graeme McLaren collection and rendered at 1920x1080.
 Using a RTX 3070ti instead of the i3-12100 cpu for full precision renders speeds up by about 5 times so it would take a 20-core cpu or 5 i3-12100's to render at same speed as the 3070ti. Measurements were done with a version compiled at 20261206.
-
+#
 **Setup:** Intel Core i3-12100 · NVIDIA GeForce RTX 3070 Ti.  
 **Baseline:** original Mandelbulber v2.34. Times are aggregate seconds across 27 scenes; lower is better.
 
@@ -120,5 +120,5 @@ For OpenCL fp32 on the RTX 3070 Ti, the new path records **84.2 s render / 265.8
 
 The POC's GPU ray-marcher roughly halves render time; its CPU path is uniformly faster. Full GPU jobs still pay a multi-second OpenCL setup cost that the CPU path does not. 
 #
-<img width="720" height="480" alt="image" src="https://github.com/user-attachments/assets/0d88dd53-c99e-4ded-9b74-c819738701fc" />
 
+<img width="720" height="480" alt="image" src="https://github.com/user-attachments/assets/a9e6018d-decd-4571-8d05-02806ea1b56e" />
