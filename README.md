@@ -11,7 +11,7 @@ How does it perform? I took 27 scenes from the Graeme McLaren collection and ren
 Using a RTX 3070ti instead of the i3-12100 cpu for full precision renders speeds up by about 5 times so it would take a 20-core cpu or 5 i3-12100's to render at same speed as the 3070ti. Measurements were done with a version compiled at 20261206.
 #
 **update 20261212**:
-Tested POC against v2.35 release on different GPU (default) opencl FP32 (1920x1200):
+Tested POC against v2.35 release on different GPU (default) opencl FP32 (1920x1200, cpu:i5-13500):
 
 | Run | GPU | Render total | Speedup | Δ render | Δ wall | Identical | Median RMSE |
 |---|---|---:|---:|---:|---:|---:|---|
