@@ -118,7 +118,26 @@ For OpenCL fp32 on the RTX 3070 Ti, the new path records **84.2 s render / 265.8
 
 **Notes:** Render is the image pass; total/wall is the full job. OpenCL wall time includes kernel compilation, setup, post-processing and buffer teardown. Win % = 1 − (new time ÷ baseline time); positive means faster, negative means slower. Speedup = baseline time ÷ new time; below 1.00× is slower. One run per scene per build; sums are rounded from the 0.1 s log timers. fp64 = double precision; fp32 = single precision.
 
-The POC's GPU ray-marcher roughly halves render time; its CPU path is uniformly faster. Full GPU jobs still pay a multi-second OpenCL setup cost that the CPU path does not. 
+The POC's GPU ray-marcher roughly halves render time (with default settings!); its CPU path is uniformly faster. Full GPU jobs still pay a multi-second OpenCL setup cost that the CPU path does not. 
+
+**update 20261212**:
+Tested POC against v2.35 release on different GPU (default) opencl FP32 (1920x1200):
+
+| Run | GPU | Render total | Speedup | Δ render | Δ wall | Identical | Median RMSE |
+|---|---|---:|---:|---:|---:|---:|---|
+| POC single (default tile 24) | 0, Tesla V100-SXM2-16GB | 245.40 → 82.75 s | 2.97× | -66.28% | -61.75% | 0/28 | 11.791 |
+| POC single (tile 2, fork workgroup) | 0, Tesla V100-SXM2-16GB | 245.40 → 169.05 s | 1.45× | -31.11% | -28.75% | 0/28 | 11.791 |
+
+Setting a larger tile size than default 2 can also help original Mandelbulberv2 to speed up significantly.
+Image output is not identical: median RMSE 11.79, median 38.8% of pixels changed.
+Some examples (v2.35,POC,diff):
+<img width="664" height="138" alt="image" src="https://github.com/user-attachments/assets/170432c1-13ec-4109-a0b7-95e2a9f348a2" />
+<img width="664" height="138" alt="image" src="https://github.com/user-attachments/assets/2fec79ed-5196-4f8c-bb26-f30d08953bc6" />
+<img width="664" height="138" alt="image" src="https://github.com/user-attachments/assets/c0baaf20-8ba2-4c5f-ab65-79a770d447c7" />
+<img width="664" height="138" alt="image" src="https://github.com/user-attachments/assets/63c2a041-5237-47a8-9398-61347d42a281" />
+<img width="664" height="138" alt="image" src="https://github.com/user-attachments/assets/06697c69-2fce-4a6d-b15e-53fd95955e47" />
+
+
 #
 
 <img width="720" height="480" alt="image" src="https://github.com/user-attachments/assets/a9e6018d-decd-4571-8d05-02806ea1b56e" />
