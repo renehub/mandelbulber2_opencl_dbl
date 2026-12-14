@@ -20,6 +20,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 {
 	REAL rr = 0.0;
 	// sphere inversion position
+#ifndef JOS3_NO_SPHERE_INVERSION
 	if (!fractal->transformCommon.functionEnabledIFalse)
 	{
 		if (fractal->transformCommon.sphereInversionEnabledFalse
@@ -36,6 +37,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		}
 	}
 
+#ifndef JOS3_NO_P_BLOCK
 	if (fractal->transformCommon.functionEnabledPFalse
 			&& aux->i >= fractal->transformCommon.startIterationsP
 			&& aux->i < fractal->transformCommon.stopIterationsP1)
@@ -75,8 +77,11 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		// addition constant
 		z += fractal->transformCommon.offsetF000;
 	}
+#endif
 
+#endif
 	// alternative sphere inversion position
+#ifndef JOS3_NO_SPHERE_INVERSION
 	if (fractal->transformCommon.functionEnabledIFalse)
 	{
 		if (fractal->transformCommon.sphereInversionEnabledFalse
@@ -93,7 +98,9 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		}
 	}
 
+#endif
 	// diagonal fold
+#ifndef JOS3_NO_DIAGONAL_FOLD
 	if (fractal->transformCommon.functionEnabledCFalse
 			&& aux->i >= fractal->transformCommon.startIterationsC
 			&& aux->i < fractal->transformCommon.stopIterationsC1)
@@ -105,7 +112,9 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			z.y = temp;
 		}
 	}
+#endif
 
+#ifndef JOS3_NO_BOOLEAN_BLOCK
 	if (fractal->transformCommon.functionEnabledFalse
 			&& aux->i >= fractal->transformCommon.startIterations
 			&& aux->i < fractal->transformCommon.stopIterations1)
@@ -116,6 +125,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		if (fractal->transformCommon.functionEnabledOFalse)
 			z.x = native_sqrt((z.x * z.x) + (z.y * z.y));
 	}
+#endif
 
 	// kleinian
 	if (aux->i >= fractal->transformCommon.startIterationsF
@@ -141,8 +151,10 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		REAL useScale = fractal->transformCommon.scale1 - aux->actualScaleA;
 		z *= useScale;
 		aux->DE = aux->DE * fabs(useScale);
+#ifndef JOS3_NO_K_UPDATE
 		if (fractal->transformCommon.functionEnabledKFalse) // update actualScaleA
 			aux->actualScaleA = fractal->transformCommon.scaleVary0 * (fabs(aux->actualScaleA) + 1.0);
+#endif
 
 		rr = dot(z, z);
 		REAL iR = 1.0 / rr;
@@ -152,6 +164,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		z.z = a + z.z;
 	}
 
+#ifndef JOS3_NO_E_BLOCK
 	if (fractal->transformCommon.functionEnabledEFalse
 			&& aux->i >= fractal->transformCommon.startIterationsE
 			&& aux->i < fractal->transformCommon.stopIterationsE)
@@ -160,6 +173,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 					* (fractal->transformCommon.offset1 - fabs(z.y)
 						 + fabs(z.y) * fractal->transformCommon.scale0);
 	}
+#endif
 
 	REAL Ztemp = z.z;
 	if (fractal->transformCommon.spheresEnabled)
@@ -171,10 +185,12 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 								/ max(aux->DE, fractal->analyticDE.offset1);
 	}
 
+#ifndef JOS3_NO_T_BLOCK
 	if (fractal->transformCommon.functionEnabledTFalse
 			&& aux->i >= fractal->transformCommon.startIterationsT
 			&& aux->i < fractal->transformCommon.stopIterationsT)
 		z.z = Ztemp;
+#endif
 
 	// aux->color
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->transformCommon.startIterationsN
@@ -186,6 +202,9 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		colorAdd += fractal->foldColor.difs0000.z * z.z;
 		if (-z.x * z.y > 0.0) colorAdd += fractal->foldColor.difs0000.w;
 
+#ifdef JOS3_COLOR_ASSIGN_ONLY
+		aux->color = colorAdd;
+#else
 		if (!fractal->transformCommon.functionEnabledJFalse)
 			if (!fractal->transformCommon.functionEnabledMFalse)
 				aux->color = colorAdd;
@@ -193,6 +212,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 				aux->color += colorAdd;
 		else
 			aux->color = max(aux->color, colorAdd);
+#endif
 	}
 	return z;
 }

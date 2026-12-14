@@ -463,8 +463,9 @@ void mergeChildIntoParentCl(const ObjectTreeStackFrameCl *child, ObjectTreeStack
 // Single-precision full-engine kernels show the same effect (ne03 Mandelbox
 // 1.11x, hybrid008 1.21x), while the fast engine is faster with the code
 // inlined, so only the full engine (and all double builds) gets the attribute.
-#if defined(DOUBLE_PRECISION) \
-		|| (defined(FULL_ENGINE) && !defined(MESH_EXPORT) && !defined(DISTANCE_CALCULATION_MODE))
+#if (defined(DOUBLE_PRECISION) \
+				|| (defined(FULL_ENGINE) && !defined(MESH_EXPORT) && !defined(DISTANCE_CALCULATION_MODE))) \
+		&& !defined(OPENCL_INLINE_DISTANCE_FP32)
 __attribute__((noinline))
 #endif
 formulaOut CalculateDistance(__constant sClInConstants *consts, REAL3 point,
@@ -532,51 +533,43 @@ formulaOut CalculateDistance(__constant sClInConstants *consts, REAL3 point,
 	}
 #endif
 	return nodeOut;
-#endif
 
-#if defined(SINGLE_HYBRID_NODE) && !defined(APPLY_DISPLACEMENT)
-	// Fast path: a root hybrid node evaluates the whole sequence;
-	// its component fractal leaves are skipped by the tree loop. Evaluate the
-	// root directly and avoid the stack, transforms and skipped leaves.
-	if (renderData->numberOfNodes > 0)
-	{
-		__global sNodeDataForRenderingCl *root = &renderData->nodesData[0];
-		if (root->enabled && root->type == nodeTypeHybrid && root->absScale == 1.0
-				&& root->detailLevelMultiplier == 1.0 && root->repeat.x == 0.0
-				&& root->repeat.y == 0.0 && root->repeat.z == 0.0)
-		{
-			formulaOut nodeOut = CalculateDistanceSimple(consts, point, calcParam, renderData,
-				root->hybridSequenceIndex, root->internalObjectId);
-			nodeOut.distance *= root->absScale;
-			nodeOut.objectId = root->internalObjectId;
-			nodeOut.sequenceIndex = root->hybridSequenceIndex;
-			if (nodeOut.objectId < 0) nodeOut.objectId = 0;
-			nodeOut.detailLevelMultiplier = 1.0;
-			if (nodeOut.objectId < renderData->numberOfObjects)
-				nodeOut.detailLevelMultiplier =
-					renderData->objectsData[nodeOut.objectId].detailLevelMultiplier;
-			nodeOut.transformedPoint = point;
-			nodeOut.hasTransformedPoint = true;
-			nodeOut.maxiter = false;
-			nodeOut.z = (REAL4)(0.0);
-			nodeOut.colorIndex = 0.0;
-			nodeOut.orbitTrapR = 0.0;
+#elif defined(SINGLE_HYBRID_NODE) && !defined(APPLY_DISPLACEMENT)
+	// Fast path: the host guarantees a plain root hybrid node with identity
+	// transform/scale/repeat. Compile out the tree traversal entirely so the
+	// whole kernel contains only one distance-evaluation path.
+	__global sNodeDataForRenderingCl *root = &renderData->nodesData[0];
+	formulaOut nodeOut = CalculateDistanceSimple(consts, point, calcParam, renderData,
+		root->hybridSequenceIndex, root->internalObjectId);
+	nodeOut.distance *= root->absScale;
+	nodeOut.objectId = root->internalObjectId;
+	nodeOut.sequenceIndex = root->hybridSequenceIndex;
+	if (nodeOut.objectId < 0) nodeOut.objectId = 0;
+	nodeOut.detailLevelMultiplier = 1.0;
+	if (nodeOut.objectId < renderData->numberOfObjects)
+		nodeOut.detailLevelMultiplier =
+			renderData->objectsData[nodeOut.objectId].detailLevelMultiplier;
+	nodeOut.transformedPoint = point;
+	nodeOut.hasTransformedPoint = true;
+	nodeOut.maxiter = false;
+	nodeOut.z = (REAL4)(0.0);
+	nodeOut.colorIndex = 0.0;
+	nodeOut.orbitTrapR = 0.0;
 #ifdef LIMITS_ENABLED
-			if (limitBoxDist < calcParam->detailSize)
-				nodeOut.distance = max(nodeOut.distance, limitBoxDist);
+	if (limitBoxDist < calcParam->detailSize)
+		nodeOut.distance = max(nodeOut.distance, limitBoxDist);
 #endif
-			const REAL distFromCamera = length(point - consts->params.camera);
-			const REAL distanceLimitMin = consts->params.viewDistanceMin - distFromCamera;
-			nodeOut.distance = max(nodeOut.distance, distanceLimitMin);
-			if (distanceLimitMin > calcParam->detailSize)
-			{
-				nodeOut.maxiter = false;
-				nodeOut.iters = 0;
-			}
-			return nodeOut;
-		}
+	const REAL distFromCamera = length(point - consts->params.camera);
+	const REAL distanceLimitMin = consts->params.viewDistanceMin - distFromCamera;
+	nodeOut.distance = max(nodeOut.distance, distanceLimitMin);
+	if (distanceLimitMin > calcParam->detailSize)
+	{
+		nodeOut.maxiter = false;
+		nodeOut.iters = 0;
 	}
-#endif
+	return nodeOut;
+
+#else
 
 // Tree-based distance calculation
 // MAX_TREE_LEVELS: size of the object tree traversal stack. The host sets it
@@ -862,6 +855,8 @@ formulaOut CalculateDistance(__constant sClInConstants *consts, REAL3 point,
 	}
 
 	return out;
+
+#endif // SINGLE_FRACTAL_NODE / SINGLE_HYBRID_NODE specialization
 }
 
 #endif // MANDELBULBER2_OPENCL_ENGINES_CALCULATE_DISTANCE_CL_

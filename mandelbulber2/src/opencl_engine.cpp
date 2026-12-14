@@ -209,10 +209,14 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
 						addedNvArch = true;
 					}
-					// Exact Mandelbox constants help the V100 (sm_70) but slightly
-					// regress the 3070 Ti; apply them only to the V100.
-					if (deviceInfo.nvidiaComputeCapabilityMajor == 7
-							&& deviceInfo.nvidiaComputeCapabilityMinor == 0
+					// Exact Mandelbox constants help both the V100 (sm_70) and the
+					// register-capped RTX 3070 Ti (sm_86) kernels.
+					const bool exactConstantsArch =
+						(deviceInfo.nvidiaComputeCapabilityMajor == 7
+								&& deviceInfo.nvidiaComputeCapabilityMinor == 0)
+						|| (deviceInfo.nvidiaComputeCapabilityMajor == 8
+								&& deviceInfo.nvidiaComputeCapabilityMinor == 6);
+					if (exactConstantsArch
 							&& !deviceSpecificDefines.isEmpty())
 					{
 						deviceBuildParams += " ";
@@ -237,6 +241,46 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 					if (regCap > 0)
 					{
 						deviceBuildParams += " -cl-nv-maxrregcount=" + std::to_string(regCap);
+					}
+
+					// Register caps for single-precision full-engine kernels. ptxas's
+					// default allocation can leave the fp32 kernel above an occupancy
+					// cliff. Keep this independent of the double-only
+					// OPENCL_V100_REGISTER_CAP path above. Specialized single-node /
+					// hybrid kernels have much lower live state and prefer tighter caps;
+					// generic tree kernels spill too much and use 128.
+					if (!doublePrecision && GetKernelName() == "fractal3D"
+							&& definesCollector.contains("FULL_ENGINE"))
+					{
+						const int major = deviceInfo.nvidiaComputeCapabilityMajor;
+						const int minor = deviceInfo.nvidiaComputeCapabilityMinor;
+						const bool specializedDistance =
+							definesCollector.contains("SINGLE_FRACTAL_NODE")
+							|| definesCollector.contains("SINGLE_HYBRID_NODE");
+						int fp32RegCap = 0;
+						if (major == 8 && minor == 6)
+						{
+							fp32RegCap = specializedDistance ? 64 : 128;
+						}
+						else if (major == 7 && minor == 0)
+						{
+							fp32RegCap = specializedDistance ? 56 : 128;
+						}
+						if (fp32RegCap > 0)
+						{
+							deviceBuildParams +=
+								" -cl-nv-maxrregcount=" + std::to_string(fp32RegCap);
+						}
+
+						// On sm_86 inlining the specialized distance estimator removes
+						// call/stack overhead and was faster across tested scenes.
+						// sm_70 keeps the out-of-line form, which is faster on heavy scenes.
+						// sm_86 also uses the FMA polynomial sin/cos path so its extra
+						// FP32 lanes replace MUFU work.
+						if (major == 8 && minor == 6)
+						{
+							deviceBuildParams += " -DOPENCL_INLINE_DISTANCE_FP32";
+						}
 					}
 
 					QCryptographicHash deviceCacheHash(QCryptographicHash::Md4);
@@ -473,6 +517,12 @@ bool cOpenClEngine::CreateKernels()
 			// gives the scheduler twice as many resident blocks. Single precision
 			// keeps the previous 128-work-item default.
 			size_t localWorkSize = doublePrecision ? 64 : 128;
+			if (!doublePrecision && definesCollector.contains("FULL_ENGINE"))
+			{
+				// 8x8 (64 threads) measured faster than 16x8/128 across tested
+				// fp32 full-engine scenes on both sm_70 and sm_86.
+				localWorkSize = 64;
+			}
 			if (workGroupSize < localWorkSize)
 				localWorkSize = (workGroupSize >= 64) ? 64 : workGroupSize;
 			if (localWorkSize == 0) localWorkSize = 1;

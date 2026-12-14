@@ -27,6 +27,7 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	REAL4 c = aux->const_c;
 
 	// tglad fold
+#ifndef ABOXMOD11_NO_ZFOLD
 	REAL4 oldZ = z;
 	if (aux->i >= fractal->transformCommon.startIterationsB
 			&& aux->i < fractal->transformCommon.stopIterationsB)
@@ -45,6 +46,8 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 		if (z.y != oldZ.y) colorAdd += fractal->mandelbox.color.factor.y;
 		if (z.z != oldZ.z) colorAdd += fractal->mandelbox.color.factor.z;
 	}
+#endif
+#ifndef ABOXMOD11_NO_SECOND_FOLD
 	if (fractal->transformCommon.functionEnabledFalse
 			&& aux->i >= fractal->transformCommon.startIterationsD
 			&& aux->i < fractal->transformCommon.stopIterationsD1)
@@ -67,16 +70,22 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 		z.y = (z.y - (sign(z.y) * (Add.y)));
 		z.z = (z.z - (sign(z.z) * (Add.z)));
 	}
+#endif
 	// swap
+#ifndef ABOXMOD11_NO_SWAP
 	if (fractal->transformCommon.functionEnabledSwFalse)
 	{
 		z = (REAL4){z.z, z.y, z.x, z.w};
 	}
+#endif
 
 	// spherical fold
 	if (aux->i >= fractal->transformCommon.startIterationsS
 			&& aux->i < fractal->transformCommon.stopIterationsS)
 	{
+#ifdef ABOXMOD11_NO_CPARA
+		REAL para = fractal->transformCommon.minR2p25;
+#else
 		REAL para = 0.0;
 		REAL paraAddP0 = 0.0;
 		if (fractal->transformCommon.functionEnabledyFalse)
@@ -141,6 +150,7 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			}
 		}
 		para += paraAddP0 + fractal->transformCommon.minR2p25;
+#endif
 		// spherical fold
 		REAL rr = dot(z, z);
 
@@ -180,6 +190,7 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	z += fractal->transformCommon.additionConstant000;
 
 	// addCpixel
+#ifndef ABOXMOD11_NO_ADD_CPIXEL
 	if (fractal->transformCommon.addCpixelEnabledFalse
 			&& aux->i >= fractal->transformCommon.startIterationsE
 			&& aux->i < fractal->transformCommon.stopIterationsE)
@@ -215,20 +226,25 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 		}
 		z += tempC * fractal->transformCommon.constantMultiplier111;
 	}
+#endif
 	// rotation
+#ifndef ABOXMOD11_NO_ROTATION
 	if (fractal->transformCommon.rotationEnabled
 			&& aux->i >= fractal->transformCommon.startIterationsR
 			&& aux->i < fractal->transformCommon.stopIterationsR)
 	{
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 	}
+#endif
 	// tweak scale
+#ifndef ABOXMOD11_NO_TWEAK_SCALE
 	if (aux->i >= fractal->transformCommon.startIterationsC
 			&& aux->i < fractal->transformCommon.stopIterationsC1)
 	{
 		z *= fractal->transformCommon.scaleG1;
 		aux->DE = aux->DE * fabs(fractal->transformCommon.scaleG1);
 	}
+#endif
 
 	// color updated v2.14
 	if (fractal->foldColor.auxColorEnabled && aux->i >= fractal->transformCommon.startIterationsN

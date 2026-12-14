@@ -587,6 +587,28 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	bool allJosNoInnerColor = true;
 	bool allJosOffsetZero = true;
 
+	// AboxMod11 has many uniform option branches checked every iteration. When
+	// all AboxMod11 instances in the scene agree, compile the disabled paths out.
+	bool anyAboxMod11 = false;
+	bool allAboxZFoldOff = true;
+	bool allAboxNoSecondFold = true;
+	bool allAboxNoSwap = true;
+	bool allAboxNoCpara = true;
+	bool allAboxNoAddCpixel = true;
+	bool allAboxNoRotation = true;
+	bool allAboxNoTweakScale = true;
+
+	// JosKleinianV3 uniform option branches.
+	bool anyJosKleinianV3 = false;
+	bool allJos3NoSphereInversion = true;
+	bool allJos3NoPBlock = true;
+	bool allJos3NoDiagonalFold = true;
+	bool allJos3NoBooleanBlock = true;
+	bool allJos3NoKUpdate = true;
+	bool allJos3NoEBlock = true;
+	bool allJos3NoTBlock = true;
+	bool allJos3ColorAssignOnly = true;
+
 	// Msltoe Sym3 Mod has several runtime identities that are uniform for the
 	// scene. Compiling them out removes a length/divide/scale chain from the
 	// iteration hot loop.
@@ -661,6 +683,34 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 				if (formulaParams.foldColor.auxColorEnabledFalse) allJosNoOuterColor = false;
 				if (formulaParams.foldColor.auxColorEnabled) allJosNoInnerColor = false;
 				if (formulaParams.transformCommon.offset != 0.0) allJosOffsetZero = false;
+			}
+			if (internalName == "jos_kleinian_v3")
+			{
+				anyJosKleinianV3 = true;
+				const sFractalTransformCommon &tc = formulaParams.transformCommon;
+				if (tc.functionEnabledIFalse || tc.sphereInversionEnabledFalse)
+					allJos3NoSphereInversion = false;
+				if (tc.functionEnabledPFalse) allJos3NoPBlock = false;
+				if (tc.functionEnabledCFalse) allJos3NoDiagonalFold = false;
+				if (tc.functionEnabledFalse) allJos3NoBooleanBlock = false;
+				if (tc.functionEnabledKFalse) allJos3NoKUpdate = false;
+				if (tc.functionEnabledEFalse) allJos3NoEBlock = false;
+				if (tc.functionEnabledTFalse) allJos3NoTBlock = false;
+				if (tc.functionEnabledJFalse || tc.functionEnabledMFalse)
+					allJos3ColorAssignOnly = false;
+			}
+			if (internalName == "abox_mod11")
+			{
+				anyAboxMod11 = true;
+				const sFractalTransformCommon &tc = formulaParams.transformCommon;
+				if (tc.functionEnabled) allAboxZFoldOff = false;
+				if (tc.functionEnabledFalse) allAboxNoSecondFold = false;
+				if (tc.functionEnabledSwFalse) allAboxNoSwap = false;
+				if (tc.functionEnabledyFalse) allAboxNoCpara = false;
+				if (tc.addCpixelEnabledFalse) allAboxNoAddCpixel = false;
+				if (tc.rotationEnabled) allAboxNoRotation = false;
+				if (tc.scaleG1 != 1.0) allAboxNoTweakScale = false;
+
 			}
 			if (formulaParams.formula != fractal::msltoeSym3Mod)
 				allFormulasMsltoeSym3Mod = false;
@@ -935,6 +985,27 @@ void cOpenClEngineRenderFractal::SetParametersForDistanceEstimationMethod(
 	if (anyJosKleinian && allJosNoOuterColor) definesCollector += " -DJOS_NO_OUTER_COLOR";
 	if (anyJosKleinian && allJosNoInnerColor) definesCollector += " -DJOS_NO_INNER_COLOR";
 	if (anyJosKleinian && allJosOffsetZero) definesCollector += " -DJOS_OFFSET_ZERO";
+	if (anyJosKleinianV3)
+	{
+		if (allJos3NoSphereInversion) definesCollector += " -DJOS3_NO_SPHERE_INVERSION";
+		if (allJos3NoPBlock) definesCollector += " -DJOS3_NO_P_BLOCK";
+		if (allJos3NoDiagonalFold) definesCollector += " -DJOS3_NO_DIAGONAL_FOLD";
+		if (allJos3NoBooleanBlock) definesCollector += " -DJOS3_NO_BOOLEAN_BLOCK";
+		if (allJos3NoKUpdate) definesCollector += " -DJOS3_NO_K_UPDATE";
+		if (allJos3NoEBlock) definesCollector += " -DJOS3_NO_E_BLOCK";
+		if (allJos3NoTBlock) definesCollector += " -DJOS3_NO_T_BLOCK";
+		if (allJos3ColorAssignOnly) definesCollector += " -DJOS3_COLOR_ASSIGN_ONLY";
+	}
+	if (anyAboxMod11)
+	{
+		if (allAboxZFoldOff) definesCollector += " -DABOXMOD11_NO_ZFOLD";
+		if (allAboxNoSecondFold) definesCollector += " -DABOXMOD11_NO_SECOND_FOLD";
+		if (allAboxNoSwap) definesCollector += " -DABOXMOD11_NO_SWAP";
+		if (allAboxNoCpara) definesCollector += " -DABOXMOD11_NO_CPARA";
+		if (allAboxNoAddCpixel) definesCollector += " -DABOXMOD11_NO_ADD_CPIXEL";
+		if (allAboxNoRotation) definesCollector += " -DABOXMOD11_NO_ROTATION";
+		if (allAboxNoTweakScale) definesCollector += " -DABOXMOD11_NO_TWEAK_SCALE";
+	}
 	if (anyMsltoeSym3Mod)
 	{
 		if (allMsltoeScale0Zero) definesCollector += " -DMSLTOE_SCALE0_ZERO";
