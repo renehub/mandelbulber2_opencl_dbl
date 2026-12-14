@@ -5,3 +5,7 @@ Appimage can be found here: https://www.rele.be/var/Mandelbulber_v2-x86_64_dbl.A
 
 This is a proof of concept. No warranty.
 Many thanks and all credits to contributers of mandelbulberv2.
+
+Some benchmarks run on 20261214:\
+FP64: https://renehub.github.io/mndl_poc_benchmarks/fp64.html \
+FP32: https://renehub.github.io/mndl_poc_benchmarks/27scenes_fp32.html
