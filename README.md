@@ -9,3 +9,6 @@ Many thanks and all credits to contributers of mandelbulberv2.
 Some benchmarks run on 20261214:\
 FP64: https://renehub.github.io/mndl_poc_benchmarks/fp64.html \
 FP32: https://renehub.github.io/mndl_poc_benchmarks/27scenes_fp32.html
+
+Some more FP32 benchmarks run on 20261215:\
+https://renehub.github.io/mndl_poc_benchmarks/479fractals_e.20261215.html
