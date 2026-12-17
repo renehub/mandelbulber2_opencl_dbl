@@ -24,8 +24,8 @@ REAL4 TransfDIFSHeartIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		if (fractal->transformCommon.functionEnabledzFalse) z.z = fabs(z.z);
 		z += fractal->transformCommon.offsetA000;
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fractal->transformCommon.scale1;
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 	}
 
 	REAL4 zc = z;
@@ -64,7 +64,7 @@ REAL4 TransfDIFSHeartIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 
 	aux->DE0 = (native_sqrt(fractal->transformCommon.scale4 * zc.y * zc.y + zc.x * zc.x + p * p)
 							 - fractal->transformCommon.offset1)
-						 / (aux->DE + fractal->analyticDE.offset1);
+						 / (aux->DE + FRACTAL_DE_OFFSET1);
 
 	REAL colDist = aux->dist;
 

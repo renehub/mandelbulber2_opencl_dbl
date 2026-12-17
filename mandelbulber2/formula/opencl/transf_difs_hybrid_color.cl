@@ -27,7 +27,7 @@ REAL4 TransfDIFSHybridColorIteration(REAL4 z, __global sFractalCl *fractal, sExt
 			colorAdd += fractal->foldColor.difs0000.w * z.z;
 
 			if (fractal->transformCommon.functionEnabledFalse)
-				colorAdd = fractal->transformCommon.scale1 * round(colorAdd);
+				colorAdd = FRACTAL_TC_SCALE1 * round(colorAdd);
 		}
 		colorAdd += fractal->foldColor.difs1; // 0 + 1 = 1
 
@@ -51,7 +51,7 @@ REAL4 TransfDIFSHybridColorIteration(REAL4 z, __global sFractalCl *fractal, sExt
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
 
-		aux->dist = aux->dist * fractal->analyticDE.scale1;
+		aux->dist = aux->dist * FRACTAL_DE_SCALE1;
 	}
 	return z;
 }

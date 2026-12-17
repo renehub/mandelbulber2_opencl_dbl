@@ -112,7 +112,7 @@ REAL4 KochV5Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 		z -= fractal->mandelbox.offset;
 	}
 
-	REAL YOff = FRAC_1_3_F * fractal->transformCommon.scale1;
+	REAL YOff = FRAC_1_3_F * FRACTAL_TC_SCALE1;
 	z.y = YOff - fabs(z.y - YOff);
 
 	REAL third = FRAC_1_3_F;
@@ -162,7 +162,7 @@ REAL4 KochV5Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 								* (fabs(aux->actualScaleA) - fractal->transformCommon.scaleC1);
 		aux->actualScaleA = -vary;
 	}
-	aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET0;
 	z *= useScale;
 
 	if (fractal->transformCommon.functionEnabledHFalse

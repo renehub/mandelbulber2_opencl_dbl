@@ -58,7 +58,7 @@ REAL4 AmazingSurfM3dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		m = m / rr;
 
 	z *= m;
-	aux->DE = aux->DE * fabs(m) + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * fabs(m) + FRACTAL_DE_OFFSET1;
 
 	if (fractal->transformCommon.addCpixelEnabled)
 		z += aux->const_c * fractal->transformCommon.constantMultiplier111;

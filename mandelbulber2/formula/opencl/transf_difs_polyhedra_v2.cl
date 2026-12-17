@@ -51,7 +51,7 @@ REAL4 TransfDIFSPolyhedraV2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 	for (int m = 0; m < fractal->transformCommon.int6; m++)
 	{
-		REAL Scale = fractal->transformCommon.scale1;
+		REAL Scale = FRACTAL_TC_SCALE1;
 		REAL powp = 1.0;
 		powp = PowR(Scale, (REAL)(-m));
 

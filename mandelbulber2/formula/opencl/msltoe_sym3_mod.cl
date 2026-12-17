@@ -35,7 +35,7 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	REAL v3 = z2.x + z2.y + z2.z;
 #else
 	REAL v3 = (z2.x + z2.y + z2.z)
-						+ fractal->transformCommon.scale0 * fractal->transformCommon.scale0 * z2.y * z2.z;
+						+ FRACTAL_TC_SCALE0 * FRACTAL_TC_SCALE0 * z2.y * z2.z;
 #endif
 	// if (v3 < 1e-21 && v3 > -1e-21) v3 = (v3 > 0) ? 1e-21 : -1e-21;
 	REAL zr = 1.0 - z2.z / v3;
@@ -43,7 +43,7 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 #ifdef MSLTOE_SCALE_ONE
 	temp.y = 2.0 * z.x * z.y * zr;
 #else
-	temp.y = 2.0 * z.x * z.y * zr * fractal->transformCommon.scale; // scaling temp.y
+	temp.y = 2.0 * z.x * z.y * zr * FRACTAL_TC_SCALE; // scaling temp.y
 #endif
 	temp.z = 2.0 * z.z * native_sqrt(z2.x + z2.y);
 
@@ -73,13 +73,13 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 #else
 	REAL lengthTempZ = -CalcRadius(z);
 	// if (lengthTempZ > -1e-21) lengthTempZ = -1e-21;   //  z is neg.)
-	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
+	z *= 1.0 + FRACTAL_TC_OFFSET / lengthTempZ;
 #endif
 #ifdef MSLTOE_SCALE1_ONE
 	aux->DE = aux->DE + 1.0;
 #else
-	z *= fractal->transformCommon.scale1;
-	aux->DE = aux->DE * fabs(fractal->transformCommon.scale1) + 1.0;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE1) + 1.0;
 #endif
 
 #ifndef MSLTOE_NO_QUAT_FOLD
@@ -104,7 +104,7 @@ REAL4 MsltoeSym3ModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			REAL avgScale = CalcRadius(z) / tempL;
 			// aux->DE *= avgScale * fractal->transformCommon.scaleA1;
 			REAL tempAux = aux->DE * avgScale;
-			aux->DE = aux->DE + (tempAux - aux->DE) * fractal->analyticDE.scale1;
+			aux->DE = aux->DE + (tempAux - aux->DE) * FRACTAL_DE_SCALE1;
 		}
 		else
 		{

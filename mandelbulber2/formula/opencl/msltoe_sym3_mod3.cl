@@ -38,11 +38,11 @@ REAL4 MsltoeSym3Mod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	// if (zs2 < 1e-21)
 	//	zs2 = 1e-21;
 	REAL zs3 =
-		(zs2 + zs.z) + fractal->transformCommon.scale0 * fractal->transformCommon.scale0 * zs.y * zs.z;
+		(zs2 + zs.z) + FRACTAL_TC_SCALE0 * FRACTAL_TC_SCALE0 * zs.y * zs.z;
 	REAL zsd = (1.0 - zs.z / zs3);
 
 	z1.x = (zs.x - zs.y) * zsd;
-	z1.y = (2.0 * z.x * z.y) * zsd * fractal->transformCommon.scale; // scaling y;
+	z1.y = (2.0 * z.x * z.y) * zsd * FRACTAL_TC_SCALE; // scaling y;
 	z1.z = 2.0 * z.z * native_sqrt(zs2);
 	z.x = z1.x;
 	z.y = z1.y * cs + z1.z * sn;
@@ -63,9 +63,9 @@ REAL4 MsltoeSym3Mod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	REAL lengthTempZ = -CalcRadius(z); // spherical offset
 	// if (lengthTempZ > -1e-21)
 	//	lengthTempZ = -1e-21;   //  z is neg.)
-	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fabs(fractal->transformCommon.scale1);
+	z *= 1.0 + FRACTAL_TC_OFFSET / lengthTempZ;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= fabs(FRACTAL_TC_SCALE1);
 
 	if (fractal->transformCommon.functionEnabledFalse // quaternion fold
 			&& aux->i >= fractal->transformCommon.startIterationsA

@@ -54,6 +54,6 @@ REAL4 TransfAbsAddMulti4dIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	z += fractal->transformCommon.offsetA0000;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

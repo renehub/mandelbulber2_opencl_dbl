@@ -33,7 +33,7 @@ REAL4 TransfScaleVaryAboxV2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 		else if (fractal->transformCommon.functionEnabledBxFalse)
 		{
 			base = aux->actualScale;
-			aux->actualScale = mad((vary), fractal->transformCommon.scale0, base);
+			aux->actualScale = mad((vary), FRACTAL_TC_SCALE0, base);
 		}
 
 		else if (fractal->transformCommon.functionEnabledByFalse)
@@ -42,7 +42,7 @@ REAL4 TransfScaleVaryAboxV2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 				fractal->mandelboxVary4D.scaleVary, base);
 
 			aux->actualScale = mad((fabs(aux->actualScale) - fractal->transformCommon.offset1),
-				fractal->transformCommon.scale0, base2);
+				FRACTAL_TC_SCALE0, base2);
 		}
 
 		else if (fractal->transformCommon.functionEnabledBzFalse)
@@ -50,7 +50,7 @@ REAL4 TransfScaleVaryAboxV2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 			base = aux->actualScale;
 			REAL base2 = mad((fabs(aux->actualScale) - fractal->transformCommon.offset1),
-				fractal->transformCommon.scale0, base);
+				FRACTAL_TC_SCALE0, base);
 
 			aux->actualScale = mad((fabs(aux->actualScale) - fractal->transformCommon.offset1),
 				fractal->mandelboxVary4D.scaleVary, base2);
@@ -102,7 +102,7 @@ double4 TransfScaleVaryAboxV2Iteration(
 		else if (fractal->transformCommon.functionEnabledBxFalse)
 		{
 			base = aux->actualScale;
-			aux->actualScale = mad((vary), fractal->transformCommon.scale0, base);
+			aux->actualScale = mad((vary), FRACTAL_TC_SCALE0, base);
 		}
 
 		else if (fractal->transformCommon.functionEnabledByFalse)
@@ -111,7 +111,7 @@ double4 TransfScaleVaryAboxV2Iteration(
 				fractal->mandelboxVary4D.scaleVary, base);
 
 			aux->actualScale = mad((fabs(aux->actualScale) - fractal->transformCommon.offset1),
-				fractal->transformCommon.scale0, base2);
+				FRACTAL_TC_SCALE0, base2);
 		}
 
 		else if (fractal->transformCommon.functionEnabledBzFalse)
@@ -119,7 +119,7 @@ double4 TransfScaleVaryAboxV2Iteration(
 
 			base = aux->actualScale;
 			double base2 = mad((fabs(aux->actualScale) - fractal->transformCommon.offset1),
-				fractal->transformCommon.scale0, base);
+				FRACTAL_TC_SCALE0, base);
 
 			aux->actualScale = mad((fabs(aux->actualScale) - fractal->transformCommon.offset1),
 				fractal->mandelboxVary4D.scaleVary, base2);

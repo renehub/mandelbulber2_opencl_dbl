@@ -168,7 +168,7 @@ REAL4 DIFSEllipsoidIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 				&& aux->i >= fractal->transformCommon.startIterationsN
 				&& aux->i < fractal->transformCommon.stopIterationsN)
 		{
-			tempX = zc.x + absZ * fractal->transformCommon.scale0;
+			tempX = zc.x + absZ * FRACTAL_TC_SCALE0;
 		}
 		if (fractal->transformCommon.functionEnabledOFalse
 				&& aux->i >= fractal->transformCommon.startIterationsO

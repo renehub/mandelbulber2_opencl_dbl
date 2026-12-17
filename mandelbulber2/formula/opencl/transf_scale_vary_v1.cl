@@ -15,7 +15,7 @@
 
 REAL4 TransfScaleVaryV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL tempVC = fractal->transformCommon.scale; // constant to be varied
+	REAL tempVC = FRACTAL_TC_SCALE; // constant to be varied
 
 	if (aux->i >= fractal->transformCommon.startIterations250
 			&& aux->i < fractal->transformCommon.stopIterations
@@ -32,6 +32,6 @@ REAL4 TransfScaleVaryV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		tempVC = (tempVC + fractal->transformCommon.offset0);
 	}
 	z *= tempVC;
-	aux->DE = aux->DE * fabs(tempVC) + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * fabs(tempVC) + FRACTAL_DE_OFFSET1;
 	return z;
 }

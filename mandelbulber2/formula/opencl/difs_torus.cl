@@ -184,7 +184,7 @@ REAL4 DIFSTorusIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 				&& aux->i < fractal->transformCommon.stopIterationsN)
 		{
 			REAL absX = fabs(zc.x);
-			lenX += absX * fractal->transformCommon.scale0;
+			lenX += absX * FRACTAL_TC_SCALE0;
 		}
 		if (fractal->transformCommon.functionEnabledOFalse
 				&& aux->i >= fractal->transformCommon.startIterationsO

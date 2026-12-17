@@ -113,7 +113,7 @@ REAL4 Sierpinski3dV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	if (!fractal->analyticDE.enabledFalse)
 		aux->DE *= fabs(fractal->transformCommon.scaleA2);
 	else
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scaleA2) * fractal->analyticDE.scale1
-							+ fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(fractal->transformCommon.scaleA2) * FRACTAL_DE_SCALE1
+							+ FRACTAL_DE_OFFSET0;
 	return z;
 }

@@ -59,13 +59,13 @@ REAL4 ScatorPower2StdRIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			{
 				r = native_sqrt(zz.x + zz.y + zz.z + (zz.y * zz.z) / zz.x);
 			}
-			aux->DE = r * aux->DE * 2.0 * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE = r * aux->DE * 2.0 * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 		}
 		else
 		{
 			vecDE = fractal->transformCommon.scaleA1 * length(z) / length(oldZ);
 			aux->DE =
-				max(r, vecDE) * aux->DE * 2.0 * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+				max(r, vecDE) * aux->DE * 2.0 * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 		}
 	}
 	return z;

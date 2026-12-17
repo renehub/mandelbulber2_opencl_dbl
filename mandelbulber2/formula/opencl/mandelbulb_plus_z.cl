@@ -57,10 +57,10 @@ REAL4 MandelbulbPlusZIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	}
 
 	// z.z scale
-	z.z *= fractal->transformCommon.scale1;
+	z.z *= FRACTAL_TC_SCALE1;
 
 	// Analytic DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

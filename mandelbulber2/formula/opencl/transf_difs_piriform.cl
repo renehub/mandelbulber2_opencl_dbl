@@ -46,8 +46,8 @@ REAL4 TransfDIFSPiriformIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	}
 
 	z += fractal->transformCommon.offset000;
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fractal->transformCommon.scale1;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= FRACTAL_TC_SCALE1;
 
 	REAL4 zc = z;
 
@@ -87,7 +87,7 @@ REAL4 TransfDIFSPiriformIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	t -= fractal->transformCommon.offset0;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	REAL colDist = aux->dist;
 

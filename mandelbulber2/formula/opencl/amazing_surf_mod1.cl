@@ -106,8 +106,8 @@ REAL4 AmazingSurfMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		colorAdd += fractal->mandelbox.color.factorSp2;
 	}
 
-	z *= aux->actualScale * fractal->transformCommon.scale1
-			 + 1.0 * (1.0 - fractal->transformCommon.scale1);
+	z *= aux->actualScale * FRACTAL_TC_SCALE1
+			 + 1.0 * (1.0 - FRACTAL_TC_SCALE1);
 	aux->DE = aux->DE * fabs(aux->actualScale) + 1.0;
 
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);

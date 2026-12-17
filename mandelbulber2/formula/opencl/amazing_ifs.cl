@@ -111,7 +111,7 @@ REAL4 AmazingIfsIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	{
 		useScale = (aux->actualScaleA + fractal->transformCommon.scale2) / dividend;
 		z *= useScale;
-		aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET0;
 		if (fractal->transformCommon.functionEnabledKFalse)
 		{
 			// update actualScaleA for next iteration

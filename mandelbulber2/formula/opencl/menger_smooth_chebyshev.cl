@@ -73,7 +73,7 @@ REAL4 MengerSmoothChebyshevIteration(REAL4 z, __global sFractalCl *fractal, sExt
 	if (fractal->transformCommon.functionEnabledFFalse)
 	{
 		z = fabs(z);
-		t = fractal->transformCommon.offset;
+		t = FRACTAL_TC_OFFSET;
 		z += (REAL4){t, t, t, 0.0};
 	}
 

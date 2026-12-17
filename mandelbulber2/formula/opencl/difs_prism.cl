@@ -175,7 +175,7 @@ REAL4 DIFSPrismIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			tp = absZ.z;
 			if (fractal->transformCommon.functionEnabledBxFalse) tp *= tp;
 
-			zc.y += tp * fractal->transformCommon.scale0;
+			zc.y += tp * FRACTAL_TC_SCALE0;
 		}
 
 		if (fractal->transformCommon.functionEnabledNFalse

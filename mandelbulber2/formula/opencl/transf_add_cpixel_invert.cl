@@ -23,9 +23,9 @@ REAL4 TransfAddCpixelInvertIteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 	if (fractal->transformCommon.functionEnabledAFalse)
 	{
-		cv.x = min(fabs(cv.x), fractal->transformCommon.scale1);
-		cv.y = min(fabs(cv.y), fractal->transformCommon.scale1);
-		cv.z = min(fabs(cv.z), fractal->transformCommon.scale1);
+		cv.x = min(fabs(cv.x), FRACTAL_TC_SCALE1);
+		cv.y = min(fabs(cv.y), FRACTAL_TC_SCALE1);
+		cv.z = min(fabs(cv.z), FRACTAL_TC_SCALE1);
 	}
 
 	if (fractal->transformCommon.functionEnabledBFalse)
@@ -48,7 +48,7 @@ REAL4 TransfAddCpixelInvertIteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 	// DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// aux->color
 	if (fractal->foldColor.auxColorEnabledFalse)

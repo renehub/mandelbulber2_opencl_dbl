@@ -72,7 +72,7 @@ REAL4 TransfDIFSHexprismIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 	REAL colDist = aux->dist;
 	aux->dist = min(aux->dist,
-		aux->DE0 / (aux->DE + fractal->analyticDE.offset0) - fractal->transformCommon.offsetB0);
+		aux->DE0 / (aux->DE + FRACTAL_DE_OFFSET0) - fractal->transformCommon.offsetB0);
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

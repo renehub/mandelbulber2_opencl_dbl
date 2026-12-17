@@ -164,7 +164,7 @@ REAL4 TransfDIFSGridV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	if (fractal->transformCommon.functionEnabledPFalse)
 		plD = fabs(c.z - fractal->transformCommon.offsetF0);
 
-	REAL d = min(plD, tD / (aux->DE + fractal->analyticDE.offset0));
+	REAL d = min(plD, tD / (aux->DE + FRACTAL_DE_OFFSET0));
 
 	// clip plane
 	if (fractal->transformCommon.functionEnabledCFalse)

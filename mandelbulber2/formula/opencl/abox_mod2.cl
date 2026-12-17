@@ -53,7 +53,7 @@ REAL4 AboxMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 	// cylinder half size
 	REAL tempZ = fabs(z.z) - fractal->transformCommon.offset05;
 	REAL rr = z.x * z.x + z.y * z.y;
-	if (tempZ > 0.0) rr = rr + (tempZ * tempZ * fractal->transformCommon.scale1);
+	if (tempZ > 0.0) rr = rr + (tempZ * tempZ * FRACTAL_TC_SCALE1);
 	// rPower
 	if (fractal->transformCommon.functionEnabledFalse)
 	{

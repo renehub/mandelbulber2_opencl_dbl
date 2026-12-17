@@ -84,11 +84,11 @@ REAL4 TransfDIFSSupershapeIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	z.x = r1 * native_cos(phi);
 	z.y = r1 * native_sin(phi);
 
-	z *= fractal->transformCommon.scale1; // mmmmmm
-	aux->DE *= fabs(fractal->transformCommon.scale1);
+	z *= FRACTAL_TC_SCALE1; // mmmmmm
+	aux->DE *= fabs(FRACTAL_TC_SCALE1);
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// DE
 	REAL4 zc = z;

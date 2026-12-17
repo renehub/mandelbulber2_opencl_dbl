@@ -28,7 +28,7 @@ REAL4 PseudoKleinianStdDEIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	{
 		z.y = fabs(z.y);
 		z.z = fabs(z.z);
-		dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+		dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 		t = max(0.0, dot1);
 		z.x -= t * -SQRT_3_F;
 		z.y = fabs(z.y - t);

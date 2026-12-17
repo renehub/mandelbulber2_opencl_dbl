@@ -61,7 +61,7 @@ REAL4 MandelbulbPow2V3Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	REAL rn_sin_theta_pow = rr * native_sin(theta_pow);
 	z.x = rn_sin_theta_pow * native_cos(phi_pow);
 	z.y = rn_sin_theta_pow * native_sin(phi_pow);
-	z.z = rr * native_cos(theta_pow) * fractal->transformCommon.scale1;
+	z.z = rr * native_cos(theta_pow) * FRACTAL_TC_SCALE1;
 
 	z += fractal->transformCommon.offset000;
 
@@ -74,6 +74,6 @@ REAL4 MandelbulbPow2V3Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	// DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

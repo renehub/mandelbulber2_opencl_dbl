@@ -49,8 +49,8 @@ REAL4 MengerV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 	}
 
 	// scale
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fractal->transformCommon.scale1;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= FRACTAL_TC_SCALE1;
 
 	// DE
 	REAL4 zc = z;
@@ -65,7 +65,7 @@ REAL4 MengerV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 
 		zc += one;
 		REAL modOff = fractal->transformCommon.offset3;
-		aux->DE += fractal->analyticDE.offset0;
+		aux->DE += FRACTAL_DE_OFFSET0;
 		int count = fractal->transformCommon.int8X;
 		for (k = 0; k < count && rr < 10.0; k++)
 		{
@@ -104,7 +104,7 @@ REAL4 MengerV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 		{
 			t = aux->DE0;
 		}
-		t = t * fractal->analyticDE.scale1;
+		t = t * FRACTAL_DE_SCALE1;
 		REAL colDist = aux->dist;
 		if (!fractal->analyticDE.enabledFalse)
 			aux->dist = t;

@@ -47,12 +47,12 @@ REAL4 Testing4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 		REAL4 temp2 = temp * temp;
 
 		z.x += ((8.0 * temp.x * temp2.x) / ((z.x * z.x) + (4.0 * temp2.x)) - 2.0 * temp.x) *
-		sign(z.x) * fractal->transformCommon.scale1; z.y += ((8.0 * temp.y * temp2.y) / ((z.y * z.y) +
-		(4.0 * temp2.y)) - 2.0 * temp.y) * sign(z.y) * fractal->transformCommon.scale1; z.z += ((8.0
+		sign(z.x) * FRACTAL_TC_SCALE1; z.y += ((8.0 * temp.y * temp2.y) / ((z.y * z.y) +
+		(4.0 * temp2.y)) - 2.0 * temp.y) * sign(z.y) * FRACTAL_TC_SCALE1; z.z += ((8.0
 		* temp.z * temp2.z) / ((z.z * z.z) + (4.0 * temp2.z)) - 2.0 * temp.z) * sign(z.z) *
-		fractal->transformCommon.scale1;
+		FRACTAL_TC_SCALE1;
 		z.w += ((8.0 * temp.w * temp2.w) / ((z.w * z.w) + (4.0 * temp2.w)) - 2.0 * temp.w) *
-		sign(z.w) * fractal->transformCommon.scale1*/
+		sign(z.w) * FRACTAL_TC_SCALE1*/
 
 	if (aux->i >= fractal->transformCommon.startIterationsB
 			&& aux->i < fractal->transformCommon.stopIterationsB)
@@ -73,13 +73,13 @@ REAL4 Testing4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	// if (z.w < 1e-016) z.w = 1e-016;
 	if (z.w < 1e-21 && z.w > -1e-21) z.w = (z.w > 0) ? 1e-21 : -1e-21;
 	z.x += ((8.0 * temp.x * temp2.x) / ((z.x * z.x) + (4.0 * temp2.x)) - 2.0 * temp.x) * sign(z.x)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 	z.y += ((8.0 * temp.y * temp2.y) / ((z.y * z.y) + (4.0 * temp2.y)) - 2.0 * temp.y) * sign(z.y)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 	z.z += ((8.0 * temp.z * temp2.z) / ((z.z * z.z) + (4.0 * temp2.z)) - 2.0 * temp.z) * sign(z.z)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 	z.w += ((8.0 * temp.w * temp2.w) / ((z.w * z.w) + (4.0 * temp2.w)) - 2.0 * temp.w) * sign(z.w)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 
 	// r power
 	if (aux->i >= fractal->transformCommon.startIterationsS
@@ -116,7 +116,7 @@ REAL4 Testing4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			&& aux->i < fractal->transformCommon.stopIterationsC)
 	{
 
-		useScale = aux->actualScaleA + fractal->transformCommon.scale;
+		useScale = aux->actualScaleA + FRACTAL_TC_SCALE;
 
 		z *= useScale;
 		aux->DE = aux->DE * fabs(useScale);
@@ -189,23 +189,23 @@ REAL4 Testing4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	REAL4 temp2 = temp * temp;
 
 	z.x += ((8.0 * temp.x * temp2.x) / ((z.x * z.x) + (4.0 * temp2.x)) - 2.0 * temp.x) * sign(z.x)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 	z.y += ((8.0 * temp.y * temp2.y) / ((z.y * z.y) + (4.0 * temp2.y)) - 2.0 * temp.y) * sign(z.y)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 	z.z += ((8.0 * temp.z * temp2.z) / ((z.z * z.z) + (4.0 * temp2.z)) - 2.0 * temp.z) * sign(z.z)
-				 * fractal->transformCommon.scale1;
+				 * FRACTAL_TC_SCALE1;
 	z.w += ((8.0 * temp.w * temp2.w) / ((z.w * z.w) + (4.0 * temp2.w)) - 2.0 * temp.w) * sign(z.w)
-				 * fractal->transformCommon.scale1;*/
+				 * FRACTAL_TC_SCALE1;*/
 
 	if (aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
 		aux->r = length(z);
-		aux->DE = aux->r * aux->DE * 16.0 * fractal->analyticDE.scale1
+		aux->DE = aux->r * aux->DE * 16.0 * FRACTAL_DE_SCALE1
 								* native_sqrt(fractal->foldingIntPow.zFactor * fractal->foldingIntPow.zFactor + 2.0
 															+ fractal->analyticDE.offset2)
 								/ SQRT_3_F
-							+ fractal->analyticDE.offset1;
+							+ FRACTAL_DE_OFFSET1;
 
 		z = z * 2.0;
 		REAL x2 = z.x * z.x;

@@ -20,8 +20,8 @@ REAL4 TransfDIFSTorusV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 			&& aux->i >= fractal->transformCommon.startIterationsT
 			&& aux->i < fractal->transformCommon.stopIterationsT)
 	{
-		z *= fractal->transformCommon.scale1;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale1);
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE1);
 
 		if (aux->i >= fractal->transformCommon.startIterationsM
 				&& aux->i < fractal->transformCommon.stopIterationsM)
@@ -91,7 +91,7 @@ REAL4 TransfDIFSTorusV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	REAL torD = max(T1, -z.y);
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, torD / (aux->DE + fractal->analyticDE.offset0));
+	aux->dist = min(aux->dist, torD / (aux->DE + FRACTAL_DE_OFFSET0));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

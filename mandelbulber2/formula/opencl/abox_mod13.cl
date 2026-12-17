@@ -157,7 +157,7 @@ REAL4 AboxMod13Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 		{
 			REAL4 offsetAlt = aux->pos_neg * fractal->transformCommon.additionConstant000;
 			z += offsetAlt;
-			aux->pos_neg *= -1.0 * fractal->transformCommon.scale1;
+			aux->pos_neg *= -1.0 * FRACTAL_TC_SCALE1;
 		}
 		else
 		{
@@ -211,7 +211,7 @@ REAL4 AboxMod13Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	}
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// color updated v2.13 and v2.32
 	if (fractal->foldColor.auxColorEnabled && aux->i >= fractal->foldColor.startIterationsA

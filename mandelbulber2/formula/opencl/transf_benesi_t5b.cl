@@ -45,7 +45,7 @@ REAL4 TransfBenesiT5bIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	REAL avgScale = length(z) / length(tempV2);
 	if (fractal->analyticDE.enabled)
 	{
-		aux->DE = aux->DE * avgScale * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * avgScale * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 
 	if (fractal->transformCommon.rotationEnabled)

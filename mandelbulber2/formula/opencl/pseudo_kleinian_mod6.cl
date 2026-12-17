@@ -133,7 +133,7 @@ REAL4 PseudoKleinianMod6Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		rxy = native_sqrt(q.x + q.y);
 		aux->DE0 = max(rxy - fractal->transformCommon.offsetA1, aux->DE0);
 	}
-	aux->DE0 = fabs(aux->DE0) / Dk - fractal->analyticDE.offset0;
+	aux->DE0 = fabs(aux->DE0) / Dk - FRACTAL_DE_OFFSET0;
 	k = aux->DE0;
 
 	// KaliBoxMod
@@ -156,7 +156,7 @@ REAL4 PseudoKleinianMod6Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 			m *= fractal->transformCommon.scale015;
 			p = p * m + fractal->transformCommon.offsetF000;
-			Dd = Dd * m + fractal->analyticDE.offset1;
+			Dd = Dd * m + FRACTAL_DE_OFFSET1;
 		}
 		REAL r = native_sqrt(r2);
 		if (!fractal->transformCommon.functionEnabledTFalse)

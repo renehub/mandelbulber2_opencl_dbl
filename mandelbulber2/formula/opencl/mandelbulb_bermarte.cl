@@ -32,7 +32,7 @@ REAL4 MandelbulbBermarteIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	{
 		th0 = acos(z.z / aux->r) + fractal->bulb.betaAngleOffset + 1e-030; // MUST keep exception catch
 		ph0 = atan(z.y / z.x) + fractal->bulb.alphaAngleOffset;
-		th0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleA1;
+		th0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleA1;
 		sinth = native_sin(th0);
 		z = aux->r * (REAL4){sinth * native_cos(ph0), native_sin(ph0) * sinth, native_cos(th0), 0.0};
 	}
@@ -40,7 +40,7 @@ REAL4 MandelbulbBermarteIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	{
 		th0 = asin(z.z / aux->r) + fractal->bulb.betaAngleOffset + 1e-030; // MUST keep exception catch
 		ph0 = atan2(z.y, z.x) + fractal->bulb.alphaAngleOffset;
-		th0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleA1;
+		th0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleA1;
 		costh = native_cos(th0);
 		z = aux->r * (REAL4){costh * native_sin(ph0), native_cos(ph0) * costh, native_sin(th0), 0.0};
 	}
@@ -53,8 +53,8 @@ REAL4 MandelbulbBermarteIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		th0 = acos(z.z / aux->r) + fractal->transformCommon.betaAngleOffset
 					+ 1e-030; // MUST keep exception catch ??;
 		ph0 = atan(z.y / z.x);
-		ph0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleB1;
-		zp = PowR(aux->r, fractal->transformCommon.pwr8);
+		ph0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleB1;
+		zp = PowR(aux->r, FRACTAL_PWR8);
 		sinth = native_sin(th0);
 		z = zp * (REAL4){sinth * native_cos(ph0), native_sin(ph0) * sinth, native_cos(th0), 0.0};
 	}
@@ -63,8 +63,8 @@ REAL4 MandelbulbBermarteIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		th0 = asin(z.z / aux->r) + fractal->transformCommon.betaAngleOffset
 					+ 1e-030; // MUST keep exception catch ??;
 		ph0 = atan2(z.y, z.x);
-		ph0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleB1;
-		zp = PowR(aux->r, fractal->transformCommon.pwr8);
+		ph0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleB1;
+		zp = PowR(aux->r, FRACTAL_PWR8);
 		costh = native_cos(th0);
 		z = zp * (REAL4){costh * native_sin(ph0), native_cos(ph0) * costh, native_sin(th0), 0.0};
 	}
@@ -74,14 +74,14 @@ REAL4 MandelbulbBermarteIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 	if (fractal->analyticDE.enabledFalse)
 	{ // analytic log DE adjustment
-		aux->DE = PowR(aux->r, fractal->transformCommon.pwr8 - fractal->analyticDE.offset1) * aux->DE
-								* fractal->transformCommon.pwr8 * fractal->analyticDE.scale1
+		aux->DE = PowR(aux->r, FRACTAL_PWR8 - FRACTAL_DE_OFFSET1) * aux->DE
+								* FRACTAL_PWR8 * FRACTAL_DE_SCALE1
 							+ fractal->analyticDE.offset2;
 	}
 	else // default, i.e. scale1 & offset1 & offset2 = 1.0
 	{
 		aux->DE =
-			PowR(aux->r, fractal->transformCommon.pwr8 - 1.0) * fractal->transformCommon.pwr8 * aux->DE
+			PowR(aux->r, FRACTAL_PWR8 - 1.0) * FRACTAL_PWR8 * aux->DE
 			+ 1.0;
 	}
 	return z;

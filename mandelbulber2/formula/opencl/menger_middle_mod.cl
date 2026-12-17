@@ -29,7 +29,7 @@ REAL4 MengerMiddleModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		z += fractal->transformCommon.additionConstant000 - fractal->transformCommon.offset000;
 		z *= fractal->transformCommon.scaleB1;
 		// REAL r = native_sqrt(rr);
-		aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * fractal->analyticDE.scale1
+		aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * FRACTAL_DE_SCALE1
 							 * fractal->transformCommon.scaleB1;
 	}
 
@@ -77,8 +77,8 @@ REAL4 MengerMiddleModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			z.y = sign(z.y) * fractal->mandelbox.foldingValue - z.y;
 			aux->color += fractal->mandelbox.color.factor.y;
 		}
-		REAL zLimit = fractal->mandelbox.foldingLimit * fractal->transformCommon.scale1;
-		REAL zValue = fractal->mandelbox.foldingValue * fractal->transformCommon.scale1;
+		REAL zLimit = fractal->mandelbox.foldingLimit * FRACTAL_TC_SCALE1;
+		REAL zValue = fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1;
 		if (fabs(z.z) > zLimit)
 		{
 			z.z = sign(z.z) * zValue - z.z;
@@ -129,7 +129,7 @@ REAL4 MengerMiddleModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		if (!fractal->analyticDE.enabledFalse)
 			aux->DE = aux->DE * fabs(useScale) + 1.0;
 		else // testing for log
-			aux->DE = aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE = aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 
 		if (fractal->transformCommon.functionEnabledFFalse
 				&& aux->i >= fractal->transformCommon.startIterationsY

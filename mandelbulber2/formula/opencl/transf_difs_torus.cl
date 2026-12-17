@@ -61,7 +61,7 @@ REAL4 TransfDIFSTorusIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 
 	REAL colDist = aux->dist;
 
-	aux->dist = min(aux->dist, torD / (aux->DE + fractal->analyticDE.offset0));
+	aux->dist = min(aux->dist, torD / (aux->DE + FRACTAL_DE_OFFSET0));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

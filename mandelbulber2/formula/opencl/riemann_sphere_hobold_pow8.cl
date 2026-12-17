@@ -90,8 +90,8 @@ REAL4 RiemannSphereHoboldPow8Iteration(REAL4 z, __global sFractalCl *fractal, sE
 	if (fractal->analyticDE.enabled)
 	{
 		aux->DE =
-			fractal->analyticDE.offset1 + aux->DE * fabs(fractal->transformCommon.scale08) / aux->r;
-		aux->DE *= 8.0 * fractal->analyticDE.scale1 * length(z) / aux->r;
+			FRACTAL_DE_OFFSET1 + aux->DE * fabs(fractal->transformCommon.scale08) / aux->r;
+		aux->DE *= 8.0 * FRACTAL_DE_SCALE1 * length(z) / aux->r;
 	}
 	return z;
 }

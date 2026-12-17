@@ -64,7 +64,7 @@ REAL4 KochV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 		}
 	}
 
-	REAL YOff = FRAC_1_3_F * fractal->transformCommon.scale1;
+	REAL YOff = FRAC_1_3_F * FRACTAL_TC_SCALE1;
 	zc.y = YOff - fabs(zc.y - YOff);
 
 	zc.x += FRAC_1_3_F;
@@ -96,7 +96,7 @@ REAL4 KochV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 		aux->actualScaleA = -vary;
 	}
 	zc = useScale * (zc - Offset) + Offset;
-	aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET0;
 
 	// rotation
 	if (fractal->transformCommon.functionEnabledRFalse

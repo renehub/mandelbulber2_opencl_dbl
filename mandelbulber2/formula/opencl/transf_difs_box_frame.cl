@@ -70,8 +70,8 @@ REAL4 TransfDIFSBoxFrameIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	if (aux->i >= fractal->transformCommon.startIterationsS
 			&& aux->i < fractal->transformCommon.stopIterationsS)
 	{
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fabs(fractal->transformCommon.scale1);
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	}
 
 	if (fractal->transformCommon.functionEnabledRFalse
@@ -114,7 +114,7 @@ REAL4 TransfDIFSBoxFrameIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	tv = ((REAL4){mq.x, mq.y, mz.z, 0.0});
 	len.z += length(tv);
 
-	REAL D = min(min(len.x, len.y), len.z) / (aux->DE + fractal->analyticDE.offset0);
+	REAL D = min(min(len.x, len.y), len.z) / (aux->DE + FRACTAL_DE_OFFSET0);
 	REAL colDist = aux->dist;
 	if (aux->i >= fractal->transformCommon.startIterationsG
 			&& aux->i < fractal->transformCommon.stopIterationsG)

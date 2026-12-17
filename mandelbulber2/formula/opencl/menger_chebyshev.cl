@@ -104,7 +104,7 @@ REAL4 MengerChebyshevIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix2, z);
 
 	z = z * fractal->transformCommon.scale3 - fractal->transformCommon.offset222;
-	aux->DE = aux->DE * fractal->transformCommon.scale3 + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * fractal->transformCommon.scale3 + FRACTAL_DE_OFFSET0;
 	if (z.z < -1.0) z.z += 2.0;
 
 	// boxoffset

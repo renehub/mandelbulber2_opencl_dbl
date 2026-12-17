@@ -193,7 +193,7 @@ REAL4 DIFSCylinderIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 		}
 
 		REAL cylRm = cylR - fractal->transformCommon.radius1;
-		cylRm += fractal->transformCommon.scale0 * absH;
+		cylRm += FRACTAL_TC_SCALE0 * absH;
 
 		// tops
 		if (fractal->transformCommon.functionEnabledNFalse

@@ -136,7 +136,7 @@ REAL4 DIFSGreekIfsIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	}
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, t / (aux->DE + fractal->analyticDE.offset1));
+	aux->dist = min(aux->dist, t / (aux->DE + FRACTAL_DE_OFFSET1));
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)

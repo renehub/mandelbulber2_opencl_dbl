@@ -17,7 +17,7 @@
 
 REAL4 TransfBlockifyV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL master = fractal->transformCommon.scale / 100.0;
+	REAL master = FRACTAL_TC_SCALE / 100.0;
 	REAL4 bSize = fractal->transformCommon.constantMultiplier111 * master;
 	if (!fractal->transformCommon.functionEnabledFalse)
 	{
@@ -96,9 +96,9 @@ REAL4 TransfBlockifyV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	}
 
 	// post scale
-	z *= fractal->transformCommon.scale1;
-	aux->DE = aux->DE * fractal->transformCommon.scale1 * fractal->analyticDE.scale1
-						+ fractal->analyticDE.offset0;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE = aux->DE * FRACTAL_TC_SCALE1 * FRACTAL_DE_SCALE1
+						+ FRACTAL_DE_OFFSET0;
 	// aux->DE = aux->DE - 0.001;
 	// aux->DE *= length(z) / length(oldZ);
 	return z;

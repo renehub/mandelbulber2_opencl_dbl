@@ -43,7 +43,7 @@ REAL4 TransfDIFSTriGridIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 	// tri grid
 	REAL4 zc = z;
-	zc.z *= fractal->transformCommon.scale1;
+	zc.z *= FRACTAL_TC_SCALE1;
 	REAL4 off = fractal->transformCommon.offset111;
 	REAL a;
 	if (!fractal->transformCommon.functionEnabledEFalse)
@@ -82,7 +82,7 @@ REAL4 TransfDIFSTriGridIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	}
 	aux->DE0 = tp;
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, aux->DE0 / (aux->DE + fractal->analyticDE.offset1));
+	aux->dist = min(aux->dist, aux->DE0 / (aux->DE + FRACTAL_DE_OFFSET1));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

@@ -30,7 +30,7 @@ REAL4 MengerCrossKIFSIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		z.z = fabs(z.z);
 		if (fractal->transformCommon.functionEnabledFFalse) z.x = fabs(z.x);
 
-		dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+		dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 		t = max(0.0, dot1);
 		z.x -= (t * -SQRT_3_F) - 0.5;
 		z.y = fabs(z.y - t);
@@ -63,7 +63,7 @@ REAL4 MengerCrossKIFSIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		z += fractal->transformCommon.additionConstant000; // post offset
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 
-		aux->DE *= fractal->analyticDE.scale1; // tweak
+		aux->DE *= FRACTAL_DE_SCALE1; // tweak
 	}
 
 	if (fractal->transformCommon.functionEnabled
@@ -117,7 +117,7 @@ REAL4 MengerCrossKIFSIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		z += fractal->transformCommon.offset000; // post offset
 		if (fractal->transformCommon.functionEnabledPFalse)
 		{
-			z.x = fabs(z.x + fractal->transformCommon.offset) + fractal->transformCommon.offset0;
+			z.x = fabs(z.x + FRACTAL_TC_OFFSET) + fractal->transformCommon.offset0;
 		}
 		if (fractal->transformCommon.functionEnabledRFalse
 				&& aux->i >= fractal->transformCommon.startIterationsR

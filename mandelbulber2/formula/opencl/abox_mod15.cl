@@ -109,7 +109,7 @@ REAL4 AboxMod15Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 
 		useScale = (aux->actualScaleA + fractal->transformCommon.scale2);
 		z *= useScale;
-		aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET1;
 		if (fractal->transformCommon.functionEnabledKFalse)
 		{
 			// update actualScaleA for next iteration

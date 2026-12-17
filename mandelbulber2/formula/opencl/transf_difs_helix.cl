@@ -59,7 +59,7 @@ REAL4 TransfDIFSHelixIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	REAL absH = fabs(zc.z);
 	REAL lengthCyl = zc.z;
 
-	cylR = native_sqrt(cylR + zc.y * zc.y * fractal->transformCommon.scale1);
+	cylR = native_sqrt(cylR + zc.y * zc.y * FRACTAL_TC_SCALE1);
 	REAL cylH = absH - fractal->transformCommon.offsetA1;
 	REAL cylRm = cylR - fractal->transformCommon.offset01;
 	if (fractal->transformCommon.functionEnabledFalse)
@@ -81,7 +81,7 @@ REAL4 TransfDIFSHelixIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		absH *= absH;
 	}
 
-	cylRm += fractal->transformCommon.scale0 * absH;
+	cylRm += FRACTAL_TC_SCALE0 * absH;
 	zc.z = absH;
 
 	// tops
@@ -109,7 +109,7 @@ REAL4 TransfDIFSHelixIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	cylD = min(max(cylRm, cylH) - fractal->transformCommon.offsetR0, 0.0) + cylD;
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	}
 	cylD /= (aux->DE + 1.0);
 	REAL colDist = aux->dist;

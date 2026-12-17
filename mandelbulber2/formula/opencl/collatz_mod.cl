@@ -26,11 +26,11 @@ REAL4 CollatzModIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	z = constantMult + fractal->transformCommon.scale4 * z
 			- (fractal->transformCommon.constantMultiplier111 + fractal->transformCommon.scale2 * z)
 					* RotateAroundVectorByAngle4(z, fractal->transformCommon.constantMultiplier111.xyz,
-						M_PI_F * fractal->transformCommon.scale1); // * cPI ;
+						M_PI_F * FRACTAL_TC_SCALE1); // * cPI ;
 
 	z *= fractal->transformCommon.scale025;
 
-	aux->DE = aux->DE * 4.0 * fractal->analyticDE.scale1 + 1.0;
+	aux->DE = aux->DE * 4.0 * FRACTAL_DE_SCALE1 + 1.0;
 
 	if (fractal->transformCommon.addCpixelEnabledFalse)
 	{

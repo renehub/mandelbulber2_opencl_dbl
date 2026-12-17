@@ -37,7 +37,7 @@ REAL4 TransfAddCpixelSphereFoldIteration(REAL4 z, __global sFractalCl *fractal, 
 
 	if (fractal->transformCommon.functionEnabledCFalse && rr >= fractal->transformCommon.maxR2d1)
 	{
-		cv = cv * (1.0 - (rr - fractal->transformCommon.maxR2d1) / fractal->transformCommon.scale1);
+		cv = cv * (1.0 - (rr - fractal->transformCommon.maxR2d1) / FRACTAL_TC_SCALE1);
 	}
 
 	if (fractal->transformCommon.functionEnabledAFalse)
@@ -53,7 +53,7 @@ REAL4 TransfAddCpixelSphereFoldIteration(REAL4 z, __global sFractalCl *fractal, 
 
 	// Analytic DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// aux->color
 	if (fractal->foldColor.auxColorEnabledFalse)

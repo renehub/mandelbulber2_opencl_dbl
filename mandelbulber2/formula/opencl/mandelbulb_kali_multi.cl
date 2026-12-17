@@ -49,7 +49,7 @@ REAL4 MandelbulbKaliMultiIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	else
 		ph0 += atan2(v.y, v.z);
 
-	th0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleA1;
+	th0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleA1;
 
 	if (fractal->transformCommon.functionEnabledBxFalse)
 	{
@@ -121,8 +121,8 @@ REAL4 MandelbulbKaliMultiIteration(REAL4 z, __global sFractalCl *fractal, sExten
 			ph0 += atan2(v.y, v.z);
 	}
 
-	ph0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleB1 * 0.5; // 0.5 retain
-	REAL zp = PowR(aux->r, fractal->transformCommon.pwr8);
+	ph0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleB1 * 0.5; // 0.5 retain
+	REAL zp = PowR(aux->r, FRACTAL_PWR8);
 
 	if (fractal->transformCommon.functionEnabledzFalse)
 	{ // sine mode
@@ -137,14 +137,14 @@ REAL4 MandelbulbKaliMultiIteration(REAL4 z, __global sFractalCl *fractal, sExten
 
 	if (fractal->analyticDE.enabledFalse)
 	{ // analytic log DE adjustment
-		aux->DE = PowR(aux->r, fractal->transformCommon.pwr8 - fractal->analyticDE.offset1) * aux->DE
-								* fractal->transformCommon.pwr8 * fractal->analyticDE.scale1
+		aux->DE = PowR(aux->r, FRACTAL_PWR8 - FRACTAL_DE_OFFSET1) * aux->DE
+								* FRACTAL_PWR8 * FRACTAL_DE_SCALE1
 							+ fractal->analyticDE.offset2;
 	}
 	else // default, i.e. scale1 & offset1 & offset2 = 1.0
 	{
 		aux->DE =
-			PowR(aux->r, fractal->transformCommon.pwr8 - 1.0) * fractal->transformCommon.pwr8 * aux->DE
+			PowR(aux->r, FRACTAL_PWR8 - 1.0) * FRACTAL_PWR8 * aux->DE
 			+ 1.0;
 	}
 	if (fractal->transformCommon.addCpixelEnabledFalse)

@@ -39,13 +39,13 @@ REAL4 XenodreambuieV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	else
 		t = acos(z.z / aux->r);
 	t = (t + fractal->bulb.betaAngleOffset);
-	REAL th = t * fractal->bulb.power * fractal->transformCommon.scaleA1;
+	REAL th = t * FRACTAL_BULB_POWER * fractal->transformCommon.scaleA1;
 
-	REAL ph = (atan2(z.y, z.x) + fractal->bulb.alphaAngleOffset) * fractal->bulb.power
+	REAL ph = (atan2(z.y, z.x) + fractal->bulb.alphaAngleOffset) * FRACTAL_BULB_POWER
 						* fractal->transformCommon.scaleB1;
 
-	REAL rp = PowR(aux->r, fractal->bulb.power - fractal->transformCommon.offset1);
-	aux->DE = rp * aux->DE * fabs(fractal->bulb.power) + fractal->analyticDE.offset1;
+	REAL rp = PowR(aux->r, FRACTAL_BULB_POWER - fractal->transformCommon.offset1);
+	aux->DE = rp * aux->DE * fabs(FRACTAL_BULB_POWER) + FRACTAL_DE_OFFSET1;
 	rp *= aux->r;
 
 	// xenodreambuie conditional variations
@@ -61,7 +61,7 @@ REAL4 XenodreambuieV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			&& aux->i < fractal->transformCommon.stopIterationsY)
 	{
 		if (fabs(t) > 0.5 * M_PI_F) t = sign(t) * M_PI_F - t;
-		th = t * fractal->bulb.power * fractal->transformCommon.scaleA1;
+		th = t * FRACTAL_BULB_POWER * fractal->transformCommon.scaleA1;
 	}
 
 	// polar to cartesian
@@ -112,7 +112,7 @@ REAL4 XenodreambuieV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	aux->DE *= fabs(fractal->transformCommon.scaleC1);
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	if (fractal->transformCommon.functionEnabledCFalse)
 	{

@@ -35,8 +35,8 @@ REAL4 ScatorTestIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	z.z = newz;
 
 	z += aux->const_c;
-	aux->DE = aux->DE * length(z) / aux->r + fractal->analyticDE.offset1;
-	aux->DE *= fractal->analyticDE.scale1;
+	aux->DE = aux->DE * length(z) / aux->r + FRACTAL_DE_OFFSET1;
+	aux->DE *= FRACTAL_DE_SCALE1;
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)

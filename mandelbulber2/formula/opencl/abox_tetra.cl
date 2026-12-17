@@ -142,7 +142,7 @@ REAL4 AboxTetraIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	{
 		useScale += aux->actualScaleA;
 		z *= useScale;
-		aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET0;
 
 		// update actualScale for next iteration
 		REAL vary = fractal->transformCommon.scaleVary0
@@ -152,7 +152,7 @@ REAL4 AboxTetraIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	else
 	{
 		z *= useScale;
-		aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET0;
 	}
 
 	// offset options
@@ -169,7 +169,7 @@ REAL4 AboxTetraIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			offset = (REAL4){sign(c.x), sign(c.y), sign(c.z), 1.0} * offset;
 
 		z += offset;
-		aux->pos_neg *= fractal->transformCommon.scale1; // update for next iter
+		aux->pos_neg *= FRACTAL_TC_SCALE1; // update for next iter
 	}
 
 	// addCpixel

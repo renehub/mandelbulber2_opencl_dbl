@@ -24,7 +24,7 @@ REAL4 RiemannSphereMsltoeM3dIteration(REAL4 z, __global sFractalCl *fractal, sEx
 		REAL r = aux->r;
 		REAL s, t;
 		// if (r < 1e-21) r = 1e-21;
-		z *= fractal->transformCommon.scale / r;
+		z *= FRACTAL_TC_SCALE / r;
 		REAL q = 1.0 / (1.0 - z.z);
 		s = z.x * q;
 		t = z.y * q;

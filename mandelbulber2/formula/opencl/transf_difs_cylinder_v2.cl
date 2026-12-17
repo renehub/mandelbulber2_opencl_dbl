@@ -73,7 +73,7 @@ REAL4 TransfDIFSCylinderV2Iteration(REAL4 z, __global sFractalCl *fractal, sExte
 		if (fractal->transformCommon.functionEnabledBFalse) cylRm = max(cylRm, t);
 	}
 
-	cylRm += fractal->transformCommon.scale0 * absH;
+	cylRm += FRACTAL_TC_SCALE0 * absH;
 	zc.z = absH;
 
 	// tops
@@ -101,7 +101,7 @@ REAL4 TransfDIFSCylinderV2Iteration(REAL4 z, __global sFractalCl *fractal, sExte
 	cylD = min(max(cylRm, cylH) - fractal->transformCommon.offsetR0, 0.0) + cylD;
 	REAL colDist = aux->dist;
 	aux->dist = min(
-		aux->dist, cylD / (aux->DE + fractal->analyticDE.offset0) - fractal->transformCommon.offsetB0);
+		aux->dist, cylD / (aux->DE + FRACTAL_DE_OFFSET0) - fractal->transformCommon.offsetB0);
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

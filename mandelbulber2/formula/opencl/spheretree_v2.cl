@@ -170,7 +170,7 @@ REAL4 SpheretreeV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	REAL4 len = z - (REAL4){0.0, 0.0, 0.5 * k, 0.0};
 	REAL d = (length(len) - 0.5 * k);
 	ColV.w = d;
-	d /= fractal->analyticDE.scale1 * 2.0 * aux->DE;
+	d /= FRACTAL_DE_SCALE1 * 2.0 * aux->DE;
 
 	if (!fractal->transformCommon.functionEnabledXFalse)
 		aux->dist = min(aux->dist, d);

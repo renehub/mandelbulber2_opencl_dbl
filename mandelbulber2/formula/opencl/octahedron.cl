@@ -28,7 +28,7 @@ REAL4 OctahedronIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 
 		for (int i = 0; i < fractal->transformCommon.int3X; i++)
 		{
-			REAL sizer1 = fractal->transformCommon.scale1 * b;
+			REAL sizer1 = FRACTAL_TC_SCALE1 * b;
 			a = fabs(z);
 			z.x -= sign(z.x) * max(1.0 * sign(a.x - max(a.y, a.z)), limitA) * sizer1;
 			z.y -= sign(z.y) * max(1.0 * sign(a.y - max(a.z, a.x)), limitA) * sizer1;

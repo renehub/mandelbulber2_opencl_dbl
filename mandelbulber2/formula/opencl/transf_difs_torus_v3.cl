@@ -43,7 +43,7 @@ REAL4 TransfDIFSTorusV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	REAL4 absZ = fabs(zc);
 
 	if (fractal->transformCommon.functionEnabledMFalse)
-		lenX += absZ.z * fractal->transformCommon.scale0;
+		lenX += absZ.z * FRACTAL_TC_SCALE0;
 	if (fractal->transformCommon.functionEnabledNFalse)
 		lenY += absZ.z * fractal->transformCommon.scaleA0;
 	if (fractal->transformCommon.functionEnabledOFalse)

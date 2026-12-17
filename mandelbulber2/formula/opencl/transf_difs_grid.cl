@@ -18,7 +18,7 @@ REAL4 TransfDIFSGridIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 {
 	REAL4 zc = z;
 
-	REAL size = fractal->transformCommon.scale1;
+	REAL size = FRACTAL_TC_SCALE1;
 	REAL grid = 0.0;
 
 	zc.z /= fractal->transformCommon.scaleF1;

@@ -21,6 +21,6 @@ REAL4 TransfScale3dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		aux->DE = aux->DE * length(z) / aux->r + 1.0;
 	else
 		aux->DE =
-			aux->DE * length(z) / aux->r * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE * length(z) / aux->r * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

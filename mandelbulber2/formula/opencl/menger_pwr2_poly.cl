@@ -59,7 +59,7 @@ REAL4 MengerPwr2PolyIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			fractal->transformCommon.constantMultiplierB111.z, 0.0};
 		z = constantMult + partB - partA * fnZ1;
 		z *= fractal->transformCommon.scale025;
-		aux->DE = aux->DE * 4.0 * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * 4.0 * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	if (fractal->transformCommon.addCpixelEnabledFalse)
 	{

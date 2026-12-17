@@ -19,10 +19,10 @@ REAL4 TransfAddNormIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	z += fractal->transformCommon.offset000;
 	REAL4 zNorm = z / aux->r;
 	REAL4 rotadd = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, zNorm);
-	z += fractal->transformCommon.scale1 * rotadd;
+	z += FRACTAL_TC_SCALE1 * rotadd;
 	z -= fractal->transformCommon.offset000;
 	if (fractal->analyticDE.enabledFalse)
 		aux->DE =
-			aux->DE * length(z) / aux->r * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE * length(z) / aux->r * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

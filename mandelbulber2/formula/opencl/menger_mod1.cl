@@ -84,9 +84,9 @@ REAL4 MengerMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 		REAL4 zA = (aux->i == fractal->transformCommon.intA) ? z : (REAL4){0, 0, 0, 0};
 		REAL4 zB = (aux->i == fractal->transformCommon.intB) ? z : (REAL4){0, 0, 0, 0};
 
-		z = (z * fractal->transformCommon.scale1) + (zA * fractal->transformCommon.offset)
+		z = (z * FRACTAL_TC_SCALE1) + (zA * FRACTAL_TC_OFFSET)
 				+ (zB * fractal->transformCommon.offset0);
-		aux->DE *= fractal->transformCommon.scale1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 	}
 	return z;
 }

@@ -36,13 +36,13 @@ REAL4 TransfScaleVaryV212Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 		}
 
 		z *= temp;
-		aux->DE = aux->DE * fabs(temp) + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(temp) + FRACTAL_DE_OFFSET1;
 	}
 
 	else if (aux->i < fractal->transformCommon.startIterations)
 	{
 		z *= fractal->transformCommon.scaleMain2;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scaleMain2) + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(fractal->transformCommon.scaleMain2) + FRACTAL_DE_OFFSET1;
 	}
 	else
 	{
@@ -51,7 +51,7 @@ REAL4 TransfScaleVaryV212Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 			aux->actualScaleA = fractal->transformCommon.scaleMain2;
 		}
 		z *= aux->actualScaleA;
-		aux->DE = aux->DE * fabs(aux->actualScaleA) + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(aux->actualScaleA) + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

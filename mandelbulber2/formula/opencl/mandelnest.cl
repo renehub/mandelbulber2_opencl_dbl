@@ -17,7 +17,7 @@
 
 REAL4 MandelnestIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL Power = fractal->bulb.power;
+	REAL Power = FRACTAL_BULB_POWER;
 	REAL shift = fractal->transformCommon.offset0 * M_PI_F;
 
 	REAL r = aux->r;
@@ -53,14 +53,14 @@ REAL4 MandelnestIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	aux->DE = aux->DE * Power * r + 1.0;
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		if (fractal->transformCommon.functionEnabledBFalse)
 			aux->DE = max(aux->DE, fractal->analyticDE.offset2);
 
 		if (fractal->transformCommon.functionEnabledDFalse)
 		{
 			aux->dist = 0.5 * log(r) * r / aux->DE;
-			aux->dist = min(aux->dist, fractal->analyticDE.offset1);
+			aux->dist = min(aux->dist, FRACTAL_DE_OFFSET1);
 		}
 	}
 	return z;

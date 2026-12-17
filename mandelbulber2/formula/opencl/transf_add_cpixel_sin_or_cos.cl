@@ -67,7 +67,7 @@ REAL4 TransfAddCpixelSinOrCosIteration(REAL4 z, __global sFractalCl *fractal, sE
 	if (fractal->analyticDE.enabledFalse)
 	{
 		REAL tweakDE = length(z) / length(oldZ);
-		aux->DE = aux->DE * tweakDE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * tweakDE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	}
 	return z;
 }

@@ -64,8 +64,8 @@ REAL4 MixPinski4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			z.z = -z.w;
 			z.w = -temp;
 		}
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fabs(fractal->transformCommon.scale1);
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	}
 
 	if (aux->i >= fractal->transformCommon.startIterationsC
@@ -134,7 +134,7 @@ REAL4 MixPinski4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		z.z = -fabs(-z.z);
 		z.z += 0.5 * offsetM.z * (scaleM - 1.0) / scaleM;
 		z.z = scaleM * z.z;
-		aux->DE *= fabs(scaleM) * fractal->analyticDE.scale1;
+		aux->DE *= fabs(scaleM) * FRACTAL_DE_SCALE1;
 	}
 	return z;
 }

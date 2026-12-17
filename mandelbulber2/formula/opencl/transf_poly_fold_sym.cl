@@ -37,11 +37,11 @@ REAL4 TransfPolyFoldSymIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	if (fractal->analyticDE.enabled)
 	{
 		if (!fractal->analyticDE.enabledFalse)
-			aux->DE = mad(aux->DE, fractal->analyticDE.scale1, fractal->analyticDE.offset0);
+			aux->DE = mad(aux->DE, FRACTAL_DE_SCALE1, FRACTAL_DE_OFFSET0);
 		else
 		{
 			REAL avgScale = native_divide(length(z), length(oldZ));
-			aux->DE = mad(aux->DE * avgScale, fractal->analyticDE.scale1, fractal->analyticDE.offset0);
+			aux->DE = mad(aux->DE * avgScale, FRACTAL_DE_SCALE1, FRACTAL_DE_OFFSET0);
 		}
 	}
 	return z;

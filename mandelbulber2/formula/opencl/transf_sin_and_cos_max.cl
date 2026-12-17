@@ -58,8 +58,8 @@ REAL4 TransfSinAndCosMaxIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	}
 
 	// post scale
-	maxZ *= fractal->transformCommon.scale;
-	aux->DE *= fabs(fractal->transformCommon.scale);
+	maxZ *= FRACTAL_TC_SCALE;
+	aux->DE *= fabs(FRACTAL_TC_SCALE);
 
 	if (fractal->transformCommon.functionEnabledMFalse)
 	{
@@ -78,7 +78,7 @@ REAL4 TransfSinAndCosMaxIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	// analytic tweaks
 	if (fractal->analyticDE.enabledFalse) // temp
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

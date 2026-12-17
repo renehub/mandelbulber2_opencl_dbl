@@ -27,7 +27,7 @@ REAL4 TransfSphericalFoldPnormIteration(REAL4 z, __global sFractalCl *fractal, s
 	REAL rr = pNorm;
 	REAL useScale = 1.0;
 
-	useScale = fractal->transformCommon.scale1 - aux->actualScaleA;
+	useScale = FRACTAL_TC_SCALE1 - aux->actualScaleA;
 	if (fractal->transformCommon.functionEnabledKFalse) // update actualScaleA
 		aux->actualScaleA = fractal->transformCommon.scaleVary0 * (fabs(aux->actualScaleA) + 1.0);
 	pNorm = useScale / pNorm;
@@ -51,7 +51,7 @@ REAL4 TransfSphericalFoldPnormIteration(REAL4 z, __global sFractalCl *fractal, s
 	z -= fractal->transformCommon.offset000;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	if (fractal->foldColor.auxColorEnabledFalse)
 	{

@@ -53,7 +53,7 @@ REAL4 TransfDIFSCylinderIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 	REAL colDist = aux->dist;
 	aux->dist = min(
-		aux->dist, cylD / (aux->DE + fractal->analyticDE.offset0) - fractal->transformCommon.offsetB0);
+		aux->dist, cylD / (aux->DE + FRACTAL_DE_OFFSET0) - fractal->transformCommon.offsetB0);
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

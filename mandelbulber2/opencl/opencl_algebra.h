@@ -428,6 +428,55 @@ inline REAL opSmoothUnion(REAL d1, REAL d2, REAL k)
 	return mix(d2, d1, h) - k * h * (1.0 - h);
 }
 
+// Compile-time formula parameter specializations emitted by the host for
+// uniform scene parameters. When no define is present these expand to the
+// original fractal struct field reads.
+#ifdef BULB_POWER_CONST
+#define FRACTAL_BULB_POWER ((REAL)BULB_POWER_CONST)
+#else
+#define FRACTAL_BULB_POWER (fractal->bulb.power)
+#endif
+#ifdef PWR8_CONST
+#define FRACTAL_PWR8 ((REAL)PWR8_CONST)
+#else
+#define FRACTAL_PWR8 (fractal->transformCommon.pwr8)
+#endif
+#ifdef DE_SCALE1_CONST
+#define FRACTAL_DE_SCALE1 ((REAL)DE_SCALE1_CONST)
+#else
+#define FRACTAL_DE_SCALE1 (fractal->analyticDE.scale1)
+#endif
+#ifdef DE_OFFSET0_CONST
+#define FRACTAL_DE_OFFSET0 ((REAL)DE_OFFSET0_CONST)
+#else
+#define FRACTAL_DE_OFFSET0 (fractal->analyticDE.offset0)
+#endif
+#ifdef DE_OFFSET1_CONST
+#define FRACTAL_DE_OFFSET1 ((REAL)DE_OFFSET1_CONST)
+#else
+#define FRACTAL_DE_OFFSET1 (fractal->analyticDE.offset1)
+#endif
+#ifdef TC_SCALE_CONST
+#define FRACTAL_TC_SCALE ((REAL)TC_SCALE_CONST)
+#else
+#define FRACTAL_TC_SCALE (fractal->transformCommon.scale)
+#endif
+#ifdef TC_SCALE0_CONST
+#define FRACTAL_TC_SCALE0 ((REAL)TC_SCALE0_CONST)
+#else
+#define FRACTAL_TC_SCALE0 (fractal->transformCommon.scale0)
+#endif
+#ifdef TC_SCALE1_CONST
+#define FRACTAL_TC_SCALE1 ((REAL)TC_SCALE1_CONST)
+#else
+#define FRACTAL_TC_SCALE1 (fractal->transformCommon.scale1)
+#endif
+#ifdef TC_OFFSET_CONST
+#define FRACTAL_TC_OFFSET ((REAL)TC_OFFSET_CONST)
+#else
+#define FRACTAL_TC_OFFSET (fractal->transformCommon.offset)
+#endif
+
 // Fast real power for the formula kernels. In double precision OpenCL's pow()
 // is an exp2/log2 software sequence on most GPUs, while formula powers are very
 // often small integer values stored as REAL parameters. Use exponentiation by

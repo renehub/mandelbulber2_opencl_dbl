@@ -66,14 +66,14 @@ REAL4 MandelbulbQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		REAL3 tempAvgScale = (REAL3){z.x, z.y / 2.0, z.z / 2.0};
 		REAL avgScale = length(tempAvgScale) / tempL;
 		REAL tempAux = aux->DE * avgScale;
-		aux->DE = aux->DE + (tempAux - aux->DE) * fractal->analyticDE.scale1;
+		aux->DE = aux->DE + (tempAux - aux->DE) * FRACTAL_DE_SCALE1;
 		z += fractal->transformCommon.offset000;
 		// if (!fractal->analyticDE.enabledFalse)
 		//	aux->DE = aux->DE * fabs(aux->actualScale) + 1.0;
 		// else
 		//	aux->DE =
-		//		aux->DE * fabs(aux->actualScale) * fractal->analyticDE.scale1 +
-		//fractal->analyticDE.offset1;
+		//		aux->DE * fabs(aux->actualScale) * FRACTAL_DE_SCALE1 +
+		//FRACTAL_DE_OFFSET1;
 	}
 	// sym4
 	if (fractal->transformCommon.functionEnabledCxFalse
@@ -121,11 +121,11 @@ REAL4 MandelbulbQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		REAL lengthTempZ = -length(z);
 		// if (lengthTempZ > -1e-21)
 		//	lengthTempZ = -1e-21;   //  z is neg.)
-		z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
+		z *= 1.0 + FRACTAL_TC_OFFSET / lengthTempZ;
 
 		// scale
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fabs(fractal->transformCommon.scale1);
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	}
 	// rotation
 	if (fractal->transformCommon.functionEnabledRFalse
@@ -184,11 +184,11 @@ REAL4 MandelbulbQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		else
 			ph0 += atan(v.y / v.z);
 
-		REAL rp = PowR(aux->r, fractal->bulb.power - 1.0);
-		REAL th = th0 * fractal->bulb.power * fractal->transformCommon.scaleA1;
-		REAL ph = ph0 * fractal->bulb.power * fractal->transformCommon.scaleB1;
+		REAL rp = PowR(aux->r, FRACTAL_BULB_POWER - 1.0);
+		REAL th = th0 * FRACTAL_BULB_POWER * fractal->transformCommon.scaleA1;
+		REAL ph = ph0 * FRACTAL_BULB_POWER * fractal->transformCommon.scaleB1;
 
-		aux->DE = rp * aux->DE * fractal->bulb.power + 1.0;
+		aux->DE = rp * aux->DE * FRACTAL_BULB_POWER + 1.0;
 		rp *= aux->r;
 
 		if (fractal->transformCommon.functionEnabledxFalse)

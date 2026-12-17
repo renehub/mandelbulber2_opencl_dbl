@@ -50,6 +50,6 @@ REAL4 TransfClamp4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		z.w = oldZ.w * scale.w - z.w;
 	}
 
-	aux->DE *= fractal->analyticDE.scale1;
+	aux->DE *= FRACTAL_DE_SCALE1;
 	return z;
 }

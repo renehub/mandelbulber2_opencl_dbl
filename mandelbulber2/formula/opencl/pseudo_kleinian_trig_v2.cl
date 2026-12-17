@@ -25,8 +25,8 @@ REAL4 PseudoKleinianTrigV2Iteration(REAL4 z, __global sFractalCl *fractal, sExte
 			&& aux->i < fractal->transformCommon.stopIterationsP1)
 	{
 		z += fractal->mandelbox.offset;
-		z *= fractal->transformCommon.scale;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) + 1.0;
+		z *= FRACTAL_TC_SCALE;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) + 1.0;
 		// Combine the magnitude-based inversion
 		REAL invRR = 1.0 / dot(z, z);
 		z *= invRR;
@@ -82,8 +82,8 @@ REAL4 PseudoKleinianTrigV2Iteration(REAL4 z, __global sFractalCl *fractal, sExte
 	if (aux->i >= fractal->transformCommon.startIterationsS
 			&& aux->i < fractal->transformCommon.stopIterationsS)
 	{
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fabs(fractal->transformCommon.scale1);
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	}
 
 	z -= fractal->transformCommon.offsetF000;
@@ -93,7 +93,7 @@ REAL4 PseudoKleinianTrigV2Iteration(REAL4 z, __global sFractalCl *fractal, sExte
 	stretch = max(fractal->transformCommon.scaleA1, stretch);
 
 	// 6. Distance Estimation update
-	aux->DE = aux->DE * fractal->analyticDE.scale1 * stretch + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * FRACTAL_DE_SCALE1 * stretch + FRACTAL_DE_OFFSET0;
 
 	REAL colDist = aux->dist;
 	if (aux->i >= fractal->analyticDE.startIterationsA

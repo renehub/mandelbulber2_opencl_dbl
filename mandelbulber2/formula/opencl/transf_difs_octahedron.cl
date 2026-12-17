@@ -62,7 +62,7 @@ REAL4 TransfDIFSOctahedronIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	REAL zcd = t * sign(m) - fractal->transformCommon.offset0005;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	REAL colDist = aux->dist;
 	aux->dist = min(aux->dist, zcd / aux->DE);

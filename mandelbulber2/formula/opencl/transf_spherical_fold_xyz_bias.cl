@@ -21,7 +21,7 @@ REAL4 TransfSphericalFoldXYZBiasIteration(
 	REAL4 xyzBias;
 	REAL minR2 = fractal->transformCommon.minR2p25;
 	REAL MaxR2 = fractal->transformCommon.maxR2d1;
-	REAL m = fractal->transformCommon.scale;
+	REAL m = FRACTAL_TC_SCALE;
 
 	if (aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA)

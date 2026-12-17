@@ -126,7 +126,7 @@ REAL4 TransfHybridColor2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 		// build  componentMaster
 		componentMaster = (distL + orbitPoints + lastVec + newR + colTiling);
-		componentMaster *= fractal->transformCommon.scale;
+		componentMaster *= FRACTAL_TC_SCALE;
 
 		if (!fractal->transformCommon.functionEnabledFalse)
 		{

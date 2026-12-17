@@ -72,12 +72,12 @@ REAL4 TransfJuliaboxV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	{
 		if (!fractal->transformCommon.functionEnabledKFalse)
 		{
-			z *= fractal->transformCommon.scale1;
-			aux->DE = aux->DE * fabs(fractal->transformCommon.scale1) + fractal->analyticDE.offset0;
+			z *= FRACTAL_TC_SCALE1;
+			aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE1) + FRACTAL_DE_OFFSET0;
 		}
 		else
 		{
-			REAL tempVC = fractal->transformCommon.scale1; // constant to be varied
+			REAL tempVC = FRACTAL_TC_SCALE1; // constant to be varied
 
 			if (aux->i >= fractal->transformCommon.startIterations
 					&& aux->i < fractal->transformCommon.stopIterations
@@ -94,7 +94,7 @@ REAL4 TransfJuliaboxV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 				tempVC = (tempVC + fractal->transformCommon.offset0);
 			}
 			z *= tempVC;
-			aux->DE = aux->DE * fabs(tempVC) + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * fabs(tempVC) + FRACTAL_DE_OFFSET0;
 		}
 	}
 

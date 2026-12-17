@@ -42,7 +42,7 @@ REAL4 TransfDIFSGearV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	// chevron
 	if (fractal->transformCommon.functionEnabledFalse)
-		zc.x -= fractal->transformCommon.scale0 * fabs(zc.y);
+		zc.x -= FRACTAL_TC_SCALE0 * fabs(zc.y);
 
 	// curve
 	if (fractal->transformCommon.functionEnabledAFalse)
@@ -89,7 +89,7 @@ REAL4 TransfDIFSGearV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	zc.x = max(zc.x, 0.0);
 	zc.y = max(zc.y, 0.0);
 	zc.z = max(zc.z, 0.0);
-	REAL zcd = length(zc) + fractal->analyticDE.offset0;
+	REAL zcd = length(zc) + FRACTAL_DE_OFFSET0;
 
 	// cylinder
 	REAL sdTor = 1000.0;

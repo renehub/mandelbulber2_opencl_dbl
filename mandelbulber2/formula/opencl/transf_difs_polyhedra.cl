@@ -46,8 +46,8 @@ REAL4 TransfDIFSPolyhedraIteration(REAL4 z, __global sFractalCl *fractal, sExten
 
 	REAL d = 10000.0;
 	REAL4 colVec = (REAL4){1000.0, 1000.0, 1000.0, 1000.0};
-	REAL4 zc = z * fractal->transformCommon.scale1;
-	aux->DE = aux->DE * fractal->transformCommon.scale1;
+	REAL4 zc = z * FRACTAL_TC_SCALE1;
+	aux->DE = aux->DE * FRACTAL_TC_SCALE1;
 
 	for (int n = 0; n < Type; n++)
 	{

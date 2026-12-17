@@ -34,7 +34,7 @@ REAL4 TransfScaleVaryMultiIteration(REAL4 z, __global sFractalCl *fractal, sExte
 		else if (fractal->transformCommon.functionEnabledCxFalse)
 		{
 			base = aux->actualScaleA;
-			aux->actualScaleA = base + fractal->transformCommon.scale0 * vary;
+			aux->actualScaleA = base + FRACTAL_TC_SCALE0 * vary;
 		}
 
 		else if (fractal->transformCommon.functionEnabledCyFalse)
@@ -45,7 +45,7 @@ REAL4 TransfScaleVaryMultiIteration(REAL4 z, __global sFractalCl *fractal, sExte
 
 			aux->actualScaleA =
 				base2
-				+ fractal->transformCommon.scale0 * (aux->actualScaleA - fractal->transformCommon.offset1);
+				+ FRACTAL_TC_SCALE0 * (aux->actualScaleA - fractal->transformCommon.offset1);
 		}
 
 		else if (fractal->transformCommon.functionEnabledCzFalse)
@@ -54,7 +54,7 @@ REAL4 TransfScaleVaryMultiIteration(REAL4 z, __global sFractalCl *fractal, sExte
 			base = aux->actualScaleA;
 			REAL base2 =
 				base
-				+ fractal->transformCommon.scale0 * (aux->actualScaleA - fractal->transformCommon.offset1);
+				+ FRACTAL_TC_SCALE0 * (aux->actualScaleA - fractal->transformCommon.offset1);
 
 			aux->actualScaleA = base2
 													+ fractal->transformCommon.scaleVary0

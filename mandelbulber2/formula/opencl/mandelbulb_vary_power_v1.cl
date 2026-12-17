@@ -15,7 +15,7 @@
 
 REAL4 MandelbulbVaryPowerV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL tempVC = fractal->bulb.power; // constant to be varied
+	REAL tempVC = FRACTAL_BULB_POWER; // constant to be varied
 
 	if (aux->i >= fractal->transformCommon.startIterations250
 			&& aux->i < fractal->transformCommon.stopIterations

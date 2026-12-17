@@ -74,7 +74,7 @@ REAL4 TransfQuaternionFoldIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	}
 
 	// tweaking DE
-	aux->DE = aux->DE * aux->r * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * aux->r * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	if (fractal->analyticDE.enabledFalse)
 	{

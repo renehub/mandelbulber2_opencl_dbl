@@ -55,10 +55,10 @@ REAL4 BoxFoldBulbPow2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	// analyticDE controls
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = (aux->DE + 1.0) * 5.0 * aux->r * fractal->analyticDE.scale1
+		aux->DE = (aux->DE + 1.0) * 5.0 * aux->r * FRACTAL_DE_SCALE1
 								* native_sqrt(fractal->foldingIntPow.zFactor * fractal->foldingIntPow.zFactor + 2.0
 															+ fractal->analyticDE.offset2)
-							+ fractal->analyticDE.offset1;
+							+ FRACTAL_DE_OFFSET1;
 	}
 	// INFO remark: changed sequence of operation.
 	// adding of C constant was before multiplying by z-factor

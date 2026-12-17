@@ -182,7 +182,7 @@ REAL4 PseudoKleinianMod5Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 			&& aux->i >= fractal->transformCommon.startIterationsC
 			&& aux->i < fractal->transformCommon.stopIterationsC)
 	{
-		REAL k = max(fractal->transformCommon.minR05 / dot(z, z), fractal->transformCommon.scale1);
+		REAL k = max(fractal->transformCommon.minR05 / dot(z, z), FRACTAL_TC_SCALE1);
 		z *= k;
 		aux->DE *= k;
 	}
@@ -202,7 +202,7 @@ REAL4 PseudoKleinianMod5Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		else
 		{
 			REAL rxy = native_sqrt(z.x * z.x + z.y * z.y);
-			aux->DE0 = max(rxy - fractal->analyticDE.scale1, fabs(rxy * z.z) / len) / aux->DE;
+			aux->DE0 = max(rxy - FRACTAL_DE_SCALE1, fabs(rxy * z.z) / len) / aux->DE;
 		}
 
 		if (!fractal->transformCommon.functionEnabledYFalse)
@@ -211,7 +211,7 @@ REAL4 PseudoKleinianMod5Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 			aux->dist = min(aux->dist, aux->DE0);
 	}
 
-	aux->pseudoKleinianDE = fractal->analyticDE.scale1; // for pK DE
+	aux->pseudoKleinianDE = FRACTAL_DE_SCALE1; // for pK DE
 
 	if (fractal->foldColor.auxColorEnabledFalse)
 	{

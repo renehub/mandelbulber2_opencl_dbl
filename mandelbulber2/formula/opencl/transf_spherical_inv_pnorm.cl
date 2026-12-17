@@ -28,7 +28,7 @@ REAL4 TransfSphericalInvPnormIteration(REAL4 z, __global sFractalCl *fractal, sE
 	pNorm = PowR(pNorm, fractal->transformCommon.scaleA2);
 	pNorm = max(pNorm, fractal->transformCommon.offset0);
 
-	REAL useScale = fractal->transformCommon.scale1 - aux->actualScaleA;
+	REAL useScale = FRACTAL_TC_SCALE1 - aux->actualScaleA;
 	if (fractal->transformCommon.functionEnabledKFalse) // update actualScaleA
 		aux->actualScaleA = fractal->transformCommon.scaleVary0 * (fabs(aux->actualScaleA) + 1.0);
 	pNorm = useScale / pNorm;
@@ -49,6 +49,6 @@ REAL4 TransfSphericalInvPnormIteration(REAL4 z, __global sFractalCl *fractal, sE
 	}
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

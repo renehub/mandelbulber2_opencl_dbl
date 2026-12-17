@@ -38,7 +38,7 @@ REAL4 TransfAddConstantMod3Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 	REAL4 offset1 = fractal->transformCommon.offset000;
 	if (fractal->transformCommon.functionEnabledCFalse) offset1 *= signs;
 
-	REAL m = (1.0 - fractal->transformCommon.radius1 / r) * fractal->transformCommon.scale1;
+	REAL m = (1.0 - fractal->transformCommon.radius1 / r) * FRACTAL_TC_SCALE1;
 
 	if (r > fractal->transformCommon.radius1)
 	{

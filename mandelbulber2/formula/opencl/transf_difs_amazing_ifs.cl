@@ -56,7 +56,7 @@ REAL4 TransfDIFSAmazingIfsIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	if (fractal->transformCommon.functionEnabledSFalse)
 	{
 		z *= fractal->transformCommon.scale015;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale015) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(fractal->transformCommon.scale015) + FRACTAL_DE_OFFSET0;
 	}
 
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix2, z);

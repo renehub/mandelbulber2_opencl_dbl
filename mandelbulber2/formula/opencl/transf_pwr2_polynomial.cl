@@ -32,7 +32,7 @@ REAL4 TransfPwr2PolynomialIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	}
 	if (fractal->transformCommon.functionEnabledyFalse) // pi rotation
 		fnZ1 = RotateAroundVectorByAngle4(fnZ1, fractal->transformCommon.constantMultiplier111.xyz,
-			M_PI_F * fractal->transformCommon.scale0);			// * cPI ;
+			M_PI_F * FRACTAL_TC_SCALE0);			// * cPI ;
 	if (fractal->transformCommon.functionEnabledzFalse) // box offset
 	{
 		fnZ1.x = fnZ1.x + sign(fnZ1.x) * fractal->transformCommon.additionConstant000.x;
@@ -54,6 +54,6 @@ REAL4 TransfPwr2PolynomialIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	z = constantMult + partB - partA * fnZ1;
 	z *= fractal->transformCommon.scale025;
 
-	aux->DE = aux->DE * 4.0 * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * 4.0 * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

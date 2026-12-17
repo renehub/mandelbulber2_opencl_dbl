@@ -79,7 +79,7 @@ REAL4 SphereClusterIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	bool recurse = true;
 	for (n = 0; n < fractal->transformCommon.int8X; n++)
 	{
-		k *= fractal->transformCommon.scale1; // PackRatio;
+		k *= FRACTAL_TC_SCALE1; // PackRatio;
 
 		if (recurse)
 		{
@@ -191,7 +191,7 @@ REAL4 SphereClusterIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		p *= fractal->transformCommon.scaleF1;
 		aux->DE *= fabs(fractal->transformCommon.scaleF1);
 		// DE tweaks
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 		if (fractal->foldColor.auxColorEnabled && n >= fractal->foldColor.startIterationsA
 				&& n < fractal->foldColor.stopIterationsA)

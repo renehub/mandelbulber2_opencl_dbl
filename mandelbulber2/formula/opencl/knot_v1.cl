@@ -84,6 +84,6 @@ REAL4 KnotV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 	}
 
 	// DE tweak
-	if (fractal->analyticDE.enabledFalse) aux->dist = aux->dist * fractal->analyticDE.scale1;
+	if (fractal->analyticDE.enabledFalse) aux->dist = aux->dist * FRACTAL_DE_SCALE1;
 	return z;
 }

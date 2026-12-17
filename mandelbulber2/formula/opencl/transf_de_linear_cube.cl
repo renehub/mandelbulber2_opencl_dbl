@@ -34,7 +34,7 @@ REAL4 TransfDELinearCubeIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 				+ length(z) * fractal->transformCommon.scaleA0;
 	}
 	aux->dist =
-		(fractal->transformCommon.scale1 * R / aux->DE) - fractal->transformCommon.offset0 / 100.0;
+		(FRACTAL_TC_SCALE1 * R / aux->DE) - fractal->transformCommon.offset0 / 100.0;
 
 	// aux->color
 	if (fractal->foldColor.auxColorEnabledFalse)

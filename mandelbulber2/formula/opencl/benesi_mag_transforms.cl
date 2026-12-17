@@ -231,6 +231,6 @@ REAL4 BenesiMagTransformsIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	}
 	// analyticDE controls
 	if (fractal->analyticDE.enabled)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

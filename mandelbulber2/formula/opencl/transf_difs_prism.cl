@@ -38,7 +38,7 @@ REAL4 TransfDIFSPrismIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	REAL priD = max(fabs(zc.x) - fractal->transformCommon.offset1, priX);
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, priD / (aux->DE + fractal->analyticDE.offset0));
+	aux->dist = min(aux->dist, priD / (aux->DE + FRACTAL_DE_OFFSET0));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

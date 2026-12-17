@@ -18,7 +18,7 @@ REAL4 TransfSphericalFoldIteration(REAL4 z, __global sFractalCl *fractal, sExten
 {
 	REAL r2 = dot(z, z);
 	z += fractal->mandelbox.offset;
-	z *= fractal->transformCommon.scale;
+	z *= FRACTAL_TC_SCALE;
 
 	// if (r2 < 1e-21) r2 = 1e-21;
 	if (r2 < fractal->mandelbox.mR2)
@@ -43,9 +43,9 @@ REAL4 TransfSphericalFoldIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	z -= fractal->mandelbox.offset;
 	// Analytic DE tweak
 	if (!fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) + 1.0;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) + 1.0;
 	else
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) * fractal->analyticDE.scale1
-							+ fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) * FRACTAL_DE_SCALE1
+							+ FRACTAL_DE_OFFSET0;
 	return z;
 }

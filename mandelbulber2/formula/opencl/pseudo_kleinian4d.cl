@@ -65,10 +65,10 @@ REAL4 PseudoKleinian4dIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			&& aux->i < fractal->transformCommon.stopIterations50)
 	{
 		z = fabs(z + cSize) - fabs(z - cSize) - z;
-		k = max(fractal->transformCommon.scale1 / dot(z, z), 1.0);
+		k = max(FRACTAL_TC_SCALE1 / dot(z, z), 1.0);
 		z *= k;
 		aux->DE *= k + fractal->analyticDE.tweak005;
-		aux->pseudoKleinianDE = fractal->analyticDE.scale1;
+		aux->pseudoKleinianDE = FRACTAL_DE_SCALE1;
 	}
 
 	if (fractal->transformCommon.functionEnabledGFalse

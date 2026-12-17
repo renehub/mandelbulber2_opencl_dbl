@@ -68,7 +68,7 @@ REAL4 TransfBoxWrap4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	if (fractal->transformCommon.functionEnabledAzFalse) z.z *= sign(oldZ.z);
 	if (fractal->transformCommon.functionEnabledAwFalse) z.w *= sign(oldZ.w);
 
-	aux->DE *= fractal->analyticDE.scale1;
+	aux->DE *= FRACTAL_DE_SCALE1;
 
 	if (fractal->transformCommon.addCpixelEnabledFalse) aux->const_c = z;
 	return z;

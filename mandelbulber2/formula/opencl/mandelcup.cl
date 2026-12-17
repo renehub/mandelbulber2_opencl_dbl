@@ -35,7 +35,7 @@ REAL4 MandelcupIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 
 	REAL r = aux->r;
 	aux->DE = r * 2.0 * aux->DE + 1.0;
-	REAL Scale = fractal->transformCommon.scale1;
+	REAL Scale = FRACTAL_TC_SCALE1;
 	REAL Shape = fractal->transformCommon.offset0;
 	REAL temp = 1.0;
 
@@ -124,6 +124,6 @@ REAL4 MandelcupIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	z += fractal->transformCommon.additionConstant000;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

@@ -122,14 +122,14 @@ REAL4 VicsekIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 		REAL4 zA = (aux->i == fractal->transformCommon.intA) ? z : (REAL4){0, 0, 0, 0};
 		REAL4 zB = (aux->i == fractal->transformCommon.intB) ? z : (REAL4){0, 0, 0, 0};
 
-		z = (z * fractal->transformCommon.scale1) + (zA * fractal->transformCommon.offsetA0)
+		z = (z * FRACTAL_TC_SCALE1) + (zA * fractal->transformCommon.offsetA0)
 				+ (zB * fractal->transformCommon.offsetB0);
-		aux->DE *= fractal->transformCommon.scale1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 	}
 
 	// Analytic DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// aux color
 	if (fractal->foldColor.auxColorEnabledFalse)

@@ -32,7 +32,7 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			rr = dot(z, z);
 			z *= fractal->transformCommon.maxR2d1 / rr;
 			z += fractal->transformCommon.additionConstant000 - fractal->transformCommon.offset000;
-			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * fractal->analyticDE.scale1;
+			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * FRACTAL_DE_SCALE1;
 		}
 	}
 #endif // JOS_NO_SPHERE_INVERSION
@@ -43,7 +43,7 @@ REAL4 JosKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			&& aux->i < fractal->transformCommon.stopIterationsC)
 	{
 		REAL a = fractal->transformCommon.foldingValue;
-		REAL b = fractal->transformCommon.offset;
+		REAL b = FRACTAL_TC_OFFSET;
 
 		REAL3 box1 = (REAL3){2.0 * box_size.x, a * box_size.y, 2.0 * box_size.z};
 		REAL3 box2 = (REAL3){-box_size.x, -box_size.y + 1.0, -box_size.z};

@@ -16,7 +16,7 @@
 
 REAL4 MandelbulbIqV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL Pow = fractal->bulb.power;
+	REAL Pow = FRACTAL_BULB_POWER;
 	// extract polar coordinates
 	REAL wr = aux->r;
 	REAL wi = atan2(z.x, z.y);
@@ -31,8 +31,8 @@ REAL4 MandelbulbIqV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	}
 	else
 	{
-		wo = acos(wo) * (1.0 - fractal->transformCommon.scale0)
-				 + asin(wo) * fractal->transformCommon.scale0;
+		wo = acos(wo) * (1.0 - FRACTAL_TC_SCALE0)
+				 + asin(wo) * FRACTAL_TC_SCALE0;
 	}
 
 	// scale and rotate the point
@@ -48,7 +48,7 @@ REAL4 MandelbulbIqV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	z *= wr;
 
 	aux->DE = PowR(aux->r, Pow - 1.0) * aux->DE * Pow + 1.0;
-	z.z *= fractal->transformCommon.scale1;
+	z.z *= FRACTAL_TC_SCALE1;
 	z += fractal->transformCommon.offset000;
 	return z;
 }

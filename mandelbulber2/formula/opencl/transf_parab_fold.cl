@@ -116,11 +116,11 @@ REAL4 TransfParabFoldIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	if (fractal->analyticDE.enabled)
 	{
 		if (!fractal->analyticDE.enabledFalse)
-			aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		else
 		{
 			REAL avgScale = length(z) / length(temp);
-			aux->DE = aux->DE * avgScale * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * avgScale * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		}
 	}
 	return z;

@@ -109,8 +109,8 @@ REAL4 PseudoKleinianMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 			aux->DE *= tglad_factor2;
 		}
 		z -= fractal->mandelbox.offset;
-		z *= fractal->transformCommon.scale1;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale1) + fractal->analyticDE.offset0;
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE1) + FRACTAL_DE_OFFSET0;
 	}
 
 	if (fractal->transformCommon.functionEnabledPFalse
@@ -120,7 +120,7 @@ REAL4 PseudoKleinianMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		REAL4 gap = fractal->transformCommon.constantMultiplier000;
 		z.y = fabs(z.y);
 		z.z = fabs(z.z);
-		REAL dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+		REAL dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 		REAL t = max(0.0, dot1);
 		z.x -= t * -SQRT_3_F;
 		z.y = fabs(z.y - t);
@@ -225,7 +225,7 @@ REAL4 PseudoKleinianMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		z *= k;
 		aux->DE *= k + fractal->analyticDE.tweak005;
 
-		aux->pseudoKleinianDE = fractal->analyticDE.scale1; // pK DE
+		aux->pseudoKleinianDE = FRACTAL_DE_SCALE1; // pK DE
 	}
 
 	if (fractal->transformCommon.functionEnabledAyFalse
@@ -243,7 +243,7 @@ REAL4 PseudoKleinianMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		k = max(fractal->transformCommon.minR05 / dot(z, z), 1.0);
 		z *= k;
 		aux->DE *= k + fractal->analyticDE.tweak005;
-		aux->pseudoKleinianDE = fractal->analyticDE.scale1; // pK DE
+		aux->pseudoKleinianDE = FRACTAL_DE_SCALE1; // pK DE
 	}
 
 	z += fractal->transformCommon.additionConstant000;
@@ -294,7 +294,7 @@ REAL4 PseudoKleinianMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		z.z += sign(z.z) * tempFAB.z;
 	}
 
-	// aux->pseudoKleinianZZ = fractal->transformCommon.scale0; // pK z.z * z.z * scale0
+	// aux->pseudoKleinianZZ = FRACTAL_TC_SCALE0; // pK z.z * z.z * scale0
 
 	// color updated v2.13 & mode2 v2.14
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA

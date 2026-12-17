@@ -25,7 +25,7 @@ REAL4 MandelbulbKaliIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 
 	REAL th0 = acos(z.z / aux->r) + fractal->bulb.betaAngleOffset; // MUST keep exception catch
 	REAL ph0 = atan(z.y / z.x) + fractal->bulb.alphaAngleOffset;
-	th0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleA1;
+	th0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleA1;
 	REAL sinth = native_sin(th0);
 	z = aux->r * (REAL4){sinth * native_cos(ph0), native_sin(ph0) * sinth, native_cos(th0), 0.0};
 
@@ -38,21 +38,21 @@ REAL4 MandelbulbKaliIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	th0 =
 		acos(z.z / aux->r) + fractal->transformCommon.betaAngleOffset; // MUST keep exception catch ??;
 	ph0 = atan(z.y / z.x);
-	ph0 *= fractal->transformCommon.pwr8 * fractal->transformCommon.scaleB1;
-	REAL zp = PowR(aux->r, fractal->transformCommon.pwr8);
+	ph0 *= FRACTAL_PWR8 * fractal->transformCommon.scaleB1;
+	REAL zp = PowR(aux->r, FRACTAL_PWR8);
 	sinth = native_sin(th0);
 	z = zp * (REAL4){sinth * native_cos(ph0), native_sin(ph0) * sinth, native_cos(th0), 0.0};
 
 	if (fractal->analyticDE.enabledFalse)
 	{ // analytic log DE adjustment
-		aux->DE = PowR(aux->r, fractal->transformCommon.pwr8 - fractal->analyticDE.offset1) * aux->DE
-								* fractal->transformCommon.pwr8 * fractal->analyticDE.scale1
+		aux->DE = PowR(aux->r, FRACTAL_PWR8 - FRACTAL_DE_OFFSET1) * aux->DE
+								* FRACTAL_PWR8 * FRACTAL_DE_SCALE1
 							+ fractal->analyticDE.offset2;
 	}
 	else // default, i.e. scale1 & offset1 & offset2 = 1.0
 	{
 		aux->DE =
-			PowR(aux->r, fractal->transformCommon.pwr8 - 1.0) * fractal->transformCommon.pwr8 * aux->DE
+			PowR(aux->r, FRACTAL_PWR8 - 1.0) * FRACTAL_PWR8 * aux->DE
 			+ 1.0;
 	}
 	return z;

@@ -32,7 +32,7 @@ REAL4 TransfDIFSHextgrid2Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 
 	REAL4 zc = z;
 
-	REAL size = fractal->transformCommon.scale1;
+	REAL size = FRACTAL_TC_SCALE1;
 	REAL hexD = 0.0;
 
 	if (fractal->transformCommon.rotationEnabled)
@@ -54,7 +54,7 @@ REAL4 TransfDIFSHextgrid2Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 		hexD = max(fabs(gridMin), fabs(zc.z));
 	REAL colDist = aux->dist;
 	aux->dist = min(aux->dist,
-		(hexD - fractal->transformCommon.offset0005) / (aux->DE + fractal->analyticDE.offset0));
+		(hexD - fractal->transformCommon.offset0005) / (aux->DE + FRACTAL_DE_OFFSET0));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

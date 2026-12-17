@@ -77,7 +77,7 @@ REAL4 Menger3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *au
 	// Analytic DE tweak
 #if !defined(MENGER3_NO_ANALYTIC_DE_TWEAK)
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 #endif
 	return z;
 }

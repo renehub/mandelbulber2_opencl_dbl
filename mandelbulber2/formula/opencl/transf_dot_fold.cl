@@ -41,8 +41,8 @@ REAL4 TransfDotFoldIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	z = (z - (2.0 * max(t, 0.0) * n));
 
 	// scale
-	z *= fractal->transformCommon.scale1;
-	aux->DE = aux->DE * fractal->transformCommon.scale1 + fractal->analyticDE.offset0;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE = aux->DE * FRACTAL_TC_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 	return z;

@@ -32,7 +32,7 @@ REAL4 Kalisets1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 	if (sqs < minR)
 		m = 1.0 / native_sqrt(minR);
 	else
-		m = fractal->transformCommon.scale / sqs; // kalisets
+		m = FRACTAL_TC_SCALE / sqs; // kalisets
 
 	z = z * m;
 	aux->DE = aux->DE * fabs(m) + 1.0;

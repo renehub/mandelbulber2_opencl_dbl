@@ -95,8 +95,8 @@ REAL4 AmazingSurfMultiIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	if (fractal->transformCommon.functionEnabledAxFalse)
 	{ // enable z scale
-		REAL zLimit = fractal->transformCommon.foldingLimit * fractal->transformCommon.scale0;
-		REAL zValue = fractal->transformCommon.foldingValue * fractal->transformCommon.scale0;
+		REAL zLimit = fractal->transformCommon.foldingLimit * FRACTAL_TC_SCALE0;
+		REAL zValue = fractal->transformCommon.foldingValue * FRACTAL_TC_SCALE0;
 		if (fabs(z.z) > zLimit)
 		{
 			z.z = sign(z.z) * zValue - z.z;
@@ -163,8 +163,8 @@ REAL4 AmazingSurfMultiIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 		if (aux->i >= fractal->transformCommon.startIterationsS
 				&& aux->i < fractal->transformCommon.stopIterationsS)
 		{ // scale
-			z *= fractal->mandelbox.scale * fractal->transformCommon.scale1
-					 + 1.0 * (1.0 - fractal->transformCommon.scale1);
+			z *= fractal->mandelbox.scale * FRACTAL_TC_SCALE1
+					 + 1.0 * (1.0 - FRACTAL_TC_SCALE1);
 			aux->DE = aux->DE * fabs(fractal->mandelbox.scale) + 1.0;
 		}
 	}

@@ -193,7 +193,7 @@ REAL4 SphereClusterV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			if (!fractal->transformCommon.functionEnabledMFalse)
 				sc = sc * inv;
 			else
-				sc = (sc + (minr - sc) * fractal->transformCommon.scale0) * inv;
+				sc = (sc + (minr - sc) * FRACTAL_TC_SCALE0) * inv;
 
 			p *= sc;
 			aux->DE *= sc;
@@ -228,12 +228,12 @@ REAL4 SphereClusterV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			}
 		}
 
-		k *= fractal->transformCommon.scale1; // PackRatioScale;
+		k *= FRACTAL_TC_SCALE1; // PackRatioScale;
 		// post scale
 		p *= fractal->transformCommon.scaleF1;
 		aux->DE *= fabs(fractal->transformCommon.scaleF1);
 		// DE tweaks
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 		if (fractal->foldColor.auxColorEnabled && n >= fractal->foldColor.startIterationsA
 				&& n < fractal->foldColor.stopIterationsA)

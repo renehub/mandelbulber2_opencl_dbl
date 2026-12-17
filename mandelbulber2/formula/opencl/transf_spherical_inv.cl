@@ -21,8 +21,8 @@ REAL4 TransfSphericalInvIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	REAL4 oldZ = z;
 	REAL rr = 1.0;
 	z += fractal->mandelbox.offset;
-	z *= fractal->transformCommon.scale;
-	aux->DE = aux->DE * fabs(fractal->transformCommon.scale) + 1.0;
+	z *= FRACTAL_TC_SCALE;
+	aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) + 1.0;
 
 	if (!fractal->transformCommon.functionEnabledyFalse)
 		rr = dot(z, z);
@@ -62,7 +62,7 @@ REAL4 TransfSphericalInvIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	}
 
 	// color added v2.32

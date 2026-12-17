@@ -184,7 +184,7 @@ REAL4 AboxMod11Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 			aux->DE = aux->DE * fabs(aux->actualScale) + 1.0;
 		else
 			aux->DE =
-				aux->DE * fabs(aux->actualScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+				aux->DE * fabs(aux->actualScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	// offset
 	z += fractal->transformCommon.additionConstant000;

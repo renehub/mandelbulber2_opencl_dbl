@@ -33,8 +33,8 @@ REAL4 MsltoeToroidalIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	REAL phi = asin(z.z / native_sqrt(aux->r));
 	REAL rp = PowR(aux->r, fractal->transformCommon.pwr4); // default 4.0
 
-	phi *= fractal->transformCommon.pwr8; // default 8
-	theta *= fractal->bulb.power;					// default 9 gives 8 symmetry
+	phi *= FRACTAL_PWR8; // default 8
+	theta *= FRACTAL_BULB_POWER;					// default 9 gives 8 symmetry
 
 	// convert back to cartesian coordinates
 	REAL r1RpCosPhi = r1 + rp * native_cos(phi);
@@ -50,17 +50,17 @@ REAL4 MsltoeToroidalIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	else
 	{
 		aux->DE = rp * aux->DE * (fractal->transformCommon.pwr4 + fractal->analyticDE.offset2)
-								* fractal->analyticDE.scale1
-							+ fractal->analyticDE.offset1;
+								* FRACTAL_DE_SCALE1
+							+ FRACTAL_DE_OFFSET1;
 	}
 
 	if (fractal->transformCommon.functionEnabledAxFalse) // spherical offset
 	{
 		REAL lengthTempZ = -length(z);
 		// if (lengthTempZ > -1e-21) lengthTempZ = -1e-21;   //  z is neg.)
-		z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
-		z *= fractal->transformCommon.scale;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale);
+		z *= 1.0 + FRACTAL_TC_OFFSET / lengthTempZ;
+		z *= FRACTAL_TC_SCALE;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE);
 	}
 	// then add Cpixel constant vector
 	return z;

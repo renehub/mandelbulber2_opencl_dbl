@@ -192,7 +192,7 @@ REAL4 DIFSMultiV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			&& aux->i < fractal->transformCommon.stopIterationsO)
 	{
 		REAL cylD = 0.0;
-		//- fractal->transformCommon.scale0 * aux->i;
+		//- FRACTAL_TC_SCALE0 * aux->i;
 
 		if (fractal->transformCommon.functionEnabledSwFalse)
 		{
@@ -259,7 +259,7 @@ REAL4 DIFSMultiV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 
 	// aux->dist tweaks
 	if (fractal->analyticDE.enabledFalse)
-		aux->dist = aux->dist * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->dist = aux->dist * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// aux->color
 	/*	if (fractal->foldColor.auxColorEnabled)

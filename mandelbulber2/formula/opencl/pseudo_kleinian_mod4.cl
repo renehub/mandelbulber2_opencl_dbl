@@ -51,7 +51,7 @@ REAL4 PseudoKleinianMod4Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	k = max(fractal->transformCommon.minR05 / dot(z, z), 1.0);
 	z *= k;
 	aux->DE *= k + fractal->analyticDE.tweak005;
-	aux->pseudoKleinianDE = fractal->analyticDE.scale1; // pK DE
+	aux->pseudoKleinianDE = FRACTAL_DE_SCALE1; // pK DE
 
 	z += fractal->transformCommon.additionConstant000;
 

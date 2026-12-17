@@ -88,7 +88,7 @@ REAL4 BoxFold4dBulbPow2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 			&& aux->i < fractal->transformCommon.stopIterationsC)
 	{
 
-		useScale = aux->actualScaleA + fractal->transformCommon.scale;
+		useScale = aux->actualScaleA + FRACTAL_TC_SCALE;
 
 		z *= useScale;
 		aux->DE = aux->DE * fabs(useScale);
@@ -164,11 +164,11 @@ REAL4 BoxFold4dBulbPow2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 			&& aux->i < fractal->transformCommon.stopIterationsA)
 	{
 		aux->r = length(z);
-		aux->DE = aux->r * aux->DE * 16.0 * fractal->analyticDE.scale1
+		aux->DE = aux->r * aux->DE * 16.0 * FRACTAL_DE_SCALE1
 								* native_sqrt(fractal->foldingIntPow.zFactor * fractal->foldingIntPow.zFactor + 2.0
 															+ fractal->analyticDE.offset2)
 								/ SQRT_3_F
-							+ fractal->analyticDE.offset1;
+							+ FRACTAL_DE_OFFSET1;
 
 		z = z * 2.0;
 		REAL x2 = z.x * z.x;

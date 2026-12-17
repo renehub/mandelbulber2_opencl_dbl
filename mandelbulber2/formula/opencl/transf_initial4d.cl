@@ -37,6 +37,6 @@ REAL4 TransfInitial4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	// DE tweak
 	if (!fractal->analyticDE.enabledFalse) aux->DE = aux->DE * length(z) / aux->r;
 
-	aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

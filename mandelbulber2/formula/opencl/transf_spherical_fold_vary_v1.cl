@@ -26,11 +26,11 @@ REAL4 TransfSphericalFoldVaryV1Iteration(REAL4 z, __global sFractalCl *fractal, 
 		int iterationRange =
 			fractal->transformCommon.stopIterationsA - fractal->transformCommon.startIterationsA;
 		int currentIteration = (aux->i - fractal->transformCommon.startIterationsA);
-		tempVCf += fractal->transformCommon.offset * (1.0 * currentIteration) / iterationRange;
+		tempVCf += FRACTAL_TC_OFFSET * (1.0 * currentIteration) / iterationRange;
 	}
 	if (aux->i >= fractal->transformCommon.stopIterationsA)
 	{
-		tempVCf = (tempVCf + fractal->transformCommon.offset);
+		tempVCf = (tempVCf + FRACTAL_TC_OFFSET);
 	}
 	if (aux->i >= fractal->transformCommon.startIterationsB
 			&& aux->i < fractal->transformCommon.stopIterationsB)

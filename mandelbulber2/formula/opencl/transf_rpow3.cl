@@ -18,8 +18,8 @@
 
 REAL4 TransfRpow3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL sqrRout = dot(z, z) * fractal->transformCommon.scale;
+	REAL sqrRout = dot(z, z) * FRACTAL_TC_SCALE;
 	z *= sqrRout;
-	aux->DE = aux->DE * fabs(sqrRout) + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * fabs(sqrRout) + FRACTAL_DE_OFFSET1;
 	return z;
 }

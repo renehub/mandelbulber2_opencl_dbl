@@ -27,7 +27,7 @@ REAL4 MengerV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 		REAL temp = z.x;
 		z.x = z.x * cosA - z.y * sinB;
 		z.y = temp * sinB + z.y * cosA;
-		aux->DE = aux->DE + fractal->analyticDE.offset1;
+		aux->DE = aux->DE + FRACTAL_DE_OFFSET1;
 	}
 
 	// octo
@@ -124,7 +124,7 @@ REAL4 MengerV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 									* (fabs(aux->actualScaleA) - fractal->transformCommon.scaleB1);
 			aux->actualScaleA = -vary;
 		}
-		aux->DE = aux->DE * useScale + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * useScale + FRACTAL_DE_OFFSET0;
 
 		REAL sc1 = useScale - 1.0;
 		REAL sc2 = sc1 / useScale;

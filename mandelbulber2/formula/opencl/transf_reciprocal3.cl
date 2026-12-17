@@ -31,7 +31,7 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 		if (fractal->transformCommon.functionEnabledBxFalse)
 		{
-			REAL M1 = fractal->transformCommon.scale1;
+			REAL M1 = FRACTAL_TC_SCALE1;
 			REAL M2 = fractal->transformCommon.scaleA1;
 			tempZ.x = (1.0 / fractal->transformCommon.offset111.x)
 								+ (1.0 / fractal->transformCommon.offsetA111.x)
@@ -40,7 +40,7 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		}
 		if (fractal->transformCommon.functionEnabledCxFalse)
 		{
-			REAL M1 = fractal->transformCommon.scale1;
+			REAL M1 = FRACTAL_TC_SCALE1;
 			REAL M2 = fractal->transformCommon.scaleA1;
 			tempZ.x = fractal->transformCommon.offsetB111.x
 								- 1.0 / (fabs(z.x * M1) + fractal->transformCommon.offset111.x)
@@ -63,7 +63,7 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 		if (fractal->transformCommon.functionEnabledBxFalse)
 		{
-			REAL M1 = fractal->transformCommon.scale1;
+			REAL M1 = FRACTAL_TC_SCALE1;
 			REAL M2 = fractal->transformCommon.scaleA1;
 			tempZ.y = (1.0 / fractal->transformCommon.offset111.y)
 								+ (1.0 / fractal->transformCommon.offsetA111.y)
@@ -73,7 +73,7 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 		if (fractal->transformCommon.functionEnabledCxFalse)
 		{
-			REAL M1 = fractal->transformCommon.scale1;
+			REAL M1 = FRACTAL_TC_SCALE1;
 			REAL M2 = fractal->transformCommon.scaleA1;
 			tempZ.y = fractal->transformCommon.offsetB111.y
 								- 1.0 / (fabs(z.y * M1) + fractal->transformCommon.offset111.y)
@@ -95,7 +95,7 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 		if (fractal->transformCommon.functionEnabledBxFalse)
 		{
-			REAL M1 = fractal->transformCommon.scale1;
+			REAL M1 = FRACTAL_TC_SCALE1;
 			REAL M2 = fractal->transformCommon.scaleA1;
 			tempZ.z = (1.0 / fractal->transformCommon.offset111.z)
 								+ (1.0 / fractal->transformCommon.offsetA111.z)
@@ -104,7 +104,7 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		}
 		if (fractal->transformCommon.functionEnabledCxFalse)
 		{
-			REAL M1 = fractal->transformCommon.scale1;
+			REAL M1 = FRACTAL_TC_SCALE1;
 			REAL M2 = fractal->transformCommon.scaleA1;
 			tempZ.z = fractal->transformCommon.offsetB111.z
 								- 1.0 / (fabs(z.z * M1) + fractal->transformCommon.offset111.z)
@@ -114,6 +114,6 @@ REAL4 TransfReciprocal3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		tempZ.z += fabs(z.z) * fractal->transformCommon.offset000.z;
 		z.z = sign(z.z) * tempZ.z;
 	}
-	aux->DE *= fractal->analyticDE.scale1; // DE tweak
+	aux->DE *= FRACTAL_DE_SCALE1; // DE tweak
 	return z;
 }

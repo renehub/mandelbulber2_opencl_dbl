@@ -26,7 +26,7 @@ REAL4 TransfDIFSClipCustomIteration(REAL4 z, __global sFractalCl *fractal, sExte
 		zc.x = max(zc.x, 0.0);
 		zc.y = max(zc.y, 0.0);
 		zc.z = max(zc.z, 0.0);
-		REAL zcd = length(zc) * fractal->transformCommon.scale1 - fractal->transformCommon.offsetB0;
+		REAL zcd = length(zc) * FRACTAL_TC_SCALE1 - fractal->transformCommon.offsetB0;
 		if (!fractal->transformCommon.functionEnabledNFalse)
 		{
 			aux->dist = zcd;
@@ -131,11 +131,11 @@ REAL4 TransfDIFSClipCustomIteration(REAL4 z, __global sFractalCl *fractal, sExte
 
 	if (!fractal->transformCommon.functionEnabledxFalse)
 	{
-		dst *= fractal->analyticDE.scale1;
+		dst *= FRACTAL_DE_SCALE1;
 	}
 	else
 	{
-		dst *= fractal->analyticDE.scale1 / aux->DE;
+		dst *= FRACTAL_DE_SCALE1 / aux->DE;
 	}
 
 	dst = max(aux->dist, dst);

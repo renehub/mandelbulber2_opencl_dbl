@@ -16,8 +16,8 @@
 
 REAL4 TransfRPowerIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL rp = PowR(aux->r, fractal->bulb.power - 1.0);
-	aux->DE = rp * aux->DE * fractal->bulb.power + 1.0;
+	REAL rp = PowR(aux->r, FRACTAL_BULB_POWER - 1.0);
+	aux->DE = rp * aux->DE * FRACTAL_BULB_POWER + 1.0;
 	z *= rp;
 	return z;
 }

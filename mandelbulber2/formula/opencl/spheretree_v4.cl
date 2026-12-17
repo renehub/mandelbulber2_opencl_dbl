@@ -143,7 +143,7 @@ REAL4 SpheretreeV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 		aux->DE *= fabs(fractal->transformCommon.scaleC1);
 
 		// DE tweaks
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 		if (fractal->foldColor.auxColorEnabled && c >= fractal->foldColor.startIterationsA
 				&& c < fractal->foldColor.stopIterationsA)

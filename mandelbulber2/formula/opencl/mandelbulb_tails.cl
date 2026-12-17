@@ -26,13 +26,13 @@ REAL4 MandelbulbTailsIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	}
 	else
 	{
-		th = acos(th) * (1.0 - fractal->transformCommon.scale1)
-				 + asin(th) * fractal->transformCommon.scale1;
+		th = acos(th) * (1.0 - FRACTAL_TC_SCALE1)
+				 + asin(th) * FRACTAL_TC_SCALE1;
 	}
-	th = (th + fractal->bulb.betaAngleOffset) * fractal->bulb.power;
-	REAL ph = (atan2(z.y, z.x) + fractal->bulb.alphaAngleOffset) * fractal->bulb.power;
-	REAL rp = PowR(aux->r, fractal->bulb.power - 1.0);
-	aux->DE = rp * aux->DE * fractal->bulb.power + 1.0;
+	th = (th + fractal->bulb.betaAngleOffset) * FRACTAL_BULB_POWER;
+	REAL ph = (atan2(z.y, z.x) + fractal->bulb.alphaAngleOffset) * FRACTAL_BULB_POWER;
+	REAL rp = PowR(aux->r, FRACTAL_BULB_POWER - 1.0);
+	aux->DE = rp * aux->DE * FRACTAL_BULB_POWER + 1.0;
 	rp *= aux->r;
 	REAL cth = native_cos(th);
 	z.x = cth * native_cos(ph) * rp;
@@ -66,7 +66,7 @@ REAL4 MandelbulbTailsIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	}
 
 	if (fractal->transformCommon.functionEnabledCFalse)

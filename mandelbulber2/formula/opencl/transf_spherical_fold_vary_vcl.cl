@@ -103,7 +103,7 @@ REAL4 TransfSphericalFoldVaryVCLIteration(
 		}
 	}
 	z -= fractal->mandelbox.offset;
-	z *= fractal->transformCommon.scale;
-	aux->DE = aux->DE * fabs(fractal->transformCommon.scale);
+	z *= FRACTAL_TC_SCALE;
+	aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE);
 	return z;
 }

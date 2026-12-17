@@ -30,7 +30,7 @@ REAL4 TransfAddCpixelScatorIteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 	REAL4 cc = tempC * tempC;
 	REAL4 newC = tempC;
-	REAL limitA = fractal->transformCommon.scale0;
+	REAL limitA = FRACTAL_TC_SCALE0;
 
 	if (fractal->transformCommon.functionEnabledRFalse)
 	{
@@ -100,7 +100,7 @@ REAL4 TransfAddCpixelScatorIteration(REAL4 z, __global sFractalCl *fractal, sExt
 	if (fractal->analyticDE.enabledFalse)
 	{
 		REAL vecDE = length(z) / length(oldZ);
-		aux->DE = aux->DE * vecDE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * vecDE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

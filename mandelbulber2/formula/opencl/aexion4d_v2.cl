@@ -32,7 +32,7 @@ REAL4 Aexion4dV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 		else
 		{
 			z = temp;
-			aux->DE *= t / aux->r * fractal->analyticDE.scale1;
+			aux->DE *= t / aux->r * FRACTAL_DE_SCALE1;
 		}
 		aux->r = t;
 	}
@@ -46,8 +46,8 @@ REAL4 Aexion4dV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	temp.w = t - temp.z;
 	temp.z += t;
 
-	z *= fractal->transformCommon.scale1;
-	aux->DE = aux->DE * fractal->transformCommon.scale1 + fractal->analyticDE.offset0;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE = aux->DE * FRACTAL_TC_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	z = temp + aux->const_c;
 	return z;

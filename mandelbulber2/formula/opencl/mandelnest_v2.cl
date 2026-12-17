@@ -17,7 +17,7 @@
 
 REAL4 MandelnestV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
-	REAL Power = fractal->bulb.power;
+	REAL Power = FRACTAL_BULB_POWER;
 	REAL4 shift = fractal->transformCommon.offset000 * M_PI_F;
 	REAL4 dual = fractal->transformCommon.scale3D111;
 
@@ -25,7 +25,7 @@ REAL4 MandelnestV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 			- fabs(z + fractal->transformCommon.offsetA000);
 
 	REAL r = CalcRadius(z);
-	REAL rN = fractal->transformCommon.scale1 / r;
+	REAL rN = FRACTAL_TC_SCALE1 / r;
 	aux->DE *= fabs(rN);
 
 	if (fractal->transformCommon.functionEnabledFalse)
@@ -82,7 +82,7 @@ REAL4 MandelnestV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	aux->DE = aux->DE * Power * r + 1.0;
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 		// aux->dist
 		if (fractal->transformCommon.functionEnabledDFalse)
@@ -90,7 +90,7 @@ REAL4 MandelnestV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 			aux->DE0 = 0.5 * log(r) * r / aux->DE;
 
 			if (aux->i <= fractal->transformCommon.startIterationsE)
-				aux->dist = min(aux->DE0, fractal->analyticDE.offset1);
+				aux->dist = min(aux->DE0, FRACTAL_DE_OFFSET1);
 			else
 				aux->dist = min(aux->dist, aux->DE0); // hybrid
 		}

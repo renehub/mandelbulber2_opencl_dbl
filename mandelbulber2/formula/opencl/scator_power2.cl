@@ -117,7 +117,7 @@ REAL4 ScatorPower2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	{
 		if (!fractal->analyticDE.enabledFalse)
 		{
-			aux->DE = 2.0 * r * aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE = 2.0 * r * aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 		}
 		else
 		{ // vec3
@@ -138,12 +138,12 @@ REAL4 ScatorPower2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 			}
 			REAL vecDE = fractal->transformCommon.scaleA1 * rd / r;
 			aux->DE =
-				max(r * 2.0, vecDE) * aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+				max(r * 2.0, vecDE) * aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 		}
 		aux->dist = 0.5 * r * log(r) / aux->DE;
 	}
 	// force bailout
-	// REAL tp = fractal->transformCommon.scale1;
+	// REAL tp = FRACTAL_TC_SCALE1;
 	// REAL tpz = fabs(z.z);
 	// if (tpz < -tp && tpz > tp) tpz = (tpz > 0) ? z.z += 100000.0 : z.z -= 100000.0;
 	if (r > fractal->transformCommon.scale2) z.z += 100000.0;

@@ -21,8 +21,8 @@ REAL4 TransfDIFSTubeIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			&& aux->i >= fractal->transformCommon.startIterationsT
 			&& aux->i < fractal->transformCommon.stopIterationsT)
 	{
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fractal->transformCommon.scale1;
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 
 		if (fractal->transformCommon.functionEnabledxFalse) z.x = fabs(z.x);
 		if (fractal->transformCommon.functionEnabledyFalse) z.y = fabs(z.y);
@@ -140,7 +140,7 @@ REAL4 TransfDIFSTubeIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	cylD = min(max(cylR, cylH), 0.0) + cylD;
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, cylD / (aux->DE + fractal->analyticDE.offset1));
+	aux->dist = min(aux->dist, cylD / (aux->DE + FRACTAL_DE_OFFSET1));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

@@ -98,10 +98,10 @@ REAL4 TransfSphericalOffsetVCLIteration(REAL4 z, __global sFractalCl *fractal, s
 	z *= 1.0 + para / -div;
 
 	// post scale
-	z *= fractal->transformCommon.scale;
-	aux->DE = aux->DE * fractal->transformCommon.scale + 1.0;
+	z *= FRACTAL_TC_SCALE;
+	aux->DE = aux->DE * FRACTAL_TC_SCALE + 1.0;
 
 	// DE tweak
-	aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

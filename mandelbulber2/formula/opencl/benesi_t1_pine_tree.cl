@@ -93,8 +93,8 @@ REAL4 BenesiT1PineTreeIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			&& aux->i >= fractal->transformCommon.startIterationsD
 			&& aux->i < fractal->transformCommon.stopIterationsD)
 	{
-		z = (REAL4){z.x * native_cos(z.y * fractal->transformCommon.scale1),
-					z.x * native_sin(z.y * fractal->transformCommon.scale1),
+		z = (REAL4){z.x * native_cos(z.y * FRACTAL_TC_SCALE1),
+					z.x * native_sin(z.y * FRACTAL_TC_SCALE1),
 					z.z * fractal->transformCommon.scaleC1, z.w}
 				* fractal->transformCommon.scaleA1;
 		aux->DE *= fabs(fractal->transformCommon.scaleA1);

@@ -38,8 +38,8 @@ REAL4 MandelboxMengerIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			REAL mValue = fractal->mandelbox.foldingValue;
 			if (dim == 2)
 			{
-				mLimit *= fractal->transformCommon.scale1;
-				mValue *= fractal->transformCommon.scale1;
+				mLimit *= FRACTAL_TC_SCALE1;
+				mValue *= FRACTAL_TC_SCALE1;
 			}
 
 			if (*rotDim > mLimit)
@@ -75,8 +75,8 @@ REAL4 MandelboxMengerIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 				z.y = sign(z.y) * fractal->mandelbox.foldingValue - z.y;
 				colorAdd += fractal->mandelbox.color.factor.y;
 			}
-			REAL zLimit = fractal->mandelbox.foldingLimit * fractal->transformCommon.scale1;
-			REAL zValue = fractal->mandelbox.foldingValue * fractal->transformCommon.scale1;
+			REAL zLimit = fractal->mandelbox.foldingLimit * FRACTAL_TC_SCALE1;
+			REAL zValue = fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1;
 			if (fabs(z.z) > zLimit)
 			{
 				z.z = sign(z.z) * zValue - z.z;
@@ -201,7 +201,7 @@ REAL4 MandelboxMengerIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 		}
 	}
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	aux->color += colorAdd;
 	return z;

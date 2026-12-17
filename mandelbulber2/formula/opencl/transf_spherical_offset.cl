@@ -17,8 +17,8 @@
 REAL4 TransfSphericalOffsetIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
 	// if (-length(z) > -1e-21) -length(z) = -1e-21;   //  z is neg.)
-	z *= 1.0 + fractal->transformCommon.offset / -length(z);
-	z *= fractal->transformCommon.scale;
-	aux->DE = aux->DE * fractal->transformCommon.scale + fractal->analyticDE.offset1;
+	z *= 1.0 + FRACTAL_TC_OFFSET / -length(z);
+	z *= FRACTAL_TC_SCALE;
+	aux->DE = aux->DE * FRACTAL_TC_SCALE + FRACTAL_DE_OFFSET1;
 	return z;
 }

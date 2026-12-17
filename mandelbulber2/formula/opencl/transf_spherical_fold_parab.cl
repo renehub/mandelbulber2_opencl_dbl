@@ -51,12 +51,12 @@ REAL4 TransfSphericalFoldParabIteration(REAL4 z, __global sFractalCl *fractal, s
 	{
 		rr = dot(z, z);
 		z += fractal->mandelbox.offset;
-		z *= fractal->transformCommon.scale;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) + 1.0;
+		z *= FRACTAL_TC_SCALE;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) + 1.0;
 		REAL maxScale = fractal->transformCommon.scale4;
 		REAL midPoint = (maxScale - 1.0) * 0.5;
 		rr += fractal->transformCommon.offset0;
-		REAL maxR2 = fractal->transformCommon.scale1;
+		REAL maxR2 = FRACTAL_TC_SCALE1;
 		REAL halfMax = maxR2 * 0.5;
 		REAL factor = midPoint / (halfMax * halfMax);
 
@@ -94,7 +94,7 @@ REAL4 TransfSphericalFoldParabIteration(REAL4 z, __global sFractalCl *fractal, s
 			useScale += aux->actualScaleA;
 			z *= useScale;
 
-			aux->DE = aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE = aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 
 			// update actualScale for next iteration
 			REAL vary = fractal->transformCommon.scaleVary0
@@ -110,14 +110,14 @@ REAL4 TransfSphericalFoldParabIteration(REAL4 z, __global sFractalCl *fractal, s
 			{
 				z *= useScale;
 				aux->DE =
-					aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+					aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 			}
 		}
 	}
 	else
 	{
 		z *= useScale;
-		aux->DE = aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA

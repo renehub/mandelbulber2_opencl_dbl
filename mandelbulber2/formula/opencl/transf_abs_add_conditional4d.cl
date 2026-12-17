@@ -42,6 +42,6 @@ REAL4 TransfAbsAddConditional4dIteration(REAL4 z, __global sFractalCl *fractal, 
 					* (fractal->transformCommon.offset1111.w - fabs(z.w)
 						 + fabs(z.w) * fractal->transformCommon.scale0000.w);
 	}
-	aux->DE *= fractal->analyticDE.scale1; // DE tweak
+	aux->DE *= FRACTAL_DE_SCALE1; // DE tweak
 	return z;
 }

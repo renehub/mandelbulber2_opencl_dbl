@@ -22,11 +22,11 @@ REAL4 IqBulbIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux
 	REAL wi = atan2(z.x, z.z);
 
 	// scale and rotate the point
-	wr = PowR(wr, fractal->transformCommon.pwr8 - 1.0);
-	aux->DE = wr * aux->DE * fractal->transformCommon.pwr8 + 1.0;
+	wr = PowR(wr, FRACTAL_PWR8 - 1.0);
+	aux->DE = wr * aux->DE * FRACTAL_PWR8 + 1.0;
 	wr *= aux->r;
-	wo *= fractal->transformCommon.pwr8;
-	wi *= fractal->transformCommon.pwr8a;
+	wo *= FRACTAL_PWR8;
+	wi *= FRACTAL_PWR8a;
 
 	// convert back to cartesian coordinates
 	z.x = native_sin(wo) * native_sin(wi);

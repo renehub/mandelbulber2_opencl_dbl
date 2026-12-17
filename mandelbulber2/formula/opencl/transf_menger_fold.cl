@@ -71,8 +71,8 @@ REAL4 TransfMengerFoldIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			if (!fractal->analyticDE.enabledFalse)
 				aux->DE *= fractal->transformCommon.scale3;
 			else
-				aux->DE = aux->DE * fractal->transformCommon.scale3 * fractal->analyticDE.scale1
-									+ fractal->analyticDE.offset0;
+				aux->DE = aux->DE * fractal->transformCommon.scale3 * FRACTAL_DE_SCALE1
+									+ FRACTAL_DE_OFFSET0;
 		}
 	}
 	return z;

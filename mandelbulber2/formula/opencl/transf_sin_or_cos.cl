@@ -41,19 +41,19 @@ REAL4 TransfSinOrCosIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			trigZ.z = native_cos(scaleZ.z);
 	}
 
-	z = trigZ * fractal->transformCommon.scale;
+	z = trigZ * FRACTAL_TC_SCALE;
 	if (fractal->transformCommon.functionEnabledFalse)
 	{
-		z.x = z.x * fractal->transformCommon.scale / (fabs(oldZ.x) + 1.0);
-		z.y = z.y * fractal->transformCommon.scale / (fabs(oldZ.y) + 1.0);
-		z.z = z.z * fractal->transformCommon.scale / (fabs(oldZ.z) + 1.0);
+		z.x = z.x * FRACTAL_TC_SCALE / (fabs(oldZ.x) + 1.0);
+		z.y = z.y * FRACTAL_TC_SCALE / (fabs(oldZ.y) + 1.0);
+		z.z = z.z * FRACTAL_TC_SCALE / (fabs(oldZ.z) + 1.0);
 		// aux->DE = aux->DE * length(z) / length(oldZ);
 	}
-	//   if z == oldZ    z = oldZ * fractal->transformCommon.scale;
+	//   if z == oldZ    z = oldZ * FRACTAL_TC_SCALE;
 	if (!fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) + 1.0;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) + 1.0;
 	else
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) * fractal->analyticDE.scale1
-							+ fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) * FRACTAL_DE_SCALE1
+							+ FRACTAL_DE_OFFSET1;
 	return z;
 }

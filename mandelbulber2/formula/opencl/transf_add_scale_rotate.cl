@@ -17,13 +17,13 @@ REAL4 TransfAddScaleRotateIteration(REAL4 z, __global sFractalCl *fractal, sExte
 {
 	z += fractal->transformCommon.additionConstant000;
 
-	z *= fractal->transformCommon.scale1;
+	z *= FRACTAL_TC_SCALE1;
 
 	if (!fractal->analyticDE.enabledFalse)
-		aux->DE *= fabs(fractal->transformCommon.scale1);
+		aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	else
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale1) * fractal->analyticDE.scale1
-							+ fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE1) * FRACTAL_DE_SCALE1
+							+ FRACTAL_DE_OFFSET1;
 
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 

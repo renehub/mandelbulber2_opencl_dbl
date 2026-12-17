@@ -25,7 +25,7 @@ REAL4 PseudoKleinianMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	{
 		z.y = fabs(z.y);
 		z.z = fabs(z.z);
-		REAL dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+		REAL dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 		REAL t = max(0.0, dot1);
 		z.x -= t * -SQRT_3_F;
 		z.y = fabs(z.y - t);
@@ -160,7 +160,7 @@ REAL4 PseudoKleinianMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		if (fractal->transformCommon.functionEnabledNFalse) z.z = -z.z;
 
 		aux->DE *= k + fractal->analyticDE.tweak005;
-		aux->pseudoKleinianDE = fractal->analyticDE.scale1; // pK DE
+		aux->pseudoKleinianDE = FRACTAL_DE_SCALE1; // pK DE
 	}
 
 	if (fractal->transformCommon.functionEnabledAyFalse
@@ -179,7 +179,7 @@ REAL4 PseudoKleinianMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		z *= k;
 		if (fractal->transformCommon.functionEnabledKFalse) z.x = -z.x;
 		aux->DE *= k + fractal->analyticDE.tweak005;
-		aux->pseudoKleinianDE = fractal->analyticDE.scale1; // pK DE
+		aux->pseudoKleinianDE = FRACTAL_DE_SCALE1; // pK DE
 	}
 
 	z += fractal->transformCommon.additionConstant000;

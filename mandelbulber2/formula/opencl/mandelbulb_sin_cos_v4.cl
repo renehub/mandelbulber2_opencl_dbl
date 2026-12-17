@@ -75,16 +75,16 @@ REAL4 MandelbulbSinCosV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 	else
 	{
 		temp = acos(th);
-		th = temp + (asin(th) - temp) * fractal->transformCommon.scale1;
+		th = temp + (asin(th) - temp) * FRACTAL_TC_SCALE1;
 	}
 
 	th =
-		(th + fractal->bulb.betaAngleOffset) * (fractal->bulb.power + fractal->transformCommon.offset0);
+		(th + fractal->bulb.betaAngleOffset) * (FRACTAL_BULB_POWER + fractal->transformCommon.offset0);
 	ph = (ph + fractal->bulb.alphaAngleOffset)
-			 * (fractal->bulb.power + fractal->transformCommon.offsetA0);
+			 * (FRACTAL_BULB_POWER + fractal->transformCommon.offsetA0);
 
-	REAL rp = PowR(aux->r, (fractal->bulb.power - 1.0) * fractal->transformCommon.scaleA1);
-	aux->DE = aux->DE * rp * fabs(fractal->bulb.power) + 1.0;
+	REAL rp = PowR(aux->r, (FRACTAL_BULB_POWER - 1.0) * fractal->transformCommon.scaleA1);
+	aux->DE = aux->DE * rp * fabs(FRACTAL_BULB_POWER) + 1.0;
 	rp *= aux->r * fractal->transformCommon.scaleB1;
 
 	// polar to cartesian
@@ -141,7 +141,7 @@ REAL4 MandelbulbSinCosV4Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	}
 
 	if (fractal->transformCommon.functionEnabledCFalse)

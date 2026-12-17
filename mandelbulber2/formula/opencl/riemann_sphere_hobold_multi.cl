@@ -113,7 +113,7 @@ REAL4 RiemannSphereHoboldMultiIteration(REAL4 z, __global sFractalCl *fractal, s
 	z.z = n2y * (1.0 - z.y) / n2z;
 
 	// raise original length to the power, then add constant
-	z *= PowR(aux->r, fractal->transformCommon.pwr8 / 2.0);
+	z *= PowR(aux->r, FRACTAL_PWR8 / 2.0);
 
 	z += fractal->transformCommon.additionConstant000;
 
@@ -122,8 +122,8 @@ REAL4 RiemannSphereHoboldMultiIteration(REAL4 z, __global sFractalCl *fractal, s
 	if (fractal->analyticDE.enabled)
 	{
 		aux->DE =
-			fractal->analyticDE.offset1 + aux->DE * fabs(fractal->transformCommon.scale08) / aux->r;
-		aux->DE *= 8.0 * fractal->analyticDE.scale1 * length(z) / aux->r;
+			FRACTAL_DE_OFFSET1 + aux->DE * fabs(fractal->transformCommon.scale08) / aux->r;
+		aux->DE *= 8.0 * FRACTAL_DE_SCALE1 * length(z) / aux->r;
 	}
 	return z;
 }

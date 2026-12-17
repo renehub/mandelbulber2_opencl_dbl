@@ -52,11 +52,11 @@ REAL4 MandelbulbMultiIteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	else
 		ph0 += atan2(v.y, v.z);
 
-	REAL rp = PowR(aux->r, fractal->bulb.power - 1.0);
-	REAL th = th0 * fractal->bulb.power * fractal->transformCommon.scaleA1;
-	REAL ph = ph0 * fractal->bulb.power * fractal->transformCommon.scaleB1;
+	REAL rp = PowR(aux->r, FRACTAL_BULB_POWER - 1.0);
+	REAL th = th0 * FRACTAL_BULB_POWER * fractal->transformCommon.scaleA1;
+	REAL ph = ph0 * FRACTAL_BULB_POWER * fractal->transformCommon.scaleB1;
 
-	aux->DE = rp * aux->DE * fractal->bulb.power + 1.0;
+	aux->DE = rp * aux->DE * FRACTAL_BULB_POWER + 1.0;
 	rp *= aux->r;
 
 	if (fractal->transformCommon.functionEnabledxFalse)

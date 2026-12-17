@@ -208,6 +208,6 @@ REAL4 AboxDonut4dV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 
 	// DE tweak
 	if (fractal->analyticDE.enabled)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

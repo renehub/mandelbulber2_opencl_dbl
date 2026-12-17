@@ -40,7 +40,7 @@ REAL4 TransfDIFSPrismV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	{
 		tp = absZ;
 		if (fractal->transformCommon.functionEnabledCxFalse) tp *= tp;
-		zc.y += tp * fractal->transformCommon.scale0;
+		zc.y += tp * FRACTAL_TC_SCALE0;
 	}
 
 	if (fractal->transformCommon.functionEnabledNFalse)
@@ -67,7 +67,7 @@ REAL4 TransfDIFSPrismV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	REAL priD = max(fabs(zc.x) - len, priX);
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, priD / (aux->DE + fractal->analyticDE.offset0));
+	aux->dist = min(aux->dist, priD / (aux->DE + FRACTAL_DE_OFFSET0));
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist
 			&& aux->i >= fractal->foldColor.startIterationsA

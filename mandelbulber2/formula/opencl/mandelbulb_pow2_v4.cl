@@ -87,7 +87,7 @@ REAL4 MandelbulbPow2V4Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	REAL4 f = z;
 	REAL4 g = z;
 
-	aux->DE = aux->DE * fractal->transformCommon.scale2 * aux->r + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * fractal->transformCommon.scale2 * aux->r + FRACTAL_DE_OFFSET1;
 
 	// function pairs
 	//  1. f_A, g_A - aka spherical representation 3D
@@ -221,7 +221,7 @@ REAL4 MandelbulbPow2V4Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 			&& aux->i >= fractal->transformCommon.startIterationsP
 			&& aux->i < fractal->transformCommon.stopIterationsP)
 	{
-		z.z *= fractal->transformCommon.scale1;
+		z.z *= FRACTAL_TC_SCALE1;
 	}
 
 	if (fractal->transformCommon.functionEnabledSFalse

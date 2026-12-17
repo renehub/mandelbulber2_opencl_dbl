@@ -55,8 +55,8 @@ REAL4 TransfJuliaboxIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	if (aux->i >= fractal->transformCommon.startIterationsE
 			&& aux->i < fractal->transformCommon.stopIterationsE)
 	{
-		z *= fractal->transformCommon.scale1;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale1) + fractal->analyticDE.offset0;
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE1) + FRACTAL_DE_OFFSET0;
 	}
 
 	// rotation

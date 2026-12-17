@@ -103,8 +103,8 @@ REAL4 TransfSincosHelixIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		z.z = temp;
 	}
 
-	z *= fractal->transformCommon.scale1;
-	aux->DE = fabs(aux->DE * fractal->transformCommon.scale1);
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE = fabs(aux->DE * FRACTAL_TC_SCALE1);
 
 	if (!fractal->transformCommon.functionEnabledOFalse)
 		ang = atan2(z.x, z.y);
@@ -191,7 +191,7 @@ REAL4 TransfSincosHelixIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 	// Analytic DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// aux->color
 	if (fractal->foldColor.auxColorEnabled)

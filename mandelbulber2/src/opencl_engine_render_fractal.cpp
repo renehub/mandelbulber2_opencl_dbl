@@ -1680,12 +1680,44 @@ void cOpenClEngineRenderFractal::SetParameters(
 	// If none of the used formulas reads aux->r, the iteration loop only needs
 	// the radius for the bailout comparison (and once after the loop for DE).
 	// Squared-radius tracking then avoids one sqrt per fractal iteration.
+	struct sFormulaConstSpec
+	{
+		QString macroName;
+		QString defineName;
+		std::function<double(const sFractal &)> getter;
+		QStringList formulas;
+		double value = 0.0;
+		bool seen = false;
+		bool uniform = true;
+	};
+	std::vector<sFormulaConstSpec> constSpecs = {
+		{"FRACTAL_BULB_POWER", "BULB_POWER_CONST",
+			[](const sFractal &f) { return f.bulb.power; }, {}},
+		{"FRACTAL_PWR8", "PWR8_CONST",
+			[](const sFractal &f) { return f.transformCommon.pwr8; }, {}},
+		{"FRACTAL_DE_SCALE1", "DE_SCALE1_CONST",
+			[](const sFractal &f) { return f.analyticDE.scale1; }, {}},
+		{"FRACTAL_DE_OFFSET0", "DE_OFFSET0_CONST",
+			[](const sFractal &f) { return f.analyticDE.offset0; }, {}},
+		{"FRACTAL_DE_OFFSET1", "DE_OFFSET1_CONST",
+			[](const sFractal &f) { return f.analyticDE.offset1; }, {}},
+		{"FRACTAL_TC_SCALE", "TC_SCALE_CONST",
+			[](const sFractal &f) { return f.transformCommon.scale; }, {}},
+		{"FRACTAL_TC_SCALE0", "TC_SCALE0_CONST",
+			[](const sFractal &f) { return f.transformCommon.scale0; }, {}},
+		{"FRACTAL_TC_SCALE1", "TC_SCALE1_CONST",
+			[](const sFractal &f) { return f.transformCommon.scale1; }, {}},
+		{"FRACTAL_TC_OFFSET", "TC_OFFSET_CONST",
+			[](const sFractal &f) { return f.transformCommon.offset; }, {}},
+	};
+
 	bool formulasReadAuxRadius = false;
 	for (const QString &formulaName : listOfUsedFormulas)
 	{
 		if (formulaName.isEmpty() || formulaName == "none") continue;
 		QString formulaPath;
-		if (formulaName.startsWith("custom"))
+		const bool isCustom = formulaName.startsWith("custom");
+		if (isCustom)
 		{
 			formulaPath = systemDirectories.GetOpenCLTempFolder() + QDir::separator() + formulaName
 										+ ".cl";
@@ -1695,15 +1727,62 @@ void cOpenClEngineRenderFractal::SetParameters(
 			formulaPath = systemDirectories.sharedDir + "formula" + QDir::separator() + "opencl"
 										+ QDir::separator() + formulaName + ".cl";
 		}
-		if (LoadUtf8TextFromFile(formulaPath).contains("aux->r"))
+		const QString formulaSource = LoadUtf8TextFromFile(formulaPath);
+		if (formulaSource.contains("aux->r")) formulasReadAuxRadius = true;
+		if (!isCustom)
 		{
-			formulasReadAuxRadius = true;
-			break;
+			for (sFormulaConstSpec &spec : constSpecs)
+			{
+				if (formulaSource.contains(spec.macroName)) spec.formulas.append(formulaName);
+			}
 		}
 	}
 	if (doublePrecisionMode && !formulasReadAuxRadius
 			&& !paramRender->common.foldings.sphericalEnable)
 		definesCollector += " -DNO_AUX_RADIUS_IN_FORMULAS";
+
+	// Compile-time specialization of uniform hot formula scalars. Only emit a
+	// constant when every formula instance that uses the field agrees on its
+	// value, so hybrid scenes with differing parameters keep the field reads.
+	if (std::any_of(constSpecs.begin(), constSpecs.end(),
+				[](const sFormulaConstSpec &spec) { return !spec.formulas.isEmpty(); }))
+	{
+		for (int sq = 0; sq < fractals->GetNumberOfSequences(); sq++)
+		{
+			const cHybridFractalSequences::sSequence *sequence = fractals->GetSequence(sq);
+			for (int f = 0; f < sequence->numberOfFractalsInTheSequence; f++)
+			{
+				const cHybridFractalSequences::sFractalData &fd = sequence->fractData[f];
+				if (fd.fractalFormulaObject == nullptr) continue;
+				const QString name = QString::fromStdString(fd.fractalFormulaObject->getInternalName());
+				for (sFormulaConstSpec &spec : constSpecs)
+				{
+					if (!spec.formulas.contains(name)) continue;
+					const double value = spec.getter(fd.fractalParameters);
+					if (!spec.seen)
+					{
+						spec.value = value;
+						spec.seen = true;
+					}
+					else if (value != spec.value)
+						spec.uniform = false;
+				}
+			}
+		}
+		auto formatConstant = [](double value) {
+			QString text = QString::number(value, 'g', 17);
+			if (!text.contains('.') && !text.contains('e') && !text.contains('E')) text += ".0";
+			return text;
+		};
+		for (const sFormulaConstSpec &spec : constSpecs)
+		{
+			if (spec.seen && spec.uniform)
+			{
+				definesCollector +=
+					" -D" + spec.defineName + "=" + formatConstant(spec.value);
+			}
+		}
+	}
 
 	if (paramRender->common.foldings.boxEnable) definesCollector += " -DBOX_FOLDING";
 	if (paramRender->common.foldings.sphericalEnable) definesCollector += " -DSPHERICAL_FOLDING";

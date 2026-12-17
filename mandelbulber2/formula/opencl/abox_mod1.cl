@@ -43,9 +43,9 @@ REAL4 AboxMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 
 	if (fractal->transformCommon.functionEnabledz)
 	{
-		z.z = fractal->mandelbox.foldingValue * fractal->transformCommon.scale1
+		z.z = fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1
 					- fabs(fabs(z.z + fractal->transformCommon.additionConstant000.z)
-								 - fractal->mandelbox.foldingValue * fractal->transformCommon.scale1)
+								 - fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1)
 					- fabs(fractal->transformCommon.additionConstant000.z);
 		if (z.z != oldZ.z) aux->color += fractal->mandelbox.color.factor.z;
 	}

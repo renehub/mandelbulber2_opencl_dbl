@@ -22,7 +22,7 @@ REAL4 RiemannSphereMsltoeIteration(REAL4 z, __global sFractalCl *fractal, sExten
 
 	REAL r = aux->r;
 	// if (r < 1e-21) r = 1e-21;
-	z *= fractal->transformCommon.scale / r;
+	z *= FRACTAL_TC_SCALE / r;
 
 	REAL q = 1.0 / (1.0 - z.z);
 	REAL s = z.x * q;

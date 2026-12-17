@@ -79,7 +79,7 @@ REAL4 TransfAddExp2ZIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		if (fractal->transformCommon.functionEnabled)
 		{
 			tempS = fabs(z);
-			REAL4 tempT = tempS * -fractal->transformCommon.scale0;
+			REAL4 tempT = tempS * -FRACTAL_TC_SCALE0;
 			tempS.x = exp2(tempT.x) - 1.0;
 			tempS.y = exp2(tempT.y) - 1.0;
 			tempS.z = exp2(tempT.z) - 1.0;
@@ -91,7 +91,7 @@ REAL4 TransfAddExp2ZIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		else if (fractal->transformCommon.functionEnabledFalse)
 		{
 			tempS = fabs(z);
-			REAL4 tempT = tempS * -fractal->transformCommon.scale0;
+			REAL4 tempT = tempS * -FRACTAL_TC_SCALE0;
 			tempS.x = exp2(tempT.x) - 1.0;
 			tempS.y = exp2(tempT.y) - 1.0;
 			tempS.z = exp2(tempT.z) - 1.0;
@@ -102,14 +102,14 @@ REAL4 TransfAddExp2ZIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		}
 		else
 		{
-			REAL4 tempR = z * fractal->transformCommon.scale0;
+			REAL4 tempR = z * FRACTAL_TC_SCALE0;
 			z.x += exp2(tempR.x) - 1.0;
 			z.y += exp2(tempR.y) - 1.0;
 			z.z += exp2(tempR.z) - 1.0;
 		}
 	}
 	if (fractal->transformCommon.functionEnabledByFalse)
-		aux->DE = aux->DE + exp2(aux->DE * -fractal->transformCommon.scale0) - 1.0;
-	aux->DE *= fractal->analyticDE.scale1; // DE tweak
+		aux->DE = aux->DE + exp2(aux->DE * -FRACTAL_TC_SCALE0) - 1.0;
+	aux->DE *= FRACTAL_DE_SCALE1; // DE tweak
 	return z;
 }

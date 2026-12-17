@@ -164,7 +164,7 @@ REAL4 TransfDIFSTorusMengerIteration(REAL4 z, __global sFractalCl *fractal, sExt
 	}
 
 	rDE -= fractal->transformCommon.offset0005;
-	rDE = rDE / (aux->DE + fractal->analyticDE.offset0);
+	rDE = rDE / (aux->DE + FRACTAL_DE_OFFSET0);
 	REAL colDist = aux->dist;
 	aux->dist = min(aux->dist, rDE);
 

@@ -19,7 +19,7 @@
 REAL4 MandelbulbKosalosV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
 	REAL4 c = aux->const_c;
-	REAL power = fractal->bulb.power;
+	REAL power = FRACTAL_BULB_POWER;
 
 	REAL4 diffVec = (REAL4){0.001, 0.001, 0.001, 0.0} + aux->c - z;
 	aux->c = z;
@@ -94,6 +94,6 @@ REAL4 MandelbulbKosalosV2Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 		else
 			z += (REAL4){c.y, c.x, c.z, 0.0};
 	}
-	aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

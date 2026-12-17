@@ -27,7 +27,7 @@ REAL4 MengerSmoothMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	if (fractal->transformCommon.functionEnabledFFalse)
 	{
 		z = fabs(z);
-		t = fractal->transformCommon.offset;
+		t = FRACTAL_TC_OFFSET;
 		z += (REAL4){t, t, t, 0.0};
 	}
 
@@ -83,9 +83,9 @@ REAL4 MengerSmoothMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 		REAL4 zA = (aux->i == fractal->transformCommon.intA) ? z : (REAL4){0, 0, 0, 0};
 		REAL4 zB = (aux->i == fractal->transformCommon.intB) ? z : (REAL4){0, 0, 0, 0};
 
-		z = (z * fractal->transformCommon.scale1) + (zA * fractal->transformCommon.offsetA0)
+		z = (z * FRACTAL_TC_SCALE1) + (zA * fractal->transformCommon.offsetA0)
 				+ (zB * fractal->transformCommon.offsetB0);
-		aux->DE *= fractal->transformCommon.scale1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 	}
 	return z;
 }

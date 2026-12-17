@@ -153,12 +153,12 @@ REAL4 Menger4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 		REAL4 zA4 = (aux->i == fractal->transformCommon.intA) ? z : (REAL4){0, 0, 0, 0};
 		REAL4 zB4 = (aux->i == fractal->transformCommon.intB) ? z : (REAL4){0, 0, 0, 0};
 
-		z = (z * fractal->transformCommon.scale) + (zA4 * fractal->transformCommon.offset)
+		z = (z * FRACTAL_TC_SCALE) + (zA4 * FRACTAL_TC_OFFSET)
 				+ (zB4 * fractal->transformCommon.offset0);
-		aux->DE *= fractal->transformCommon.scale1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 	}
 
-	aux->DE *= fractal->analyticDE.scale1;
+	aux->DE *= FRACTAL_DE_SCALE1;
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)

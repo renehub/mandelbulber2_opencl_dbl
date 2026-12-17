@@ -63,11 +63,11 @@ REAL4 MandelbulbJuliabulbIteration(REAL4 z, __global sFractalCl *fractal, sExten
 		else
 			ph0 += atan(v.y / v.z);
 
-		REAL rp = PowR(aux->r, fractal->bulb.power - 1.0);
-		REAL th = th0 * fractal->bulb.power * fractal->transformCommon.scaleA1;
-		REAL ph = ph0 * fractal->bulb.power * fractal->transformCommon.scaleB1;
+		REAL rp = PowR(aux->r, FRACTAL_BULB_POWER - 1.0);
+		REAL th = th0 * FRACTAL_BULB_POWER * fractal->transformCommon.scaleA1;
+		REAL ph = ph0 * FRACTAL_BULB_POWER * fractal->transformCommon.scaleB1;
 
-		aux->DE = rp * aux->DE * fractal->bulb.power + 1.0;
+		aux->DE = rp * aux->DE * FRACTAL_BULB_POWER + 1.0;
 		rp *= aux->r;
 
 		if (fractal->transformCommon.functionEnabledxFalse)
@@ -148,7 +148,7 @@ REAL4 MandelbulbJuliabulbIteration(REAL4 z, __global sFractalCl *fractal, sExten
 		REAL m = 1.0 - z2.z / rr;
 		REAL4 temp;
 		temp.x = (z2.x - z2.y) * m;
-		temp.y = 2.0 * z.x * z.y * m * fractal->transformCommon.scale; // scaling y;;
+		temp.y = 2.0 * z.x * z.y * m * FRACTAL_TC_SCALE; // scaling y;;
 		temp.z = 2.0 * z.z * native_sqrt(z2.x + z2.y);
 		temp.w = z.w;
 		z = temp + fractal->transformCommon.additionConstant000;
@@ -192,9 +192,9 @@ REAL4 MandelbulbJuliabulbIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	REAL lengthTempZ = -length(z);
 	// if (lengthTempZ > -1e-21)
 	//	lengthTempZ = -1e-21;   //  z is neg.)
-	z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
+	z *= 1.0 + FRACTAL_TC_OFFSET / lengthTempZ;
 	// scale
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fabs(fractal->transformCommon.scale1);
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	return z;
 }

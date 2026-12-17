@@ -35,13 +35,13 @@ REAL4 TestingTransform2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 	if (fractal->transformCommon.functionEnabledAFalse)
 	{
-		if (trr < fractal->transformCommon.scale1)
+		if (trr < FRACTAL_TC_SCALE1)
 		{
 			tp = min(1.0 / trr, fractal->transformCommon.scale4);
 		}
 		else
 		{
-			tp = fractal->transformCommon.scale1;
+			tp = FRACTAL_TC_SCALE1;
 		}
 	}
 
@@ -51,26 +51,26 @@ REAL4 TestingTransform2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 				 + native_sin(trr * M_PI_F * fractal->transformCommon.scaleB1)
 						 * fractal->transformCommon.scaleC1
 				 + fractal->transformCommon.offset1;
-		tp = min(max(1.0 / tp, fractal->transformCommon.scale1), fractal->transformCommon.scale4);
+		tp = min(max(1.0 / tp, FRACTAL_TC_SCALE1), fractal->transformCommon.scale4);
 	}
 	/*	if (trr < fractal->transformCommon.scale4)
 		{
-			tp = fractal->transformCommon.scale4 / fractal->transformCommon.scale1;
+			tp = fractal->transformCommon.scale4 / FRACTAL_TC_SCALE1;
 		}
-		else if (trr < fractal->transformCommon.scale1)
+		else if (trr < FRACTAL_TC_SCALE1)
 		{
-			tp = 1.0 / fractal->transformCommon.scale1 / trr;
+			tp = 1.0 / FRACTAL_TC_SCALE1 / trr;
 		}
 	}*/
 
 	if (fractal->transformCommon.functionEnabledJFalse)
 	{
-		tp = min(max(1.0 / trr, fractal->transformCommon.scale1), fractal->transformCommon.scale4);
+		tp = min(max(1.0 / trr, FRACTAL_TC_SCALE1), fractal->transformCommon.scale4);
 	}
 
 	if (fractal->transformCommon.functionEnabledMFalse)
 	{
-		tp = 1.0 / trr + fractal->transformCommon.scale1;
+		tp = 1.0 / trr + FRACTAL_TC_SCALE1;
 		tp = min(tp, fractal->transformCommon.scale4);
 	}
 
@@ -111,6 +111,6 @@ REAL4 TestingTransform2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 	// DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

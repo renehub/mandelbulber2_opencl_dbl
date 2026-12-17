@@ -54,12 +54,12 @@ REAL4 MsltoeToroidalV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	r = r + (aux->r - r) * fractal->transformCommon.offsetR0;
 
-	REAL rp = PowR(r, fractal->bulb.power - 1.0) / fractal->transformCommon.scaleB1;
-	aux->DE = rp * aux->DE * (fractal->bulb.power + fractal->analyticDE.offset0) + 1.0;
+	REAL rp = PowR(r, FRACTAL_BULB_POWER - 1.0) / fractal->transformCommon.scaleB1;
+	aux->DE = rp * aux->DE * (FRACTAL_BULB_POWER + FRACTAL_DE_OFFSET0) + 1.0;
 	rp *= r;
 
-	phi *= fractal->transformCommon.pwr8;
-	theta *= fractal->bulb.power;
+	phi *= FRACTAL_PWR8;
+	theta *= FRACTAL_BULB_POWER;
 
 	// convert back to cartesian coordinates
 	if (!fractal->transformCommon.functionEnabledSwFalse)
@@ -77,16 +77,16 @@ REAL4 MsltoeToroidalV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	z.z = rp * native_sin(phi);
 	z.z *= fractal->transformCommon.scaleNeg1;
 
-	aux->DE *= fractal->analyticDE.scale1;
+	aux->DE *= FRACTAL_DE_SCALE1;
 
 	if (fractal->transformCommon.functionEnabledAxFalse) // spherical offset
 	{
 		// REAL lengthTempZ = -CalcRadius(z);
 		//  if (lengthTempZ > -1e-21) lengthTempZ = -1e-21;   //  z is neg.)
-		z *= 1.0 - fractal->transformCommon.offset / CalcRadius(z);
-		// aux->DE = aux->DE * fabs(1.0 + fractal->transformCommon.offset / -CalcRadius(z));
-		z *= fractal->transformCommon.scale;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale);
+		z *= 1.0 - FRACTAL_TC_OFFSET / CalcRadius(z);
+		// aux->DE = aux->DE * fabs(1.0 + FRACTAL_TC_OFFSET / -CalcRadius(z));
+		z *= FRACTAL_TC_SCALE;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE);
 	}
 	// then add Cpixel constant vector
 

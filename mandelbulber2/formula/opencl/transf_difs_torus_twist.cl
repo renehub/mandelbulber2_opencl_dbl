@@ -88,7 +88,7 @@ REAL4 TransfDIFSTorusTwistIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	REAL lenZ = fractal->transformCommon.offsetp1;
 
 	if (fractal->transformCommon.functionEnabledMFalse) // y face
-		lenY += d.z * fractal->transformCommon.scale0;
+		lenY += d.z * FRACTAL_TC_SCALE0;
 	if (fractal->transformCommon.functionEnabledNFalse) // z face
 		lenZ += d.z * fractal->transformCommon.scale3D000.x;
 	if (fractal->transformCommon.functionEnabledOFalse) // y axis
@@ -100,7 +100,7 @@ REAL4 TransfDIFSTorusTwistIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	d.y = max(d.y - lenY, 0.0);
 	d.z = max(d.z - lenZ, 0.0);
 	aux->DE0 =
-		length(d) / (aux->DE + fractal->analyticDE.offset0) - fractal->transformCommon.offset0005;
+		length(d) / (aux->DE + FRACTAL_DE_OFFSET0) - fractal->transformCommon.offset0005;
 
 	// clip
 	if (fractal->transformCommon.functionEnabledEFalse)

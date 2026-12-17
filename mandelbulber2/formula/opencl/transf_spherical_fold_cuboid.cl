@@ -21,7 +21,7 @@ REAL4 TransfSphericalFoldCuboidIteration(REAL4 z, __global sFractalCl *fractal, 
 	REAL4 R2;
 	REAL minR2 = fractal->transformCommon.minR2p25;
 	REAL4 limitMinR2 = fractal->transformCommon.scaleP222;
-	REAL m = fractal->transformCommon.scale;
+	REAL m = FRACTAL_TC_SCALE;
 
 	REAL rr = dot(z, z);
 	z += fractal->transformCommon.offset000;

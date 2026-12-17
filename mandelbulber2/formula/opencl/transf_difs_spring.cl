@@ -17,8 +17,8 @@ REAL4 TransfDIFSSpringIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 {
 	REAL4 zc = z;
 
-	zc *= fractal->transformCommon.scale1;
-	aux->DE *= fractal->transformCommon.scale1;
+	zc *= FRACTAL_TC_SCALE1;
+	aux->DE *= FRACTAL_TC_SCALE1;
 	zc += fractal->transformCommon.offset000;
 
 	// swap axis

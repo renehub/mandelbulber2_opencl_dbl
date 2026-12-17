@@ -50,7 +50,7 @@ REAL4 TransfBenesiCubeSphereIteration(REAL4 z, __global sFractalCl *fractal, sEx
 	if (fractal->analyticDE.enabled)
 	{
 		aux->DE =
-			aux->DE * fractal->analyticDE.scale1 * length(z) / length(oldZ) + fractal->analyticDE.offset1;
+			aux->DE * FRACTAL_DE_SCALE1 * length(z) / length(oldZ) + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

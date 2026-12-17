@@ -119,7 +119,7 @@ REAL4 SpheretreeIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	REAL d = (length(len) - 0.5);
 	// d = (native_sqrt(d + 1.0) - 1.0) * 2.0;
 	ColV.w = d;
-	d /= fractal->analyticDE.scale1 * 2.22 * aux->DE;
+	d /= FRACTAL_DE_SCALE1 * 2.22 * aux->DE;
 
 	if (!fractal->transformCommon.functionEnabledXFalse)
 		aux->dist = min(aux->dist, d);

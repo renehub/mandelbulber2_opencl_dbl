@@ -54,8 +54,8 @@ REAL4 RiemannBulbMsltoeMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 		}
 		if (fractal->transformCommon.functionEnabledxFalse)
 		{
-			z.x = fabs(native_sin(M_PI_F * z.x * fractal->transformCommon.scale1));
-			z.z = fabs(native_sin(M_PI_F * z.z * fractal->transformCommon.scale1));
+			z.x = fabs(native_sin(M_PI_F * z.x * FRACTAL_TC_SCALE1));
+			z.z = fabs(native_sin(M_PI_F * z.z * FRACTAL_TC_SCALE1));
 		}
 	}
 	return z;

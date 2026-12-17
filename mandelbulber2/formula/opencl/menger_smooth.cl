@@ -64,9 +64,9 @@ REAL4 MengerSmoothIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	{
 		REAL4 zA = (aux->i == fractal->transformCommon.intA) ? z : (REAL4){0, 0, 0, 0};
 		REAL4 zB = (aux->i == fractal->transformCommon.intB) ? z : (REAL4){0, 0, 0, 0};
-		z = (z * fractal->transformCommon.scale1) + (zA * fractal->transformCommon.offsetA0)
+		z = (z * FRACTAL_TC_SCALE1) + (zA * fractal->transformCommon.offsetA0)
 				+ (zB * fractal->transformCommon.offsetB0);
-		aux->DE *= fractal->transformCommon.scale1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 	}
 	return z;
 }

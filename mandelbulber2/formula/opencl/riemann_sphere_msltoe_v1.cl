@@ -20,7 +20,7 @@ REAL4 RiemannSphereMsltoeV1Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 {
 	REAL r = aux->r;
 	// if (r < 1e-21) r = 1e-21;
-	z *= fractal->transformCommon.scale / r;
+	z *= FRACTAL_TC_SCALE / r;
 	REAL q = 1.0 / (1.0 - z.z);
 	REAL4 t3;
 	t3.x = z.x * q;
@@ -41,8 +41,8 @@ REAL4 RiemannSphereMsltoeV1Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 
 	if (fractal->analyticDE.enabled)
 	{
-		aux->DE *= 4.0 * fractal->transformCommon.scale * length(z) / r;
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE *= 4.0 * FRACTAL_TC_SCALE * length(z) / r;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

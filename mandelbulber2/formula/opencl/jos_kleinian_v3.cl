@@ -32,7 +32,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			z *= fractal->transformCommon.maxR2d1 / rr;
 			z += fractal->transformCommon.additionConstant000 - fractal->transformCommon.offset000;
 			z *= fractal->transformCommon.scaleA1;
-			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * fractal->analyticDE.scale1
+			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * FRACTAL_DE_SCALE1
 								 * fractal->transformCommon.scaleA1;
 		}
 	}
@@ -93,7 +93,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			z *= fractal->transformCommon.maxR2d1 / rr;
 			z += fractal->transformCommon.additionConstant000 - fractal->transformCommon.offset000;
 			z *= fractal->transformCommon.scaleA1;
-			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * fractal->analyticDE.scale1
+			aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * FRACTAL_DE_SCALE1
 								 * fractal->transformCommon.scaleA1;
 		}
 	}
@@ -133,7 +133,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	{
 		REAL4 box_size = fractal->transformCommon.offset111;
 		REAL a = fractal->transformCommon.foldingValue;
-		REAL b = fractal->transformCommon.offset;
+		REAL b = FRACTAL_TC_OFFSET;
 		REAL f = sign(b);
 		z.x += box_size.x;
 		z.y += box_size.y;
@@ -148,7 +148,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			z.z = -z.z + a;
 		}
 
-		REAL useScale = fractal->transformCommon.scale1 - aux->actualScaleA;
+		REAL useScale = FRACTAL_TC_SCALE1 - aux->actualScaleA;
 		z *= useScale;
 		aux->DE = aux->DE * fabs(useScale);
 #ifndef JOS3_NO_K_UPDATE
@@ -171,7 +171,7 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	{
 		z.y = sign(z.y)
 					* (fractal->transformCommon.offset1 - fabs(z.y)
-						 + fabs(z.y) * fractal->transformCommon.scale0);
+						 + fabs(z.y) * FRACTAL_TC_SCALE0);
 	}
 #endif
 
@@ -181,8 +181,8 @@ REAL4 JosKleinianV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 
 	if (aux->i >= fractal->transformCommon.startIterationsG)
 	{
-		aux->dist = min(Ztemp + fractal->analyticDE.offset0, fractal->analyticDE.tweak005)
-								/ max(aux->DE, fractal->analyticDE.offset1);
+		aux->dist = min(Ztemp + FRACTAL_DE_OFFSET0, fractal->analyticDE.tweak005)
+								/ max(aux->DE, FRACTAL_DE_OFFSET1);
 	}
 
 #ifndef JOS3_NO_T_BLOCK

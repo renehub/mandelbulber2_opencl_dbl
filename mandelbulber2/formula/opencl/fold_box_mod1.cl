@@ -60,8 +60,8 @@ REAL4 FoldBoxMod1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			z.y = sign(z.y) * fractal->mandelbox.foldingValue - z.y;
 			colorAdd += fractal->mandelbox.color.factor.y;
 		}
-		REAL zLimit = fractal->mandelbox.foldingLimit * fractal->transformCommon.scale1;
-		REAL zValue = fractal->mandelbox.foldingValue * fractal->transformCommon.scale1;
+		REAL zLimit = fractal->mandelbox.foldingLimit * FRACTAL_TC_SCALE1;
+		REAL zValue = fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1;
 		if (fabs(z.z) > zLimit)
 		{
 			z.z = sign(z.z) * zValue - z.z;

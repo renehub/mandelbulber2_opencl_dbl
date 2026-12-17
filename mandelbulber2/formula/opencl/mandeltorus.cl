@@ -24,8 +24,8 @@ REAL4 MandeltorusIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		aux->DE *= length(z) / aux->r;
 	}
 
-	REAL power1 = fractal->transformCommon.pwr8;	// Longitude power, symmetry
-	REAL power2 = fractal->transformCommon.pwr8a; // Latitude power
+	REAL power1 = FRACTAL_PWR8;	// Longitude power, symmetry
+	REAL power2 = FRACTAL_PWR8a; // Latitude power
 
 	REAL rh = native_sqrt(z.x * z.x + z.z * z.z);
 
@@ -68,7 +68,7 @@ REAL4 MandeltorusIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 	}
 	else
 	{
-		aux->DE = temp * aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = temp * aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

@@ -30,7 +30,7 @@ REAL4 JosKleinianV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 		z += fractal->transformCommon.additionConstant000 - fractal->transformCommon.offset000;
 		z *= fractal->transformCommon.scaleA1;
 		// REAL r = native_sqrt(rr);
-		aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * fractal->analyticDE.scale1
+		aux->DE *= (fractal->transformCommon.maxR2d1 / rr) * FRACTAL_DE_SCALE1
 							 * fractal->transformCommon.scaleA1;
 	}
 
@@ -64,12 +64,12 @@ REAL4 JosKleinianV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 				trigZ.z = native_cos(scaleZ.z);
 		}
 
-		z = trigZ * fractal->transformCommon.scale;
+		z = trigZ * FRACTAL_TC_SCALE;
 		if (fractal->transformCommon.functionEnabledFalse)
 		{
-			z.x = z.x * fractal->transformCommon.scale / (fabs(oldZ.x) + 1.0);
-			z.y = z.y * fractal->transformCommon.scale / (fabs(oldZ.y) + 1.0);
-			z.z = z.z * fractal->transformCommon.scale / (fabs(oldZ.z) + 1.0);
+			z.x = z.x * FRACTAL_TC_SCALE / (fabs(oldZ.x) + 1.0);
+			z.y = z.y * FRACTAL_TC_SCALE / (fabs(oldZ.y) + 1.0);
+			z.z = z.z * FRACTAL_TC_SCALE / (fabs(oldZ.z) + 1.0);
 			// aux->DE = aux->DE * length(z) / length(oldZ);
 		}
 	}
@@ -91,7 +91,7 @@ REAL4 JosKleinianV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 			&& aux->i < fractal->transformCommon.stopIterationsF)
 	{
 		REAL a = fractal->transformCommon.foldingValue;
-		REAL b = fractal->transformCommon.offset;
+		REAL b = FRACTAL_TC_OFFSET;
 		REAL c = fractal->transformCommon.offsetA0;
 		REAL f = sign(b);
 
@@ -138,7 +138,7 @@ REAL4 JosKleinianV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	{
 		z.z = sign(z.z)
 					* (fractal->transformCommon.offset1 - fabs(z.z)
-						 + fabs(z.z) * fractal->transformCommon.scale0);
+						 + fabs(z.z) * FRACTAL_TC_SCALE0);
 	}
 	return z;
 }

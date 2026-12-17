@@ -162,7 +162,7 @@ REAL4 DIFSBoxV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *
 				&& aux->i >= fractal->transformCommon.startIterationsT
 				&& aux->i < fractal->transformCommon.stopIterationsT)
 		{
-			REAL absZZ = zc.z * zc.z * fractal->transformCommon.scale0;
+			REAL absZZ = zc.z * zc.z * FRACTAL_TC_SCALE0;
 			boxSize.x += absZZ;
 			boxSize.y += absZZ;
 		}

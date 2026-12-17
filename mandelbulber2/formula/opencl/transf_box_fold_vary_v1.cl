@@ -28,11 +28,11 @@ REAL4 TransfBoxFoldVaryV1Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 		int iterationRange =
 			fractal->transformCommon.stopIterations - fractal->transformCommon.startIterations250;
 		int currentIteration = (aux->i - fractal->transformCommon.startIterations250);
-		tempVC += fractal->transformCommon.offset * (1.0 * currentIteration) / iterationRange;
+		tempVC += FRACTAL_TC_OFFSET * (1.0 * currentIteration) / iterationRange;
 	}
 	if (aux->i >= fractal->transformCommon.stopIterations)
 	{
-		tempVC = (tempVC + fractal->transformCommon.offset);
+		tempVC = (tempVC + FRACTAL_TC_OFFSET);
 	}
 
 	limit = tempVC;
@@ -55,8 +55,8 @@ REAL4 TransfBoxFoldVaryV1Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 	{
 		z.y = -value - z.y;
 	}
-	REAL zLimit = limit * fractal->transformCommon.scale1;
-	REAL zValue = value * fractal->transformCommon.scale1;
+	REAL zLimit = limit * FRACTAL_TC_SCALE1;
+	REAL zValue = value * FRACTAL_TC_SCALE1;
 	if (z.z > zLimit)
 	{
 		z.z = zValue - z.z;
@@ -71,6 +71,6 @@ REAL4 TransfBoxFoldVaryV1Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 		if (z.y != oldZ.y) aux->color += fractal->mandelbox.color.factor.y;
 		if (z.z != oldZ.z) aux->color += fractal->mandelbox.color.factor.z;
 	}
-	aux->DE *= fractal->analyticDE.scale1;
+	aux->DE *= FRACTAL_DE_SCALE1;
 	return z;
 }

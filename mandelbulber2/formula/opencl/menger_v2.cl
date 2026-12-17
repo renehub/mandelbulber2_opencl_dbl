@@ -48,8 +48,8 @@ REAL4 MengerV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 	}
 
 	// scale
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fabs(fractal->transformCommon.scale1);
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= fabs(FRACTAL_TC_SCALE1);
 
 	// DE
 	REAL4 zc = z;
@@ -106,7 +106,7 @@ REAL4 MengerV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *a
 			e = clamp(e - 1.0, 0.0, 100.0);
 			aux->dist = max(aux->DE0, e);
 		}
-		aux->dist *= fractal->analyticDE.scale1;
+		aux->dist *= FRACTAL_DE_SCALE1;
 	}
 	return z;
 }

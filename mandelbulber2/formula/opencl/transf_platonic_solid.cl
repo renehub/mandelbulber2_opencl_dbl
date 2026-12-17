@@ -41,9 +41,9 @@ REAL4 TransfPlatonicSolidIteration(REAL4 z, __global sFractalCl *fractal, sExten
 		if (fractal->transformCommon.functionEnabledzFalse) rho3 = aux->r * aux->r;
 
 		if (fractal->transformCommon.functionEnabledAxFalse)
-			rho = rho1 + (rho2 - rho1) * fractal->transformCommon.scale1;
+			rho = rho1 + (rho2 - rho1) * FRACTAL_TC_SCALE1;
 		else if (fractal->transformCommon.functionEnabledAyFalse)
-			rho = rho2 + (rho3 - rho2) * fractal->transformCommon.scale1;
+			rho = rho2 + (rho3 - rho2) * FRACTAL_TC_SCALE1;
 		else
 			rho = rho1 + rho2 + rho3;
 
@@ -64,7 +64,7 @@ REAL4 TransfPlatonicSolidIteration(REAL4 z, __global sFractalCl *fractal, sExten
 
 	if (fractal->analyticDE.enabled)
 	{
-		aux->DE = aux->DE * fabs(platonicR) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(platonicR) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

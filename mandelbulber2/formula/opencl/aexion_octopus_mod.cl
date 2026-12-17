@@ -52,8 +52,8 @@ REAL4 AexionOctopusModIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 * 2.0 * length(z) / aux->r
-							+ fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 * 2.0 * length(z) / aux->r
+							+ FRACTAL_DE_OFFSET1;
 	}
 	return z;
 }

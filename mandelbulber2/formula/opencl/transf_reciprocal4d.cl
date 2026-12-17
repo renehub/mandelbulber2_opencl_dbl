@@ -75,6 +75,6 @@ REAL4 TransfReciprocal4dIteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		z.z = sign(z.w) * tempZ.w;
 	}
 
-	aux->DE *= fractal->analyticDE.scale1; // DE tweak
+	aux->DE *= FRACTAL_DE_SCALE1; // DE tweak
 	return z;
 }

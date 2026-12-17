@@ -17,8 +17,8 @@ REAL4 TransfDIFSSphereGridV2Iteration(REAL4 z, __global sFractalCl *fractal, sEx
 {
 	// transform z
 	z += fractal->transformCommon.offset000;
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fabs(fractal->transformCommon.scale1);
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= fabs(FRACTAL_TC_SCALE1);
 	z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 
 	// sphere grid
@@ -69,7 +69,7 @@ REAL4 TransfDIFSSphereGridV2Iteration(REAL4 z, __global sFractalCl *fractal, sEx
 
 	REAL torD = min(T1, T2);
 	torD = min(torD, T3);
-	aux->DE0 = torD / (aux->DE + fractal->analyticDE.offset1);
+	aux->DE0 = torD / (aux->DE + FRACTAL_DE_OFFSET1);
 	REAL colDist = aux->dist; // for color
 
 	if (!fractal->analyticDE.enabledFalse)

@@ -29,7 +29,7 @@ REAL4 BenesiPwr2MandelbulbIteration(REAL4 z, __global sFractalCl *fractal, sExte
 		REAL dot1;
 		z.y = fabs(z.y);
 		z.z = fabs(z.z);
-		dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+		dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 		t = max(0.0, dot1);
 		z.x -= t * -SQRT_3_F;
 		z.y = fabs(z.y - t);
@@ -148,8 +148,8 @@ REAL4 BenesiPwr2MandelbulbIteration(REAL4 z, __global sFractalCl *fractal, sExte
 			&& aux->i >= fractal->transformCommon.startIterationsD
 			&& aux->i < fractal->transformCommon.stopIterationsD)
 	{
-		z = (REAL4){z.x * native_cos(z.y * fractal->transformCommon.scale1),
-					z.x * native_sin(z.y * fractal->transformCommon.scale1),
+		z = (REAL4){z.x * native_cos(z.y * FRACTAL_TC_SCALE1),
+					z.x * native_sin(z.y * FRACTAL_TC_SCALE1),
 					z.z * fractal->transformCommon.scaleC1, z.w}
 				* fractal->transformCommon.scaleA1;
 		aux->DE *= fabs(fractal->transformCommon.scaleA1);
@@ -164,6 +164,6 @@ REAL4 BenesiPwr2MandelbulbIteration(REAL4 z, __global sFractalCl *fractal, sExte
 
 	// Analytic DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

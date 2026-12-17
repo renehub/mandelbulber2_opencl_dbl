@@ -29,7 +29,7 @@ REAL4 PseudoKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		rr = dot(z, z);
 		z *= fractal->transformCommon.maxR2d1 / rr;
 		z += fractal->transformCommon.additionConstantA000 - fractal->transformCommon.offset000;
-		aux->DE = aux->DE * (fractal->transformCommon.maxR2d1 / rr) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * (fractal->transformCommon.maxR2d1 / rr) + FRACTAL_DE_OFFSET0;
 	}
 
 	// prism shape
@@ -39,7 +39,7 @@ REAL4 PseudoKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 	{
 		z.y = fabs(z.y);
 		z.z = fabs(z.z);
-		REAL dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+		REAL dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 		REAL t = max(0.0, dot1);
 		z.x -= t * -SQRT_3_F;
 		z.y = fabs(z.y - t);
@@ -95,8 +95,8 @@ REAL4 PseudoKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			z.y = sign(z.y) * fractal->mandelbox.foldingValue - z.y;
 			aux->color += fractal->mandelbox.color.factor.y;
 		}
-		REAL zLimit = fractal->mandelbox.foldingLimit * fractal->transformCommon.scale1;
-		REAL zValue = fractal->mandelbox.foldingValue * fractal->transformCommon.scale1;
+		REAL zLimit = fractal->mandelbox.foldingLimit * FRACTAL_TC_SCALE1;
+		REAL zValue = fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1;
 		if (fabs(z.z) > zLimit)
 		{
 			z.z = sign(z.z) * zValue - z.z;
@@ -124,7 +124,7 @@ REAL4 PseudoKleinianIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 		if (fractal->transformCommon.functionEnabledwFalse) z.w = -z.w; // 4D
 
 		aux->DE *= k + fractal->analyticDE.tweak005;
-		aux->pseudoKleinianDE = fractal->analyticDE.scale1;
+		aux->pseudoKleinianDE = FRACTAL_DE_SCALE1;
 	}
 
 	// rotation

@@ -32,7 +32,7 @@ REAL4 MandelbulbIqPow8Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	REAL k4 = k3 - z2.z;
 	REAL k12 = k1 * k2;
 
-	z.x = fractal->transformCommon.scale1 * 64.0 * z.x * z.y * z.z * k4 * (z2.x - z2.y)
+	z.x = FRACTAL_TC_SCALE1 * 64.0 * z.x * z.y * z.z * k4 * (z2.x - z2.y)
 				* (z4.x - 6.0 * tp + z4.y) * k12;
 	z.y = -8.0 * z.z * k4
 				* (z4.x * z4.x - 28.0 * tp * (z4.x + z4.y) + 70.0 * z4.x * z4.y + z4.y * z4.y) * k12;

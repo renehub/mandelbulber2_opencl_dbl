@@ -56,7 +56,7 @@ REAL4 AmazingSurfMod4Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 
 	useScale = (aux->actualScaleA + fractal->transformCommon.scale2) / dividend;
 	z *= useScale;
-	aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset1;
+	aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET1;
 	if (fractal->transformCommon.functionEnabledKFalse)
 	{
 		// update actualScaleA for next iteration

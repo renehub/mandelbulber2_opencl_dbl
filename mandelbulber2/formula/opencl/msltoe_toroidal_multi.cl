@@ -86,8 +86,8 @@ REAL4 MsltoeToroidalMultiIteration(REAL4 z, __global sFractalCl *fractal, sExten
 		case multi_asinOrAcosCl_acos: th0 += acos(v1 / sqrT); break;
 	}
 
-	th0 *= fractal->transformCommon.pwr8; // default 8
-	ph0 *= fractal->bulb.power;						// default 9 gives 8 symmetry
+	th0 *= FRACTAL_PWR8; // default 8
+	ph0 *= FRACTAL_BULB_POWER;						// default 9 gives 8 symmetry
 
 	REAL rp = PowR(aux->r, fractal->transformCommon.pwr4);
 
@@ -118,17 +118,17 @@ REAL4 MsltoeToroidalMultiIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	else
 	{
 		aux->DE = rp * aux->DE * (fractal->transformCommon.pwr4 + fractal->analyticDE.offset2)
-								* fractal->analyticDE.scale1
-							+ fractal->analyticDE.offset1;
+								* FRACTAL_DE_SCALE1
+							+ FRACTAL_DE_OFFSET1;
 	}
 
 	if (fractal->transformCommon.functionEnabledAxFalse) // spherical offset
 	{
 		REAL lengthTempZ = -length(z);
 		// if (lengthTempZ > -1e-21) lengthTempZ = -1e-21;   //  z is neg.)
-		z *= 1.0 + fractal->transformCommon.offset / lengthTempZ;
-		z *= fractal->transformCommon.scale;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale) + 1.0;
+		z *= 1.0 + FRACTAL_TC_OFFSET / lengthTempZ;
+		z *= FRACTAL_TC_SCALE;
+		aux->DE = aux->DE * fabs(FRACTAL_TC_SCALE) + 1.0;
 	}
 	// then add Cpixel constant vector
 	return z;

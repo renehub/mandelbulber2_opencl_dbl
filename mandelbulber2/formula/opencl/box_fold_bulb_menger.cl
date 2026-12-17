@@ -61,8 +61,8 @@ REAL4 BoxFoldBulbMengerIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	if (aux->i >= fractal->transformCommon.startIterationsC
 			&& aux->i < fractal->transformCommon.stopIterationsC)
 	{
-		z *= fractal->transformCommon.scale;
-		aux->DE *= fabs(fractal->transformCommon.scale);
+		z *= FRACTAL_TC_SCALE;
+		aux->DE *= fabs(FRACTAL_TC_SCALE);
 	}
 
 	// addCpixel
@@ -130,20 +130,20 @@ REAL4 BoxFoldBulbMengerIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 		if (fractal->analyticDE.enabledFalse)
 		{
-			aux->DE = aux->r * aux->DE * 5.0 * fractal->analyticDE.scale1
+			aux->DE = aux->r * aux->DE * 5.0 * FRACTAL_DE_SCALE1
 									* fractal->transformCommon.scaleG1
 									* native_sqrt(fractal->foldingIntPow.zFactor * fractal->foldingIntPow.zFactor
 																+ 2.0 + fractal->analyticDE.offset2)
-								+ fractal->analyticDE.offset1;
+								+ FRACTAL_DE_OFFSET1;
 		}
 		else
 		{
-			aux->DE = aux->r * aux->DE * 8.0 * fractal->analyticDE.scale1
+			aux->DE = aux->r * aux->DE * 8.0 * FRACTAL_DE_SCALE1
 									* fractal->transformCommon.scaleG1
 									* native_sqrt(fractal->foldingIntPow.zFactor * fractal->foldingIntPow.zFactor
 																+ 2.0 + fractal->analyticDE.offset2)
 									/ SQRT_3_F
-								+ fractal->analyticDE.offset1;
+								+ FRACTAL_DE_OFFSET1;
 		}
 		z *= fractal->transformCommon.scaleG1;
 		REAL x2 = z.x * z.x;

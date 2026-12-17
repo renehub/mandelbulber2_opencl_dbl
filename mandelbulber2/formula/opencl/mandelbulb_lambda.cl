@@ -38,7 +38,7 @@ REAL4 MandelbulbLambdaIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	REAL4 lc = fractal->transformCommon.offset001;
 	REAL th0 = fractal->bulb.betaAngleOffset;
 	REAL ph0 = fractal->bulb.alphaAngleOffset;
-	REAL Pwr = fractal->bulb.power;
+	REAL Pwr = FRACTAL_BULB_POWER;
 	// if (aux->r < 1e-006) aux->r = 1e-006;
 	if (fractal->transformCommon.functionEnabledAFalse) z1.z = -z1.z;
 	th0 += asin(z1.z / aux->r);
@@ -103,6 +103,6 @@ REAL4 MandelbulbLambdaIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	REAL bias = fractal->transformCommon.scaleC1;
 	aux->DE = max(aux->DE * bias, PowR(aux->r, Pwr - 1.0) * aux->DE * Pwr + 1.0);
-	aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

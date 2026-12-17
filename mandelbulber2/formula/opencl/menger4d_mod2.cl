@@ -137,7 +137,7 @@ REAL4 Menger4dMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	z.x = scaleM.x * z.x - offsetM.x;
 	z.y = scaleM.y * z.y - offsetM.y;
 	z.w = scaleM.w * z.w - offsetM.w;
-	z.z *= fractal->transformCommon.scale1;
+	z.z *= FRACTAL_TC_SCALE1;
 	REAL t = 0.5 * offsetM.z / scaleM.z;
 	z.z -= t;
 	z.z = -fabs(z.z);
@@ -165,7 +165,7 @@ REAL4 Menger4dMod2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 		}
 	}
 
-	aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+	aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)

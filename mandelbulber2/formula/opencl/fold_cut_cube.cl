@@ -147,6 +147,6 @@ REAL4 FoldCutCubeIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix2, z);
 
 	// DE tweak
-	if (fractal->analyticDE.enabledFalse) aux->dist = aux->dist * fractal->analyticDE.scale1;
+	if (fractal->analyticDE.enabledFalse) aux->dist = aux->dist * FRACTAL_DE_SCALE1;
 	return z;
 }

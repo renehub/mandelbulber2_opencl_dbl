@@ -64,11 +64,11 @@ REAL4 TransfStepXYIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxC
 	if (fractal->analyticDE.enabled)
 	{
 		if (!fractal->analyticDE.enabledFalse)
-			aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		else
 		{
 			aux->DE =
-				aux->DE * length(zc) / length(z) * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+				aux->DE * length(zc) / length(z) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		}
 	}
 	if (!fractal->transformCommon.functionEnabledAwFalse) z = zc;

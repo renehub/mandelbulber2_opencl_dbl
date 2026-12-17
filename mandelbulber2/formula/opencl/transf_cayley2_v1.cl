@@ -48,9 +48,9 @@ REAL4 TransfCayley2V1Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 	REAL n = m + fractal->transformCommon.scale4 * z.x * z.y + 1.0;
 	z.y = 2.0 * (my - mx) / n;
 	z.x = fractal->transformCommon.scale2 * (m - 1.0) / n;
-	z.z *= fractal->transformCommon.scale1;
+	z.z *= FRACTAL_TC_SCALE1;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

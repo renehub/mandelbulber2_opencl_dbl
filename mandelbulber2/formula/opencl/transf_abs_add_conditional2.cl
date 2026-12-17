@@ -33,6 +33,6 @@ REAL4 TransfAbsAddConditional2Iteration(REAL4 z, __global sFractalCl *fractal, s
 		if (z.z < OffsetA.z) z.z = (fabs(z.z) - Offset.z) + Offset.z;
 	}
 
-	aux->DE *= fractal->analyticDE.scale1; // DE tweak
+	aux->DE *= FRACTAL_DE_SCALE1; // DE tweak
 	return z;
 }

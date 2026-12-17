@@ -83,7 +83,7 @@ REAL4 DIFSHextgrid2Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedAux
 	if (aux->i >= fractal->transformCommon.startIterations
 			&& aux->i < fractal->transformCommon.stopIterations)
 	{
-		REAL size = fractal->transformCommon.scale1;
+		REAL size = FRACTAL_TC_SCALE1;
 		REAL hexD = 0.0;
 		zc.z /= fractal->transformCommon.scaleF1;
 

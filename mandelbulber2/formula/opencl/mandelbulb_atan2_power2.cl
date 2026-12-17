@@ -25,7 +25,7 @@ REAL4 MandelbulbAtan2Power2Iteration(REAL4 z, __global sFractalCl *fractal, sExt
 	REAL lenXY = native_sqrt(zz.x + zz.y);
 	REAL theta1 = atan2(lenXY, z.z);
 	REAL theta2 = -atan2(lenXY, -z.z);
-	REAL phi = atan2(z.y, z.x) * fractal->transformCommon.scale1;
+	REAL phi = atan2(z.y, z.x) * FRACTAL_TC_SCALE1;
 
 	REAL rr = dot(z, z);
 	REAL sinth = native_sin(2.0 * theta1);

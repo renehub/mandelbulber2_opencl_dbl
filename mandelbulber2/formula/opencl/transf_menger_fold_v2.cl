@@ -82,12 +82,12 @@ REAL4 TransfMengerFoldV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtend
 		{
 			z *= useScale;
 		}
-		aux->DE = aux->DE * fabs(useScale) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(useScale) + FRACTAL_DE_OFFSET0;
 	}
 
 	z += fractal->transformCommon.additionConstantA000;
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	return z;
 }

@@ -38,8 +38,8 @@ REAL4 AboxModKaliEiffieIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 			&& aux->i >= fractal->transformCommon.startIterationsA
 			&& aux->i < fractal->transformCommon.stopIterationsA) // box fold z.z
 	{
-		REAL zLimit = fractal->transformCommon.additionConstant111.z * fractal->transformCommon.scale1;
-		REAL zValue = fractal->mandelbox.foldingValue * fractal->transformCommon.scale1;
+		REAL zLimit = fractal->transformCommon.additionConstant111.z * FRACTAL_TC_SCALE1;
+		REAL zValue = fractal->mandelbox.foldingValue * FRACTAL_TC_SCALE1;
 		if (fabs(z.z) > zLimit)
 		{
 			z.z = sign(z.z) * zValue - z.z;

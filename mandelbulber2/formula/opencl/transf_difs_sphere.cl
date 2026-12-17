@@ -28,7 +28,7 @@ REAL4 TransfDIFSSphereIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	REAL spD = vecLen - fractal->transformCommon.offsetR1;
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, spD / (aux->DE + fractal->analyticDE.offset0));
+	aux->dist = min(aux->dist, spD / (aux->DE + FRACTAL_DE_OFFSET0));
 	aux->DE0 = spD; // temp testing
 
 	if (fractal->foldColor.auxColorEnabledFalse && colDist != aux->dist

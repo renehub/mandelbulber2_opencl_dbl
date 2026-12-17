@@ -109,7 +109,7 @@ REAL4 IfsXYIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 		if (!fractal->analyticDE.enabledFalse)
 			aux->DE = aux->DE * fabs(useScale) + 1.0;
 		else
-			aux->DE = aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE = aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 
 		if (fractal->transformCommon.functionEnabledFFalse
 				&& aux->i >= fractal->transformCommon.startIterationsK
@@ -137,6 +137,6 @@ REAL4 IfsXYIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 	}
 
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

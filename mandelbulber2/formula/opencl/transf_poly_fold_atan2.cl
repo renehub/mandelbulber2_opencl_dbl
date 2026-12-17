@@ -66,11 +66,11 @@ REAL4 TransfPolyFoldAtan2Iteration(REAL4 z, __global sFractalCl *fractal, sExten
 	if (fractal->analyticDE.enabled)
 	{
 		if (!fractal->analyticDE.enabledFalse)
-			aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		else
 		{
 			REAL avgScale = length(z) / length(oldZ);
-			aux->DE = aux->DE * avgScale * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * avgScale * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		}
 	}
 	return z;

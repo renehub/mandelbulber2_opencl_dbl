@@ -62,9 +62,9 @@ REAL4 TestingLogIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 	// i.e. t(n+1) = 2*t(n)/3 - c/2*t(n)^2
 	REAL4 tp = z * z;
 	sq_r = tp.x + tp.y + tp.z; // dot
-	sq_r = 1.0 / (3.0 * fractal->transformCommon.scale1 * sq_r * sq_r + offset);
-	// sq_r = fractal->transformCommon.scale1 / (3.0 * sq_r * sq_r + offset);
-	// aux->DE *= fractal->transformCommon.scale1;
+	sq_r = 1.0 / (3.0 * FRACTAL_TC_SCALE1 * sq_r * sq_r + offset);
+	// sq_r = FRACTAL_TC_SCALE1 / (3.0 * sq_r * sq_r + offset);
+	// aux->DE *= FRACTAL_TC_SCALE1;
 
 	REAL r_xy = tp.x + tp.y;
 	REAL h1 = 1.0 - tp.z / r_xy;
@@ -96,7 +96,7 @@ REAL4 TestingLogIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl 
 
 	if (fractal->analyticDE.enabledFalse)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 	}
 
 	if (fractal->transformCommon.functionEnabledOFalse)

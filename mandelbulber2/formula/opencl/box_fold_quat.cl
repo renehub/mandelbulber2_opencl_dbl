@@ -64,7 +64,7 @@ REAL4 BoxFoldQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 			&& aux->i < fractal->transformCommon.stopIterationsC)
 	{
 
-		REAL useScale = aux->actualScaleA + fractal->transformCommon.scale;
+		REAL useScale = aux->actualScaleA + FRACTAL_TC_SCALE;
 
 		z *= useScale;
 		aux->DE = aux->DE * fabs(useScale);
@@ -170,7 +170,7 @@ REAL4 BoxFoldQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 
 		if (fractal->analyticDE.enabledFalse)
 		{
-			aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+			aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 		}
 		z = (REAL4){z.x * z.x - z.y * z.y - z.z * z.z, z.x * z.y, z.x * z.z, z.w};
 
@@ -186,7 +186,7 @@ REAL4 BoxFoldQuatIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 		{
 			REAL4 offsetAlt = aux->pos_neg * fractal->transformCommon.additionConstant000;
 			z += offsetAlt;
-			aux->pos_neg *= -fractal->transformCommon.scale1;
+			aux->pos_neg *= -FRACTAL_TC_SCALE1;
 		}
 		else
 		{

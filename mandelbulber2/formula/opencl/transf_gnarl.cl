@@ -20,7 +20,7 @@ REAL4 TransfGnarlIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 	(void)aux;
 	REAL4 oldZ = z;
 	REAL4 tempZ = z;
-	REAL Scale = fractal->transformCommon.scale1;
+	REAL Scale = FRACTAL_TC_SCALE1;
 	REAL stepX = fractal->transformCommon.scale3D000.x; //-0.1;
 	REAL stepY = fractal->transformCommon.scale3D000.y;
 	REAL stepZ = fractal->transformCommon.scale3D000.z;
@@ -77,11 +77,11 @@ REAL4 TransfGnarlIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl
 	if (fractal->analyticDE.enabled)
 	{
 		if (!fractal->analyticDE.enabledFalse)
-			aux->DE = aux->DE * fabs(Scale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * fabs(Scale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		else
 		{
 			REAL avgScale = length(z) / length(oldZ);
-			aux->DE = aux->DE * avgScale * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+			aux->DE = aux->DE * avgScale * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 		}
 	}
 	return z;

@@ -38,7 +38,7 @@ REAL4 TransfDEControlsIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 	}
 	// tweaks
 	rd += fractal->transformCommon.offset0;
-	aux->DE += fractal->analyticDE.offset0;
+	aux->DE += FRACTAL_DE_OFFSET0;
 
 	// out distance functions
 	if (fractal->transformCommon.functionEnabledAy)
@@ -79,7 +79,7 @@ REAL4 TransfDEControlsIteration(REAL4 z, __global sFractalCl *fractal, sExtended
 				mixB = max(rxy - fractal->transformCommon.offsetA1, fabs(rxy * z.z) / rd);
 				break;
 		}
-		rd = (mixA + (mixB - mixA) * fractal->transformCommon.scale1) / aux->DE;
+		rd = (mixA + (mixB - mixA) * FRACTAL_TC_SCALE1) / aux->DE;
 	}
 	REAL colorDist = aux->dist;
 	if (!fractal->transformCommon.functionEnabledFalse)

@@ -27,28 +27,28 @@ REAL4 TransfOffsetSCurve4dIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	if (fractal->transformCommon.functionEnabledAx)
 	{
 		offS.x += ((8.0 * temp.x * temp2.x) / ((z.x * z.x) + (4.0 * temp2.x)) - 2.0 * temp.x)
-							* sign(z.x) * fractal->transformCommon.scale1;
+							* sign(z.x) * FRACTAL_TC_SCALE1;
 		z.x += offS.x;
 	}
 
 	if (fractal->transformCommon.functionEnabledAyFalse)
 	{
 		offS.y += ((8.0 * temp.y * temp2.y) / ((z.y * z.y) + (4.0 * temp2.y)) - 2.0 * temp.y)
-							* sign(z.y) * fractal->transformCommon.scale1;
+							* sign(z.y) * FRACTAL_TC_SCALE1;
 		z.y += offS.y;
 	}
 
 	if (fractal->transformCommon.functionEnabledAzFalse)
 	{
 		offS.z += ((8.0 * temp.z * temp2.z) / ((z.z * z.z) + (4.0 * temp2.z)) - 2.0 * temp.z)
-							* sign(z.z) * fractal->transformCommon.scale1;
+							* sign(z.z) * FRACTAL_TC_SCALE1;
 		z.z += offS.z;
 	}
 
 	if (fractal->transformCommon.functionEnabledAwFalse)
 	{
 		offS.w += ((8.0 * temp.w * temp2.w) / ((z.w * z.w) + (4.0 * temp2.w)) - 2.0 * temp.w)
-							* sign(z.w) * fractal->transformCommon.scale1;
+							* sign(z.w) * FRACTAL_TC_SCALE1;
 		z.w += offS.w;
 	}
 

@@ -48,31 +48,31 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		{
 			case comboCl_mode0:
 			default:
-				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.x -= t * -SQRT_3_F - tempOff;
 				z.y = fabs(z.y - t);
 				break;
 			case comboCl_mode1:
-				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.y -= t * -SQRT_3_F - tempOff;
 				z.x = fabs(z.x - t); // x y swap
 				break;
 			case comboCl_mode2:
-				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.z -= t * -SQRT_3_F - tempOff;
 				z.y = fabs(z.y - t); // z y swap
 				break;
 			case comboCl_mode3:
-				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.y -= t * -SQRT_3_F - tempOff;
 				z.z = fabs(z.z - t); // z y swap
 				break;
 			case comboCl_mode4:
-				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.y -= t * -SQRT_3_F - tempOff;
 				z.z -= t * -SQRT_3_F - tempOff;
@@ -80,7 +80,7 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 				z.y = fabs(z.y - t);
 				break;
 			case comboCl_mode5:
-				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.x -= t * -SQRT_3_F - tempOff;
 				z.y -= t * -SQRT_3_F - tempOff;
@@ -88,7 +88,7 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 				z.z = fabs(z.z - t);
 				break;
 			case comboCl_mode6:
-				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.x * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.y -= t * -SQRT_3_F - (fractal->transformCommon.offset0);
 				z.z -= t * -SQRT_3_F - (fractal->transformCommon.offset0);
@@ -96,7 +96,7 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 				z.y = fabs(z.x - t);
 				break;
 			case comboCl_mode7:
-				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * fractal->transformCommon.scale;
+				dot1 = (z.z * -SQRT_3_4_F + z.y * 0.5) * FRACTAL_TC_SCALE;
 				t = max(0.0, dot1);
 				z.x -= t * -SQRT_3_F - (fractal->transformCommon.offset0);
 				z.y -= t * -SQRT_3_F - (fractal->transformCommon.offset0);
@@ -138,8 +138,8 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 				z.z = max(0.0, z.z) * fractal->transformCommon.scaleB1;
 			}
 		}
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fractal->transformCommon.scale1;
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 		aux->DE *= fractal->transformCommon.scaleC1;
 	}
 
@@ -200,7 +200,7 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	}
 	if (fractal->transformCommon.functionEnabledPFalse)
 	{
-		z.x = fabs(z.x + fractal->transformCommon.offset) + fractal->transformCommon.offsetC0;
+		z.x = fabs(z.x + FRACTAL_TC_OFFSET) + fractal->transformCommon.offsetC0;
 	}
 
 	// void KIFS(vec3 z)
@@ -212,7 +212,7 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	{
 		if (fractal->transformCommon.functionEnabledCzFalse)
 		{
-			z.x = fabs(fractal->transformCommon.offset - z.x) + fractal->transformCommon.offsetC0;
+			z.x = fabs(FRACTAL_TC_OFFSET - z.x) + fractal->transformCommon.offsetC0;
 		}
 
 		z.y = fabs(z.y);
@@ -365,7 +365,7 @@ REAL4 MengerPrismShape2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		z += fractal->transformCommon.additionConstantA000;
 	}
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)

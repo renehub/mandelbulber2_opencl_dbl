@@ -43,8 +43,8 @@ REAL4 TransfDIFSCayley2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		z = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, z);
 	}
 
-	z *= fractal->transformCommon.scale1;
-	aux->DE *= fractal->transformCommon.scale1;
+	z *= FRACTAL_TC_SCALE1;
+	aux->DE *= FRACTAL_TC_SCALE1;
 
 	REAL4 zc = z;
 	REAL mx = zc.x * zc.x;
@@ -97,7 +97,7 @@ REAL4 TransfDIFSCayley2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 	REAL colDist = aux->dist;
 
-	aux->dist = min(aux->dist, zcd / (aux->DE + fractal->analyticDE.offset1));
+	aux->dist = min(aux->dist, zcd / (aux->DE + FRACTAL_DE_OFFSET1));
 
 	if (fractal->transformCommon.functionEnabledTFalse)
 	{

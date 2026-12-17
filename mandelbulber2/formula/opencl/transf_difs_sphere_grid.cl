@@ -21,8 +21,8 @@ REAL4 TransfDIFSSphereGridIteration(REAL4 z, __global sFractalCl *fractal, sExte
 	if (fractal->transformCommon.functionEnabledFalse)
 	{
 		zc += fractal->transformCommon.offset000;
-		zc *= fractal->transformCommon.scale1;
-		aux->DE *= fabs(fractal->transformCommon.scale1);
+		zc *= FRACTAL_TC_SCALE1;
+		aux->DE *= fabs(FRACTAL_TC_SCALE1);
 		zc = Matrix33MulFloat4(fractal->transformCommon.rotationMatrix, zc);
 		if (fractal->transformCommon.functionEnabledDFalse)
 		{
@@ -91,7 +91,7 @@ REAL4 TransfDIFSSphereGridIteration(REAL4 z, __global sFractalCl *fractal, sExte
 
 	REAL torD = min(T1, T2);
 	torD = min(torD, T3);
-	aux->DE0 = torD / (aux->DE + fractal->analyticDE.offset0);
+	aux->DE0 = torD / (aux->DE + FRACTAL_DE_OFFSET0);
 	REAL colDist = aux->dist;
 	if (!fractal->analyticDE.enabledFalse)
 		aux->dist = aux->DE0;

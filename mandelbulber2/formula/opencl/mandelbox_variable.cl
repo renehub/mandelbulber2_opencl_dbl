@@ -138,7 +138,7 @@ REAL4 MandelboxVariableIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 												/ (1.0
 													 + (aux->i - fractal->transformCommon.startIterationsA)
 															 / fractal->transformCommon.offset0))
-									* fractal->transformCommon.scale1;
+									* FRACTAL_TC_SCALE1;
 		}
 	}
 
@@ -303,7 +303,7 @@ REAL4 MandelboxVariableIteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 	// DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 
 	// color updated v2.13 & mode2 v2.14
 	if (fractal->foldColor.auxColorEnabledFalse)

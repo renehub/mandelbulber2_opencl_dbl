@@ -126,7 +126,7 @@ REAL4 TransfBoxTilingV3Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 
 	if (fractal->analyticDE.enabled)
 	{
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	}
 
 	if (fractal->transformCommon.addCpixelEnabledFalse) aux->const_c = z;

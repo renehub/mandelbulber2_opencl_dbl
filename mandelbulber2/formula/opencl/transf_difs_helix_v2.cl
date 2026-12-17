@@ -20,8 +20,8 @@ REAL4 TransfDIFSHelixV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	REAL temp;
 	REAL4 zc = z;
 
-	zc *= fractal->transformCommon.scale1;
-	aux->DE *= fractal->transformCommon.scale1;
+	zc *= FRACTAL_TC_SCALE1;
+	aux->DE *= FRACTAL_TC_SCALE1;
 
 	// torus
 	REAL ang = atan2(zc.y, zc.x) * M_PI_2x_INV_F;
@@ -135,7 +135,7 @@ REAL4 TransfDIFSHelixV2Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 	}
 
 	rDE -= fractal->transformCommon.offset0005;
-	rDE = rDE / (aux->DE + fractal->analyticDE.offset0);
+	rDE = rDE / (aux->DE + FRACTAL_DE_OFFSET0);
 	if (fractal->transformCommon.functionEnabledJFalse) // z clip
 	{
 		rDE = max(

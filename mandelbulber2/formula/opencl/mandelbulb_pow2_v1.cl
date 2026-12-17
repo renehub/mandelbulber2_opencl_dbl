@@ -99,6 +99,6 @@ REAL4 MandelbulbPow2V1Iteration(REAL4 z, __global sFractalCl *fractal, sExtended
 
 	// Analytic DE tweak
 	if (fractal->analyticDE.enabledFalse)
-		aux->DE = aux->DE * fractal->analyticDE.scale1 + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET0;
 	return z;
 }

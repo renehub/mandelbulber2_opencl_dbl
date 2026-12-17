@@ -146,11 +146,11 @@ REAL4 AmazingSurfMod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			REAL4 temp2 = temp * temp;
 
 			z.x -= ((temp.x * temp2.x) / ((z.x * z.x) + (temp2.x)) - 2.0 * temp.x)
-						 * fractal->transformCommon.scale1;
+						 * FRACTAL_TC_SCALE1;
 			z.y -= ((temp.y * temp2.y) / ((z.y * z.y) + (temp2.y)) - 2.0 * temp.y)
-						 * fractal->transformCommon.scale1;
+						 * FRACTAL_TC_SCALE1;
 			z.z -= ((temp.z * temp2.z) / ((z.z * z.z) + (temp2.z)) - 2.0 * temp.z)
-						 * fractal->transformCommon.scale1;
+						 * FRACTAL_TC_SCALE1;
 		}
 		if (fractal->transformCommon.functionEnabledByFalse)
 		{
@@ -158,11 +158,11 @@ REAL4 AmazingSurfMod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 			REAL4 temp2 = temp * temp;
 
 			z.x -= ((temp2.x) / ((z.x * z.x) + (temp2.x)) - 2.0 * temp.x)
-						 * fractal->transformCommon.scale1; // * sign(z.x);
+						 * FRACTAL_TC_SCALE1; // * sign(z.x);
 			z.y -= ((temp2.y) / ((z.y * z.y) + (temp2.y)) - 2.0 * temp.y)
-						 * fractal->transformCommon.scale1; // * sign(z.y);
+						 * FRACTAL_TC_SCALE1; // * sign(z.y);
 			z.z -= ((temp2.z) / ((z.z * z.z) + (temp2.z)) - 2.0 * temp.z)
-						 * fractal->transformCommon.scale1; // * sign(z.z);
+						 * FRACTAL_TC_SCALE1; // * sign(z.z);
 		}
 	}
 	else if (aux->i >= fractal->transformCommon.startIterationsO
@@ -214,7 +214,7 @@ REAL4 AmazingSurfMod3Iteration(REAL4 z, __global sFractalCl *fractal, sExtendedA
 				aux->DE = aux->DE * fabs(useScale) + 1.0;
 			else
 				aux->DE =
-					aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+					aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 
 			if (fractal->transformCommon.functionEnabledFFalse
 					&& aux->i >= fractal->transformCommon.startIterationsY

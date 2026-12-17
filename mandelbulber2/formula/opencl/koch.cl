@@ -29,7 +29,7 @@ REAL4 KochIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 		col += fractal->foldColor.difs0000.x;
 	}
 
-	REAL YOff = FRAC_1_3_F * fractal->transformCommon.scale1;
+	REAL YOff = FRAC_1_3_F * FRACTAL_TC_SCALE1;
 	z.y = YOff - fabs(z.y - YOff);
 
 	z.x += FRAC_1_3_F;

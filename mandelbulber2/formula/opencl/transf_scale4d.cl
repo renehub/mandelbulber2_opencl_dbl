@@ -17,14 +17,14 @@
 REAL4 TransfScale4dIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
 	REAL useScale = 1.0;
-	useScale = aux->actualScaleA + fractal->transformCommon.scale;
+	useScale = aux->actualScaleA + FRACTAL_TC_SCALE;
 
 	z *= useScale;
 
 	if (!fractal->analyticDE.enabledFalse)
 		aux->DE = aux->DE * fabs(useScale) + 1.0;
 	else
-		aux->DE = aux->DE * fabs(useScale) * fractal->analyticDE.scale1 + fractal->analyticDE.offset1;
+		aux->DE = aux->DE * fabs(useScale) * FRACTAL_DE_SCALE1 + FRACTAL_DE_OFFSET1;
 
 	if (fractal->transformCommon.functionEnabledFFalse
 			&& aux->i >= fractal->transformCommon.startIterationsY

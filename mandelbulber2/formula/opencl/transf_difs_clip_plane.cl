@@ -152,7 +152,7 @@ REAL4 TransfDIFSClipPlaneIteration(REAL4 z, __global sFractalCl *fractal, sExten
 	}
 
 	aux->DE0 = (max(plD, aux->DE0) - fractal->transformCommon.offset0005)
-						 / (aux->DE * fractal->analyticDE.scale1);
+						 / (aux->DE * FRACTAL_DE_SCALE1);
 
 	if (!fractal->analyticDE.enabledFalse)
 		aux->dist = aux->DE0;

@@ -45,8 +45,8 @@ REAL4 TransfDIFSSupershapeV2Iteration(REAL4 z, __global sFractalCl *fractal, sEx
 				z.z = sign(z.z) * (fractal->transformCommon.offset000.z - fabs(z.z));
 		}
 
-		z *= fractal->transformCommon.scale1;
-		aux->DE *= fractal->transformCommon.scale1;
+		z *= FRACTAL_TC_SCALE1;
+		aux->DE *= FRACTAL_TC_SCALE1;
 		z += fractal->transformCommon.offsetA000;
 	}
 
@@ -119,7 +119,7 @@ REAL4 TransfDIFSSupershapeV2Iteration(REAL4 z, __global sFractalCl *fractal, sEx
 	cylD = min(max(cylR, cylH), 0.0) + cylD;
 
 	REAL colDist = aux->dist;
-	aux->dist = min(aux->dist, cylD / (aux->DE + fractal->analyticDE.offset1));
+	aux->dist = min(aux->dist, cylD / (aux->DE + FRACTAL_DE_OFFSET1));
 
 	if (fractal->foldColor.auxColorEnabledFalse && aux->i >= fractal->foldColor.startIterationsA
 			&& aux->i < fractal->foldColor.stopIterationsA)

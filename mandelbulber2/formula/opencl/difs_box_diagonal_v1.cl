@@ -124,8 +124,8 @@ REAL4 DIFSBoxDiagonalV1Iteration(REAL4 z, __global sFractalCl *fractal, sExtende
 		{
 			REAL absZ = fabs(z.z);
 			absZ *= absZ;
-			boxSize.x += fractal->transformCommon.scale0 * absZ;
-			boxSize.y += fractal->transformCommon.scale0 * absZ;
+			boxSize.x += FRACTAL_TC_SCALE0 * absZ;
+			boxSize.y += FRACTAL_TC_SCALE0 * absZ;
 		}
 		// pyramid
 		if (fractal->transformCommon.functionEnabledMFalse

@@ -70,7 +70,7 @@ REAL4 DIFSAmazingIfsIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAu
 			&& aux->i < fractal->transformCommon.stopIterationsB)
 	{
 		z *= fractal->transformCommon.scale2;
-		aux->DE = aux->DE * fabs(fractal->transformCommon.scale2) + fractal->analyticDE.offset0;
+		aux->DE = aux->DE * fabs(fractal->transformCommon.scale2) + FRACTAL_DE_OFFSET0;
 	}
 
 	// offset
