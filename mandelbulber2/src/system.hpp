@@ -38,6 +38,10 @@
 #define MANDELBULBER_VERSION 2.35
 #define MANDELBULBER_VERSION_STRING "2.35"
 
+// text for the main window title bar: program name with version,
+// e.g. "Mandelbulber 2.35"; the loaded file name is appended by the callers
+#define MANDELBULBER_TITLE "Mandelbulber " MANDELBULBER_VERSION_STRING
+
 #define DO_QUOTE(X) #X
 #define QUOTE(X) DO_QUOTE(X)
 
