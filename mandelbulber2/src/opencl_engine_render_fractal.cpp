@@ -1646,6 +1646,36 @@ void cOpenClEngineRenderFractal::SetParameters(
 			break;
 		}
 	}
+	// Single non-hybrid formula sequence: the iteration loop always evaluates
+	// formula 0 of sequence 0. Let the kernel hoist loop-invariant sequence and
+	// formula metadata out of the iteration loop and compile out hybrid paths.
+	if (renderData && fractals && fractals->GetNumberOfSequences() == 1 && !m_isHybrid
+			&& !hasBooleanNodes && m_allFormulasPreDedup.size() == 1)
+	{
+		const cHybridFractalSequences::sSequence *seq = fractals->GetSequence(0);
+		if (seq && !seq->isHybrid && seq->numberOfFractalsInTheSequence == 1
+				&& seq->formulaBaseIndex == 0 && !seq->seqence.empty())
+		{
+			bool allSequenceSlotsZero = true;
+			for (int slot : seq->seqence)
+			{
+				if (slot != 0)
+				{
+					allSequenceSlotsZero = false;
+					break;
+				}
+			}
+			if (allSequenceSlotsZero)
+			{
+				const cHybridFractalSequences::sFractalData &fd = seq->fractData[0];
+				const int formulaEnum = static_cast<int>(fd.fractalParameters.formula);
+				definesCollector += " -DSINGLE_FORMULA_SEQUENCE";
+				definesCollector += " -DSINGLE_FORMULA_ENUM=" + QString::number(formulaEnum);
+				if (fd.addCConstant) definesCollector += " -DSINGLE_FORMULA_ADD_C";
+				if (seq->juliaEnabled) definesCollector += " -DSINGLE_FORMULA_JULIA";
+			}
+		}
+	}
 
 	if (paramRender->common.foldings.boxEnable) definesCollector += " -DBOX_FOLDING";
 	if (paramRender->common.foldings.sphericalEnable) definesCollector += " -DSPHERICAL_FOLDING";

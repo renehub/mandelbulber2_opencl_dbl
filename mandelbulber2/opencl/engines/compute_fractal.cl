@@ -76,15 +76,50 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	REAL dist = 0.0;
 
 	// get hybrid sequence data from renderData
+#ifdef SINGLE_FORMULA_SEQUENCE
+	const int seqIdx = 0;
+#else
 	int seqIdx = (hybridSequenceIndex >= 0) ? hybridSequenceIndex : 0;
 	if (seqIdx < 0 || seqIdx >= renderData->numberOfHybridSequences)
 	{
 		seqIdx = 0;
 	}
+#endif
 	__global sHybridSequenceCl *seq = &renderData->hybridSequences[seqIdx];
+#ifndef SINGLE_FORMULA_SEQUENCE
 	__global int *seqArray = (__global int *)&renderData->dynamicData[seq->sequenceArrayOffset];
+#endif
 	__global sHybridFractalDataCl *fractDataArray =
 		(__global sHybridFractalDataCl *)&renderData->dynamicData[seq->fractDataArrayOffset];
+#ifdef SINGLE_FORMULA_SEQUENCE
+	// One non-hybrid formula: sequence and formula indices are compile-time 0.
+	const int fractalIndex = 0;
+	const int globalFractalIndex = 0;
+	__global sHybridFractalDataCl *fractalData = &fractDataArray[0];
+	const REAL bailoutValue = fractalData->bailout;
+	const int checkForBailoutValue = fractalData->checkForBailout;
+	const int useAdditionalBailoutValue = fractalData->useAdditionalBailoutCond;
+	const REAL formulaWeightValue = fractalData->formulaWeight;
+#ifdef SINGLE_FORMULA_ADD_C
+	const REAL3 juliaConstValue = seq->juliaConstant;
+	const REAL3 constMultValue = seq->constantMultiplier;
+#endif
+#define FRACT_DATA_BAILOUT bailoutValue
+#define FRACT_DATA_CHECK_BAILOUT checkForBailoutValue
+#define FRACT_DATA_ADDITIONAL_BAILOUT useAdditionalBailoutValue
+#define FRACT_DATA_WEIGHT formulaWeightValue
+#define FRACT_PARAMS fractalData->fractalParameters
+#define SEQ_IS_HYBRID 0
+#define FORMULA_ENUM singleFormulaEnum
+#else
+#define FRACT_DATA_BAILOUT fractDataArray[sequence].bailout
+#define FRACT_DATA_CHECK_BAILOUT fractDataArray[sequence].checkForBailout
+#define FRACT_DATA_ADDITIONAL_BAILOUT fractDataArray[sequence].useAdditionalBailoutCond
+#define FRACT_DATA_WEIGHT fractDataArray[sequence].formulaWeight
+#define FRACT_PARAMS fractDataArray[sequence].fractalParameters
+#define SEQ_IS_HYBRID seq->isHybrid
+#define FORMULA_ENUM fractal->formula
+#endif
 
 	// the sequence table covers formulaMaxiter * 5 iterations (see sHybridSequenceCl),
 	// the clamp is only a safety net; tail entries repeat the last active formula
@@ -121,11 +156,13 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	REAL colorMin = 1000.0;
 	REAL orbitTrapTotal = 0.0;
 
+#ifndef SINGLE_FORMULA_SEQUENCE
 	// fractalIndex is the local index of the first formula in this sequence
 	// - used only for defaultFractal and initialScale, not updated per iteration
 	int fractalIndex = seqArray[0];
 	// globalFractalIndex is used to index fractalsArray (global across all sequences)
 	int globalFractalIndex = fractalIndex + seq->formulaBaseIndex;
+#endif
 
 	// formula init
 	sExtendedAuxCl aux;
@@ -145,6 +182,29 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	aux.colorHybrid = 0.0;
 	aux.temp1000 = 1000.0;
 
+#ifdef SINGLE_FORMULA_SEQUENCE
+#ifdef SINGLE_FORMULA_ADD_C
+#if defined(SINGLE_FORMULA_JULIA)
+	const REAL4 singleAddCValue =
+		(REAL4){juliaConstValue.x, juliaConstValue.y, juliaConstValue.z, 0.0}
+		* (REAL4){constMultValue.x, constMultValue.y, constMultValue.z, 0.0};
+#if SINGLE_FORMULA_ENUM == 64 || SINGLE_FORMULA_ENUM == 73
+	// aboxMod1/amazingSurf swap x and y of the add-c vector.
+	const REAL4 singleAddCValueSwapped =
+		(REAL4){singleAddCValue.y, singleAddCValue.x, singleAddCValue.z, singleAddCValue.w};
+#endif
+#else
+#if SINGLE_FORMULA_ENUM == 64 || SINGLE_FORMULA_ENUM == 73
+	const REAL4 singleAddCValue = (REAL4){aux.const_c.y, aux.const_c.x, aux.const_c.z, aux.const_c.w}
+		* (REAL4){constMultValue.x, constMultValue.y, constMultValue.z, 0.0};
+#else
+	const REAL4 singleAddCValue = aux.const_c
+		* (REAL4){constMultValue.x, constMultValue.y, constMultValue.z, 1.0};
+#endif
+#endif
+#endif
+#endif
+
 #ifdef MANDELBOX_PRECOMPUTE_ADD_C
 	// The default add-c term is loop-invariant for a single Mandelbox formula.
 	const REAL4 addCValue = aux.const_c
@@ -155,6 +215,10 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	int sequence = 0;
 	int globalSequence = 0;
 	__global sFractalCl *fractal;
+#ifdef SINGLE_FORMULA_SEQUENCE
+	fractal = &renderData->fractals[0];
+	const int singleFormulaEnum = SINGLE_FORMULA_ENUM;
+#endif
 
 	__global sFractalCl *defaultFractal = &renderData->fractals[globalFractalIndex];
 
@@ -220,12 +284,14 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 			return out;
 		}
 		globalSequence = sequence + seq->formulaBaseIndex;
+		fractal = &renderData->fractals[globalSequence];
+#elif defined(SINGLE_FORMULA_SEQUENCE)
+		// sequence and fractal pointer are compile-time fixed
 #else
 		sequence = 0;
 		globalSequence = seq->formulaBaseIndex;
-#endif
-
 		fractal = &renderData->fractals[globalSequence];
+#endif
 
 		aux.i = i;
 
@@ -258,7 +324,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 		REAL tempAuxDE = aux.DE;
 		REAL tempAuxColor = aux.color;
 
-		if (fractDataArray[sequence].formulaWeight > 0)
+		if (FRACT_DATA_WEIGHT > 0)
 		{
 #endif
 
@@ -271,7 +337,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #if !defined(MANDELBOX_SINGLE_FORMULA)
 		if (aux.r < 0.0) // if was run DummyIteration
 		{
-			REAL high = fractDataArray[sequence].bailout * 10.0;
+			REAL high = FRACT_DATA_BAILOUT * 10.0;
 			z = high;
 			aux.r = CalcRadius(z);
 			out.distance = 10.0;
@@ -291,6 +357,19 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 		z.z += addCValue.z;
 #else
 		z += addCValue;
+#endif
+#elif defined(SINGLE_FORMULA_SEQUENCE)
+#ifdef SINGLE_FORMULA_ADD_C
+		// add-c term and formula choice are loop-invariant for a single formula.
+#ifdef SINGLE_FORMULA_JULIA
+#if SINGLE_FORMULA_ENUM == 64 || SINGLE_FORMULA_ENUM == 73
+		z += singleAddCValueSwapped;
+#else
+		z += singleAddCValue;
+#endif
+#else
+		z += singleAddCValue;
+#endif
 #endif
 #else
 		if (fractDataArray[sequence].addCConstant)
@@ -338,9 +417,9 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #endif // NO_ADD_C_CONSTANT
 
 #ifdef ITERATION_WEIGHT
-		if (seq->isHybrid)
+		if (SEQ_IS_HYBRID)
 		{
-			REAL k = fractDataArray[sequence].formulaWeight;
+			REAL k = FRACT_DATA_WEIGHT;
 			if (k < 1.0)
 			{
 				z = SmoothCVector(tempZ, z, k);
@@ -371,7 +450,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 
 		// escape conditions
 #if !defined(BAILOUT_ALWAYS)
-		if (fractDataArray[sequence].checkForBailout)
+		if (FRACT_DATA_CHECK_BAILOUT)
 #endif
 		{
 			// mode normal or deltaDE center point
@@ -389,20 +468,20 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #endif
 			if (mode == calcModeNormal || mode == calcModeDeltaDE1)
 			{
-				if (aux.r > fractDataArray[sequence].bailout)
+				if (aux.r > FRACT_DATA_BAILOUT)
 				{
 					out.maxiter = false;
 					break;
 				}
 
 #if !defined(NO_ADDITIONAL_BAILOUT)
-				if (fractDataArray[sequence].useAdditionalBailoutCond)
+				if (FRACT_DATA_ADDITIONAL_BAILOUT)
 				{
 					out.maxiter = false;
 					// Compare in squared space to avoid two sqrt() calls per iteration:
 					// length(z - lastZ) / aux.r < 0.1 / bailout is equivalent to
 					// dot(z - lastZ, z - lastZ) < (0.1 / bailout * aux.r)^2.
-					const REAL additionalBailout = 0.1 / fractDataArray[sequence].bailout;
+					const REAL additionalBailout = 0.1 / FRACT_DATA_BAILOUT;
 					const REAL maxDelta = additionalBailout * aux.r;
 					const REAL maxDeltaSquared = maxDelta * maxDelta;
 					if (dot(z - lastZ, z - lastZ) < maxDeltaSquared) break;
@@ -460,11 +539,11 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #endif // USE_COLORING_MODES
 				if (!fractalColoring->colorPreV215False)
 				{
-					if (fractal->formula != 8)
+					if (FORMULA_ENUM != 8)
 					{
 						if (len < colorMin) colorMin = len;
-						if (aux.r > fractDataArray[sequence].bailout) break;
-						if (fractDataArray[sequence].useAdditionalBailoutCond
+						if (aux.r > FRACT_DATA_BAILOUT) break;
+						if (FRACT_DATA_ADDITIONAL_BAILOUT
 								&& length(z - lastZ) / aux.r < 1e-15)
 							break;
 					}
@@ -477,14 +556,14 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 						else
 						{
 							if (len < colorMin) colorMin = len; // colorMin for hybrid mode ??
-							if (aux.r > fractDataArray[sequence].bailout || length(z - lastZ) / aux.r < 1e-15)
+							if (aux.r > FRACT_DATA_BAILOUT || length(z - lastZ) / aux.r < 1e-15)
 								break;
 						}
 					}
 				}
 				else // pre-2.15
 				{
-					if (fractal->formula != 8) // if not mandelbox
+					if (FORMULA_ENUM != 8) // if not mandelbox
 					{
 						if (len < colorMin) colorMin = len;
 						if (aux.r > 1e15 || length(z - lastZ) / aux.r < 1e-15) break;
@@ -505,7 +584,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 
 				if (i >= fakeLightsMinIter && i <= fakeLightsMaxIter)
 					orbitTrapTotal += (1.0 / (distance * distance));
-				if (distance > fractDataArray[sequence].bailout)
+				if (distance > FRACT_DATA_BAILOUT)
 				{
 					out.orbitTrapR = orbitTrapTotal;
 					break;
@@ -575,11 +654,11 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 				}
 				else if (seq->DEFunctionType == josKleinianDEFunction)
 				{
-					if (fractDataArray[sequence].fractalParameters.transformCommon.spheresEnabled)
+					if (FRACT_PARAMS.transformCommon.spheresEnabled)
 						z.y = min(
-							z.y, fractDataArray[sequence].fractalParameters.transformCommon.foldingValue - z.y);
-					dist = min(z.y, fractDataArray[sequence].fractalParameters.analyticDE.tweak005)
-								 / max(fabs(aux.DE), fractDataArray[sequence].fractalParameters.analyticDE.offset1);
+							z.y, FRACT_PARAMS.transformCommon.foldingValue - z.y);
+					dist = min(z.y, FRACT_PARAMS.analyticDE.tweak005)
+								 / max(fabs(aux.DE), FRACT_PARAMS.analyticDE.offset1);
 				}
 				else if (seq->DEFunctionType == customDEFunction)
 				{
@@ -623,11 +702,11 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 					}
 					case clAnalyticFunctionJosKleinian:
 					{
-						if (fractDataArray[sequence].fractalParameters.transformCommon.spheresEnabled)
+						if (FRACT_PARAMS.transformCommon.spheresEnabled)
 							z.y = min(
-								z.y, fractDataArray[sequence].fractalParameters.transformCommon.foldingValue - z.y);
-						dist = min(z.y, fractDataArray[sequence].fractalParameters.analyticDE.tweak005)
-									 / max(aux.DE, fractDataArray[sequence].fractalParameters.analyticDE.offset1);
+								z.y, FRACT_PARAMS.transformCommon.foldingValue - z.y);
+						dist = min(z.y, FRACT_PARAMS.analyticDE.tweak005)
+									 / max(aux.DE, FRACT_PARAMS.analyticDE.offset1);
 						break;
 					}
 					case clAnalyticFunctionCustomDE:
@@ -656,7 +735,7 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	{
 		enumColoringFunctionCl coloringFunction = seq->coloringFunction;
 		out.colorIndex = CalculateColorIndex(
-			seq->isHybrid, aux.r, z, colorMin, &aux, fractalColoring, coloringFunction, defaultFractal);
+			SEQ_IS_HYBRID, aux.r, z, colorMin, &aux, fractalColoring, coloringFunction, defaultFractal);
 	}
 #endif
 	else
@@ -666,9 +745,9 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 		// needed for JosKleinian fractal to calculate spheres in deltaDE mode
 		if (seq->DEFunctionType == josKleinianDEFunction)
 		{
-			if (fractDataArray[sequence].fractalParameters.transformCommon.spheresEnabled)
+			if (FRACT_PARAMS.transformCommon.spheresEnabled)
 				z.y =
-					min(z.y, fractDataArray[sequence].fractalParameters.transformCommon.foldingValue - z.y);
+					min(z.y, FRACT_PARAMS.transformCommon.foldingValue - z.y);
 		}
 	}
 
