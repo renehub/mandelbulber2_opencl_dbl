@@ -209,13 +209,15 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 						deviceBuildParams += std::to_string(deviceInfo.nvidiaComputeCapabilityMinor);
 						addedNvArch = true;
 					}
-					// Exact Mandelbox constants help both the V100 (sm_70) and the
-					// register-capped RTX 3070 Ti (sm_86) kernels.
+					// Exact Mandelbox constants help the V100 (sm_70), the
+					// register-capped RTX 3070 Ti (sm_86), and the RTX 4000/5000
+					// series (sm_89/sm_120) kernels.
+					const int nvMajor = deviceInfo.nvidiaComputeCapabilityMajor;
+					const int nvMinor = deviceInfo.nvidiaComputeCapabilityMinor;
 					const bool exactConstantsArch =
-						(deviceInfo.nvidiaComputeCapabilityMajor == 7
-								&& deviceInfo.nvidiaComputeCapabilityMinor == 0)
-						|| (deviceInfo.nvidiaComputeCapabilityMajor == 8
-								&& deviceInfo.nvidiaComputeCapabilityMinor == 6);
+						(nvMajor == 7 && nvMinor == 0)
+						|| (nvMajor == 8 && (nvMinor == 6 || nvMinor == 9))
+						|| (nvMajor == 12 && nvMinor == 0);
 					if (exactConstantsArch
 							&& !deviceSpecificDefines.isEmpty())
 					{
@@ -258,11 +260,19 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 							definesCollector.contains("SINGLE_FRACTAL_NODE")
 							|| definesCollector.contains("SINGLE_HYBRID_NODE");
 						int fp32RegCap = 0;
-						if (major == 8 && minor == 6)
+						if (major == 8 && minor == 6) // RTX 3000 series (Ampere)
 						{
 							fp32RegCap = specializedDistance ? 64 : 128;
 						}
-						else if (major == 7 && minor == 0)
+						else if (major == 8 && minor == 9) // RTX 4000 series (Ada Lovelace)
+						{
+							fp32RegCap = specializedDistance ? 64 : 128;
+						}
+						else if (major == 12 && minor == 0) // RTX 5000 series (Blackwell consumer)
+						{
+							fp32RegCap = specializedDistance ? 64 : 128;
+						}
+						else if (major == 7 && minor == 0) // Volta
 						{
 							fp32RegCap = specializedDistance ? 56 : 128;
 						}
@@ -272,12 +282,16 @@ bool cOpenClEngine::Build(const QByteArray &programString, QString *errorText, b
 								" -cl-nv-maxrregcount=" + std::to_string(fp32RegCap);
 						}
 
-						// On sm_86 inlining the specialized distance estimator removes
-						// call/stack overhead and was faster across tested scenes.
-						// sm_70 keeps the out-of-line form, which is faster on heavy scenes.
-						// sm_86 also uses the FMA polynomial sin/cos path so its extra
-						// FP32 lanes replace MUFU work.
-						if (major == 8 && minor == 6)
+						// On sm_86, sm_89 and sm_120 inlining the specialized distance
+						// estimator removes call/stack overhead and was faster across
+						// tested scenes. sm_70 keeps the out-of-line form, which is
+						// faster on heavy scenes. These newer archs also use the FMA
+						// polynomial sin/cos path so their extra FP32 lanes replace
+						// MUFU work.
+						const bool inlineDistanceArch =
+							(major == 8 && (minor == 6 || minor == 9))
+							|| (major == 12 && minor == 0);
+						if (inlineDistanceArch)
 						{
 							deviceBuildParams += " -DOPENCL_INLINE_DISTANCE_FP32";
 						}
