@@ -61,6 +61,12 @@ typedef enum
 	calcModeCubeOrbitTrap = 6
 } enumCalculationModeCl;
 
+#if defined(NO_AUX_RADIUS_IN_FORMULAS) && defined(DOUBLE_PRECISION) \
+		&& !defined(SPHERICAL_FOLDING) && !defined(MANDELBOX_FAST_RADIUS) \
+		&& defined(NO_ADDITIONAL_BAILOUT)
+#define AUX_RADIUS_SQUARED_ONLY
+#endif
+
 REAL4 DummyIteration(REAL4 z, __global sFractalCl *fractal, sExtendedAuxCl *aux)
 {
 	aux->r = -1.0; // signal for main loop to break;
@@ -227,6 +233,16 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 	REAL4 lastZ = 0.0;
 	REAL4 lastLastZ = 0.0;
 
+#ifdef AUX_RADIUS_SQUARED_ONLY
+	REAL lastR2 = 0.0;
+#ifdef SINGLE_FORMULA_SEQUENCE
+	// Single formula sequence: bailout is loop-invariant, precompute the
+	// squared threshold and the narrow exact-sqrt fallback band once.
+	const REAL singleBailoutSquared = bailoutValue * bailoutValue;
+	const REAL singleBailoutBand = singleBailoutSquared * 1e-5;
+#endif
+#endif
+
 #ifdef MANDELBOX_FAST_RADIUS
 	// The normal-mode bailout only needs the squared radius. Keep the square
 	// through the loop and take one sqrt after the orbit has finished.
@@ -310,7 +326,9 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 
 #ifdef BOX_FOLDING
 		z = BoxFolding(z, &consts->params.common.foldings, &aux);
+#ifndef AUX_RADIUS_SQUARED_ONLY
 		aux.r = CalcRadius(z);
+#endif
 #endif
 
 #ifdef SPHERICAL_FOLDING
@@ -444,6 +462,13 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #else
 		if (mode != calcModeNormal) aux.r = CalcRadius(z);
 #endif
+#elif defined(AUX_RADIUS_SQUARED_ONLY)
+		// Formula iterations do not read aux.r: in normal mode the squared
+		// radius is enough for the bailout test; take one sqrt after the loop.
+		if (mode == calcModeNormal)
+			lastR2 = dot(z, z);
+		else
+			aux.r = CalcRadius(z);
 #else
 		aux.r = CalcRadius(z);
 #endif
@@ -459,6 +484,26 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 			{
 				if (lastR2 > bailoutSquared + bailoutBand
 						|| (lastR2 > bailoutSquared - bailoutBand && CalcRadius(z) > bailout))
+				{
+					out.maxiter = false;
+					break;
+				}
+			}
+			else
+#elif defined(AUX_RADIUS_SQUARED_ONLY)
+			if (mode == calcModeNormal)
+			{
+#ifdef SINGLE_FORMULA_SEQUENCE
+				if (lastR2 > singleBailoutSquared + singleBailoutBand
+						|| (lastR2 > singleBailoutSquared - singleBailoutBand
+								&& CalcRadius(z) > bailoutValue))
+#else
+				const REAL bailout = FRACT_DATA_BAILOUT;
+				const REAL bailoutSquared = bailout * bailout;
+				const REAL bailoutBand = bailoutSquared * 1e-5;
+				if (lastR2 > bailoutSquared + bailoutBand
+						|| (lastR2 > bailoutSquared - bailoutBand && CalcRadius(z) > bailout))
+#endif
 				{
 					out.maxiter = false;
 					break;
@@ -627,6 +672,8 @@ formulaOut Fractal(__constant sClInConstants *consts, REAL3 point, sClCalcParams
 #else
 	if (mode == calcModeNormal) aux.r = CalcRadius(z);
 #endif
+#elif defined(AUX_RADIUS_SQUARED_ONLY)
+	if (mode == calcModeNormal) aux.r = CalcRadius(z);
 #endif
 
 	if (mode == calcModeNormal)

@@ -1677,6 +1677,34 @@ void cOpenClEngineRenderFractal::SetParameters(
 		}
 	}
 
+	// If none of the used formulas reads aux->r, the iteration loop only needs
+	// the radius for the bailout comparison (and once after the loop for DE).
+	// Squared-radius tracking then avoids one sqrt per fractal iteration.
+	bool formulasReadAuxRadius = false;
+	for (const QString &formulaName : listOfUsedFormulas)
+	{
+		if (formulaName.isEmpty() || formulaName == "none") continue;
+		QString formulaPath;
+		if (formulaName.startsWith("custom"))
+		{
+			formulaPath = systemDirectories.GetOpenCLTempFolder() + QDir::separator() + formulaName
+										+ ".cl";
+		}
+		else
+		{
+			formulaPath = systemDirectories.sharedDir + "formula" + QDir::separator() + "opencl"
+										+ QDir::separator() + formulaName + ".cl";
+		}
+		if (LoadUtf8TextFromFile(formulaPath).contains("aux->r"))
+		{
+			formulasReadAuxRadius = true;
+			break;
+		}
+	}
+	if (doublePrecisionMode && !formulasReadAuxRadius
+			&& !paramRender->common.foldings.sphericalEnable)
+		definesCollector += " -DNO_AUX_RADIUS_IN_FORMULAS";
+
 	if (paramRender->common.foldings.boxEnable) definesCollector += " -DBOX_FOLDING";
 	if (paramRender->common.foldings.sphericalEnable) definesCollector += " -DSPHERICAL_FOLDING";
 	if (paramRender->interiorMode) definesCollector += " -DINTERIOR_MODE";
